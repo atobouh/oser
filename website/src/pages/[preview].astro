@@ -1,0 +1,29 @@
+---
+export function getStaticPaths() {
+  return [
+    "shell",
+    "console",
+    "folio",
+    "transit",
+    "pop",
+    "orbit",
+    "retro",
+    "neon",
+  ].map((preview) => ({ params: { preview } }));
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Systems Engineering Roadmap</title>
+    <link rel="canonical" href="/" />
+    <script is:inline>
+      location.replace("/" + location.search + location.hash);
+    </script>
+  </head>
+  <body>
+    <a href="/">Open Systems Engineering Roadmap</a>
+  </body>
+</html>

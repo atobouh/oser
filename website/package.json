@@ -1,0 +1,42 @@
+{
+  "name": "systems-engineering-roadmap",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "npm run export && astro build",
+    "preview": "astro preview",
+    "check": "astro check && svelte-check --tsconfig ./tsconfig.json",
+    "format": "prettier --plugin prettier-plugin-svelte --plugin prettier-plugin-astro --write \"src/**/*.{astro,ts,svelte,css}\" scripts/*.mjs astro.config.mjs package.json tsconfig.json",
+    "test": "node --test scripts/*.test.mjs && npm run export:check",
+    "cf:dev": "npm run build && wrangler dev --local --env staging",
+    "cf:check": "npm run build && wrangler deploy --env production --dry-run",
+    "deploy": "npm run verify && wrangler deploy --env production",
+    "export": "python3 scripts/export.py",
+    "export:check": "python3 scripts/export.py --check",
+    "verify": "npm run check && npm run cf:check && npm test"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/svelte": "^9.1.7",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@lucide/svelte": "^1.94.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "marked": "^18.4.2",
+    "svelte": "^5.61.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "prettier-plugin-svelte": "^4.2.0",
+    "svelte-check": "^4.8.1",
+    "wrangler": "^4.176.0"
+  }
+}

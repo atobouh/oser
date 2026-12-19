@@ -1,0 +1,19 @@
+# Private planning and superseded design experiments
+/linux-kernel-interview-prep.md
+/ideas.md
+/design-preview/
+/roadmap-design-studies.zip
+# Public artifacts reproduced by npm run export
+/book-and-resource-index.md
+/systems-engineering-roadmap.zip
+.DS_Store
+
+# Local configuration and credentials
+.env
+.env.*
+.dev.vars*
+.wrangler/
+*.pem
+*.key
+*.log
+__pycache__/

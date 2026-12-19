@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "systems-engineering-roadmap",
+  "compatibility_date": "2026-12-15",
+  "assets": { "directory": "./dist" },
+  "env": {
+    "staging": { "name": "systems-engineering-roadmap-staging", "assets": { "directory": "./dist" } },
+    "production": { "name": "systems-engineering-roadmap", "assets": { "directory": "./dist" } }
+  }
+}
