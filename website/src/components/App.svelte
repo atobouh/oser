@@ -405,6 +405,15 @@
       {/each}
     </nav>
     <div class="tools flex items-center">
+      <a
+        class="repo-link"
+        href="https://github.com/sampsn/oser"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitHub repository for OSER (opens in a new tab)"
+      >
+        GitHub <ArrowUpRight size={15} aria-hidden="true" />
+      </a>
       <button
         class="finder"
         aria-label="Search projects and exercises"

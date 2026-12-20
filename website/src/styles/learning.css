@@ -225,8 +225,19 @@ button:disabled {
 .sync-error button {
   text-decoration: underline;
 }
-@media (max-width: 1180px) {
-  :root .identity span {
+.repo-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--ink);
+}
+.repo-link:hover,
+.repo-link:focus-visible {
+  color: var(--accent);
+}
+@media (max-width: 1360px) {
+  .finder kbd {
     display: none;
   }
   :root header nav {
@@ -236,12 +247,22 @@ button:disabled {
     gap: 12px;
   }
 }
-@media (max-width: 980px) {
+@media (max-width: 1200px) {
+  :root .identity span {
+    display: none;
+  }
+}
+@media (max-width: 1060px) {
   :root .scheme span:nth-child(2) {
     display: none;
   }
   :root header nav {
     gap: 9px;
+  }
+}
+@media (max-width: 360px) {
+  .repo-link svg {
+    display: none;
   }
 }
 @media (max-width: 790px) {
