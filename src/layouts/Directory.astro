@@ -1,5 +1,7 @@
 ---
 import Directory from "../components/Directory.svelte";
+import { neighbors } from "../lib/curriculum";
+import { threadId } from "../lib/thread";
 
 interface Props {
   title: string;
@@ -24,6 +26,10 @@ const issue = github + "/issues/new?template=content.yml&title=" + encodeURIComp
     <script is:inline src="/mode.js"></script>
     {route === "/" && <script is:inline src="/legacy.js" defer></script>}
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/community.css" />
+    <script>
+      import "../lib/community";
+    </script>
   </head>
   <body>
     <header>
@@ -31,14 +37,20 @@ const issue = github + "/issues/new?template=content.yml&title=" + encodeURIComp
       <nav aria-label="Community">
         <a href={github}>GitHub</a> <a href={discord}>Discord</a>
       </nav>
-      <button type="button" id="mode" hidden>Light mode</button>
+      <div class="tools">
+        <div id="account"></div>
+        <button type="button" id="mode" hidden>Light mode</button>
+      </div>
       <details class="mobile">
         <summary>Menu</summary>
         <Directory current={route} />
       </details>
     </header>
     <aside><Directory current={route} /></aside>
-    <main><slot /></main>
+    <main>
+      <slot />
+      {file && neighbors.has(file) && <div id="comments" data-thread={threadId(file)}></div>}
+    </main>
     <footer>
       {file && (
         <Fragment>

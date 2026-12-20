@@ -7,19 +7,28 @@
     "build": "astro build",
     "preview": "astro preview --host 127.0.0.1 --port 4328",
     "check": "astro check && svelte-check --tsconfig ./tsconfig.json",
-    "test": "npm run build && node --test site/test.mjs"
+    "test": "npm run build && node --test site/test.mjs && npm run test:api",
+    "postcheck": "node site/catalog.mjs && tsc -p worker",
+    "db:local": "node site/local-config.mjs && wrangler d1 migrations apply DB --cwd worker --env staging --local",
+    "cf:dev": "npm run build && npm run db:local && wrangler dev --cwd worker --local --env staging --port 8787 --var APP_ORIGIN:http://localhost:8787",
+    "cf:check": "wrangler deploy --cwd worker --env production --dry-run --outdir .wrangler/bundle",
+    "test:api": "npm run cf:check && node --test site/api.test.mjs"
   },
   "dependencies": {
     "@astrojs/svelte": "9.1.7",
     "astro": "7.5.2",
+    "better-auth": "1.7.31",
     "marked": "18.4.2",
     "svelte": "5.61.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@cloudflare/workers-types": "5.20261217.1",
     "@types/node": "26.6.12",
+    "miniflare": "5.20261216.0",
     "svelte-check": "4.8.1",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "wrangler": "4.176.0"
   },
   "overrides": {
     "css-what": "8.1.0"

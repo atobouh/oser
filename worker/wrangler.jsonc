@@ -1,0 +1,115 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "systems-engineering-roadmap",
+  "compatibility_date": "2026-12-16",
+  "env": {
+    "staging": {
+      "name": "systems-engineering-roadmap-staging",
+      "assets": {
+        "directory": "../dist",
+        "run_worker_first": [
+          "/api/*"
+        ],
+        "binding": "ASSETS",
+        "not_found_handling": "404-page"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "ser-learning-staging",
+          "database_id": "63ebc24f-aa45-4f76-b904-dafe73d62eae"
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "AUTH_LIMIT",
+          "namespace_id": "38410",
+          "simple": {
+            "limit": 10,
+            "period": 60
+          }
+        },
+        {
+          "name": "WRITE_LIMIT",
+          "namespace_id": "38411",
+          "simple": {
+            "limit": 12,
+            "period": 60
+          }
+        }
+      ],
+      "vars": {
+        "APP_ORIGIN": "https://systems-engineering-roadmap-staging.gabrielmsampson.workers.dev"
+      },
+      "secrets": {
+        "required": [
+          "BETTER_AUTH_SECRET"
+        ]
+      },
+      "workers_dev": true
+    },
+    "production": {
+      "name": "systems-engineering-roadmap",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "ser-learning-production",
+          "database_id": "38b6aa77-42b3-477c-8573-c3c6f8347918"
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "AUTH_LIMIT",
+          "namespace_id": "38420",
+          "simple": {
+            "limit": 10,
+            "period": 60
+          }
+        },
+        {
+          "name": "WRITE_LIMIT",
+          "namespace_id": "38421",
+          "simple": {
+            "limit": 12,
+            "period": 60
+          }
+        }
+      ],
+      "vars": {
+        "APP_ORIGIN": "https://oser.cc"
+      },
+      "workers_dev": false,
+      "routes": [
+        {
+          "pattern": "oser.cc/api/*",
+          "zone_name": "oser.cc"
+        }
+      ],
+      "secrets": {
+        "required": [
+          "BETTER_AUTH_SECRET"
+        ]
+      }
+    }
+  },
+  "main": "index.ts",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "minify": true,
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "build": {
+    "command": "node site/catalog.mjs",
+    "cwd": "..",
+    "watch_dir": [
+      "../curriculum",
+      "../site/legacy.json",
+      "../src/lib/thread.ts"
+    ]
+  }
+}

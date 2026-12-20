@@ -1,5 +1,11 @@
 # Changes
 
+## Accounts and exercise comments
+
+- Sign in with an existing OSER account or register with a username and password. You can change your password, sign out and delete your account.
+- Read public comments on each exercise. Signed-in readers can post, report comments and remove their own posts. Moderators can remove comments.
+- Earlier discussion IDs and account records are preserved. Progress sync and scheduled review remain paused.
+
 ## Astro and Svelte
 
 - Astro builds the static pages and offline downloads. Svelte renders the project lists and navigation at build time. The Directory keeps its layout, URLs and Markdown curriculum.

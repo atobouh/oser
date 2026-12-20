@@ -236,7 +236,7 @@ test("Astro emits one static page per source with native navigation", () => {
     );
     assert.doesNotMatch(
       text,
-      /<astro-island\b|<script(?! src="\/(?:mode|legacy)\.js")/,
+      /<astro-island\b|<script(?! src="\/(?:mode|legacy)\.js"| type="module" src="\/_astro\/Directory\.[\w.-]+\.js")/,
       file,
     );
   }
@@ -245,4 +245,34 @@ test("Astro emits one static page per source with native navigation", () => {
     html.get("dist/index.html").match(/<details open\b/g)?.length,
     1,
   );
+});
+
+test("only exercise pages have a discussion and each keeps its Workspace ID", () => {
+  const legacy = JSON.parse(read("site/legacy.json"));
+  const seen = new Set();
+  for (const [file, text] of html) {
+    assert.equal(text.match(/id="account"/g)?.length, 1, file);
+    assert.equal(text.match(/<script type="module"/g)?.length, 1, file);
+    const source = text.match(
+      /edit\/main\/curriculum\/[^/]+\/([^/"]+)\.md"/,
+    )?.[1];
+    const exercise = source && source !== "README";
+    const ids = [...text.matchAll(/id="comments" data-thread="([^"]+)"/g)];
+    assert.equal(ids.length, exercise ? 1 : 0, file);
+    if (!exercise) continue;
+    const id = ids[0][1];
+    assert.ok(!seen.has(id), id);
+    seen.add(id);
+    if (
+      /^[a-z]?\d{2}(?:[a-z]|-final)$/i.test(source) &&
+      Object.values(legacy).includes(source.toLowerCase())
+    ) {
+      assert.match(id, /^[a-z]/);
+      assert.equal(legacy[id], source.toLowerCase(), file);
+    } else {
+      assert.match(id, /^exercise-/);
+    }
+  }
+  assert.ok(seen.has("unix-tools-print-command-line-arguments-with-echo"));
+  assert.ok(seen.has("releases-final"));
 });
