@@ -1,12 +1,12 @@
-# 06 final · Simulate address translation, page faults and eviction
+# Simulate address translation, page faults and eviction
 
 **Platform** — macOS or Linux · C17
 
 ## Description
 
-Build `vmsim`. Use the ranges from 06f to reject unmapped addresses before looking up pages. A mapped page without a resident frame can still be loaded. Replay reads and writes using the page tables and translation cache. Load missing valid pages into frames on demand. Use the two policies from 06e to choose a victim when memory fills. Print the cache misses, page faults and pages removed for each policy.
+Build `vmsim`. Use the ranges from [the memory range exercise](06f.md) to reject unmapped addresses before looking up pages. A mapped page without a resident frame can still be loaded. Replay reads and writes using the page tables and translation cache. Load missing valid pages into frames on demand. Use the two policies from [the page replacement exercise](06e.md) to choose a victim when memory fills. Print the cache misses, page faults and pages removed for each policy.
 
-On the kernel path, load a fixed region set in 06g and compare every address decision with the array before replaying page faults.
+On the kernel path, load a fixed region set in [the red-black tree exercise](06g.md) and compare every address decision with the array before replaying page faults.
 
 Reuse the offset trace from the instruction exercise as virtual addresses. Compare the bytes seen by the loop before and after a page moves to a new physical frame.
 
@@ -68,4 +68,4 @@ Map pages 1 through 3 and leave page 4 unmapped. Access to page 4 must fail with
    <p><strong>Common misconception</strong> “Discarding a dirty frame preserves its latest bytes.”</p>
    </details>
 
-**Scope** — One process, with an array acting as disk. Use the distinction between a first access and a forbidden access from 06d. The simulator need not create child processes.
+**Scope** — One process, with an array acting as disk. Use the distinction between a first access and a forbidden access from [the copy-on-write experiment](06d.md). The simulator need not create child processes.

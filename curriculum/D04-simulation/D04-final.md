@@ -1,10 +1,10 @@
-# D04 final · Replay distributed failures and verify operation histories
+# Replay distributed failures and verify operation histories
 
 **Platform** — macOS or Linux · C++20 · local simulation
 
 ## Description
 
-Build `replay` to run a recorded scenario against D02, then against one key in D03. Correlate client request IDs, placement versions, terms, applied log indexes and replies. Save a failing seed and remove unrelated events while preserving the same failure. Keep the original trace if removing an event makes the remaining schedule impossible.
+Build `replay` to run a recorded scenario against [Raft](../D02-consensus/README.md), then against one key in [the sharded store](../D03-shards/README.md). Correlate client request IDs, placement versions, terms, applied log indexes and replies. Save a failing seed and remove unrelated events while preserving the same failure. Keep the original trace if removing an event makes the remaining schedule impossible.
 
 ## Expected behavior
 

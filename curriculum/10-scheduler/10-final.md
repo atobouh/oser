@@ -1,10 +1,10 @@
-# 10 final · Compare round-robin and feedback queue scheduling on task traces
+# Compare round-robin and feedback queue scheduling on task traces
 
 **Platform** — Linux · C++20
 
 ## Description
 
-Build `schedsim`. Feed the same tasks, sleeps and wakeups to round robin and your priority queues. Print who ran at each tick, how long each job waited and when it finished. Finish once round robin and one two-level priority policy produce repeatable results. For the kernel path add the lock case from 10d and compare one delay with 10c.
+Build `schedsim`. Feed the same tasks, sleeps and wakeups to round robin and your priority queues. Print who ran at each tick, how long each job waited and when it finished. Finish once round robin and one two-level priority policy produce repeatable results. For the kernel path add the lock case from [the priority inheritance exercise](10d.md) and compare one delay with [the wakeup latency experiment](10c.md).
 
 ## Expected behavior
 
@@ -38,7 +38,7 @@ A task wakes while another is running. Show whether it takes over immediately, c
 
 5. **Linux scheduler wakeup and context switch paths**
 
-   Locate the wakeup path and the point where the Linux scheduler actually switches tasks. Follow a scheduling class operation from its declaration to a concrete implementation in your source tree. Compare the class table with the replacement policy interface in 06e. They need not be the same event.\
+   Locate the wakeup path and the point where the Linux scheduler actually switches tasks. Follow a scheduling class operation from its declaration to a concrete implementation in your source tree. Compare the class table with the replacement policy interface in [the page replacement exercise](../06-memory/06e.md). They need not be the same event.\
    **Book background** — *Linux Kernel Development* · Ch. 4, p. 58 · wait queues · Ch. 4, pp. 62–63\
    **Also** — [Linux — Scheduler source](https://github.com/torvalds/linux/blob/master/kernel/sched/core.c) · [Linux · kernel/sched/sched.h](https://raw.githubusercontent.com/torvalds/linux/master/kernel/sched/sched.h) · [Linux · kernel/sched/fair.c](https://raw.githubusercontent.com/torvalds/linux/master/kernel/sched/fair.c)
 

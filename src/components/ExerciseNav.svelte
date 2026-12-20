@@ -5,11 +5,11 @@
 
 <nav class="neighbors" aria-label="Exercise navigation">
   {#if before}
-    <a href={before.route}>Previous · {before.code}</a>
+    <a href={before.route}>Previous · {before.position}</a>
   {/if}
   <span><a href={project.route}>{project.title}</a></span>
   {#if after}
-    <a href={after.route}>Next · {after.code}</a>
+    <a href={after.route}>Next · {after.position === "final" ? "Final project" : after.position}</a>
   {:else}
     <a href="/">All projects</a>
   {/if}

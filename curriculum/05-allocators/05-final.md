@@ -1,12 +1,12 @@
-# 05 final · Build a word index with arena, pool and free-list allocators
+# Build a word index with arena, pool and free-list allocators
 
 **Platform** — macOS or Linux · C17
 
 ## Description
 
-Build a text index that counts words. Use an arena for temporary words in a line, a pool for the records that hold counts and a free list for the saved spellings. Pass three instances of the 05e interface to the index.
+Build a text index that counts words. Use an arena for temporary words in a line, a pool for the records that hold counts and a free list for the saved spellings. Pass three instances of [the allocator interface](05e.md) to the index.
 
-Configure the pool from 05c for word records instead of connection records. Add an adapter that accepts exactly the size of one word record and only alignments its slots provide. Advertise those limits alongside each table and context. Keep reset and destruction with the owner of each region.
+Configure [the object pool](05c.md) for word records instead of connection records. Add an adapter that accepts exactly the size of one word record and only alignments its slots provide. Advertise those limits alongside each table and context. Keep reset and destruction with the owner of each region.
 
 ## Expected behavior
 
@@ -66,4 +66,4 @@ After processing `red red` and resetting the temporary arena, the saved record s
    <p><strong>Common misconception</strong> “Nonadjacent free regions can always be joined in place.”</p>
    </details>
 
-**Scope** — Use one region per allocator. Check requested alignments as in 05a and reject unsupported ones. Allow a whole-arena reset and individual releases for the pool and free list. Keep the program single-threaded.
+**Scope** — Use one region per allocator. Check requested alignments as in [the alignment exercise](05a.md) and reject unsupported ones. Allow a whole-arena reset and individual releases for the pool and free list. Keep the program single-threaded.

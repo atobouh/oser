@@ -1,4 +1,4 @@
-# K04 final · Add a per-CPU procfs report to Linux and prepare a patch series
+# Add a per-CPU procfs report to Linux and prepare a patch series
 
 **Platform** — ARM64 Linux build machine and disposable QEMU guest · kernel C
 
@@ -50,7 +50,7 @@ The enabled kernel exposes the report. The disabled one has no new file. Applyin
 
 7. **Optional · kernel build dependency graphs**
 
-   Use K04e to model the files affected by your change. Compare its predicted order with the prerequisites you observe in a verbose rebuild. Keep the model independent of Kbuild.\
+   Use [the build-order exercise](K04e.md) to model the files affected by your change. Compare its predicted order with the prerequisites you observe in a verbose rebuild. Keep the model independent of Kbuild.\
    **Book background** — [*Open Data Structures* · §§12.2–12.3](https://opendatastructures.org/ods-cpp/12_Graphs.html)\
    **Also** — [Linux · Kconfig](https://docs.kernel.org/kbuild/kconfig-language.html)
 

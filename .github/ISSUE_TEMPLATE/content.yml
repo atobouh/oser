@@ -4,8 +4,8 @@ body:
   - type: input
     id: location
     attributes:
-      label: Exercise code, concept and question number or link
-      placeholder: "04c · Pipe closure · Q2"
+      label: Exercise link, concept and question number
+      placeholder: "/shell/pipes/ · Pipe closure · Q2"
     validations:
       required: true
   - type: textarea

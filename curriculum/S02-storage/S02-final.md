@@ -1,12 +1,12 @@
-# S02 final · Build a key-value store with journal replay and compaction
+# Build a key-value store with journal replay and compaction
 
 **Platform** — Linux · C++20
 
 ## Description
 
-Reuse the block or file ownership interface from S01c or 08. Build `kv` with `put`, `get`, `delete` and `compact`. Rebuild the in-memory index when starting. Interrupt a write or a compaction in a scratch directory and check which confirmed values survive restart.
+Reuse the block or file ownership interface from [the block I/O exercise](../S01-filesystem/S01c.md) or [the binary record library](../08-records/README.md). Build `kv` with `put`, `get`, `delete` and `compact`. Rebuild the in-memory index when starting. Interrupt a write or a compaction in a scratch directory and check which confirmed values survive restart.
 
-Try the skip list from S02d for the rebuilt index. Use S02e only for an immutable compacted segment and check newer journal records before relying on a negative result.
+Try [the skip list](S02d.md) for the rebuilt index. Use [the Bloom filter](S02e.md) only for an immutable compacted segment and check newer journal records before relying on a negative result.
 
 Keep a saved journal as a compatibility fixture. Make a small change in an unfamiliar part of another implementation or a previous revision of yours. First reproduce a failing read, then add a regression test and prepare a focused patch that still reads existing journals.
 

@@ -1,12 +1,12 @@
-# 09 final · Search files in parallel with a worker pool and bounded queues
+# Search files in parallel with a worker pool and bounded queues
 
 **Platform** — macOS or Linux · C++20
 
 ## Description
 
-Build `pfind needle file...`. Reuse the owners from 08 or the file class from 09b. Queue owned results so the reporter never reads an expired view. Put filenames into a bounded queue. A fixed group of workers searches files and sends matches to one reporting thread. Print the path, line number and total count. Report failed opens separately.
+Build `pfind needle file...`. Reuse the owners from [the binary record library](../08-records/README.md) or the file class from [file search](09b.md). Queue owned results so the reporter never reads an expired view. Put filenames into a bounded queue. A fixed group of workers searches files and sends matches to one reporting thread. Print the path, line number and total count. Report failed opens separately.
 
-Try 09h as an alternate matcher on short words. For the optional queue comparison in 09i, exchange work indexes into a stable list of filenames.
+Try [edit distance](09h.md) as an alternate matcher on short words. For the optional [multi-producer queue comparison](09i.md), exchange work indexes into a stable list of filenames.
 
 Publish a consistent summary of counts at shutdown. Run the same files with one, two and four workers. Check that the matches agree regardless of output order. Repeat each run and report elapsed time and input bytes searched per second.
 
@@ -81,4 +81,4 @@ If `a.txt` contains two matches and `b.txt` cannot be opened, print both matches
    <p><strong>Common misconception</strong> “Adding workers guarantees a proportional speedup.”</p>
    </details>
 
-**Scope** — Use literal text and regular files. Start with a protected results queue from 09e. To use 09g instead, give each worker its own ring and the reporter sole responsibility for reading those rings. The memory limit must hold even when reporting is slow.
+**Scope** — Use literal text and regular files. Start with a protected results queue from [the work queue](09e.md). To use [the atomic ring buffer](09g.md) instead, give each worker its own ring and the reporter sole responsibility for reading those rings. The memory limit must hold even when reporting is slow.

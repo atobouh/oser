@@ -1,4 +1,4 @@
-# K03 final · Integrate blocking I/O, polling and a kernel byte queue
+# Integrate blocking I/O, polling and a kernel byte queue
 
 **Platform** — Disposable Linux VM · kernel C and userspace C
 

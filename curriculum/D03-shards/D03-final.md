@@ -1,10 +1,10 @@
-# D03 final · Benchmark a sharded key-value store under skewed workloads
+# Benchmark a sharded key-value store under skewed workloads
 
 **Platform** — macOS or Linux · C++20 · local simulation
 
 ## Description
 
-Build `shardbench`. Run the same request count once with uniform keys and once with most requests aimed at one key. Add a third group, move ranges with D03c and report per-group load, moved keys, errors and latency percentiles.
+Build `shardbench`. Run the same request count once with uniform keys and once with most requests aimed at one key. Add a third group, move ranges with [the range migration exercise](D03c.md) and report per-group load, moved keys, errors and latency percentiles.
 
 ## Expected behavior
 

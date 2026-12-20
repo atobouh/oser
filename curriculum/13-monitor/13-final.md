@@ -1,12 +1,12 @@
-# 13 final · Correlate process samples, TCP queues and scheduler latency
+# Correlate process samples, TCP queues and scheduler latency
 
 **Platform** — Linux · C++20 and Linux tracing
 
 ## Description
 
-Build `syswatch PID`. Combine process samples, socket queues and a live or recorded distribution of scheduler delays. Compare a sleeping receiver with one waiting for processor time. For the optional networking extension, add a replay mode for the simulated bursts from 13d so you can compare the shape of a burst with the measurements. Include the 13e summary beside the simulated counts when available. Mark simulated and measured intervals separately.
+Build `syswatch PID`. Combine process samples, socket queues and a live or recorded distribution of scheduler delays. Compare a sleeping receiver with one waiting for processor time. For the optional networking extension, add a replay mode for the simulated bursts from [the NAPI simulation](13d.md) so you can compare the shape of a burst with the measurements. Include the [network interrupt summary](13e.md) beside the simulated counts when available. Mark simulated and measured intervals separately.
 
-Use 13f to prepare a saved two-CPU trace. Verify that both the ordered trace and a stable merge give the same paired-event counts.
+Use [trace sorting](13f.md) to prepare a saved two-CPU trace. Verify that both the ordered trace and a stable merge give the same paired-event counts.
 
 ## Expected behavior
 

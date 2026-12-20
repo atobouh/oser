@@ -1,4 +1,4 @@
-# D01 final · Replicate a key-value service and test ambiguous write outcomes
+# Replicate a key-value service and test ambiguous write outcomes
 
 **Platform** — Linux · C++20 and loopback processes
 
@@ -42,4 +42,4 @@ Drop a reply after a stored update. A retry returns the saved answer. Reconnect 
    **Book** — *DDIA* · Ch. 5 · Problems with Replication Lag · Ch. 9 · Linearizability\
    **Also** — [Jepsen — Linearizability](https://jepsen.io/consistency/models/linearizable), [Raft paper](https://raft.github.io/raft.pdf)
 
-**Scope** — Use put, get and delete, fixed primary and follower roles, and the relay from D01c. State which copies must save an update before success is reported. Catch-up after compaction is an extension.
+**Scope** — Use put, get and delete, fixed primary and follower roles, and the relay from [the retry exercise](D01c.md). State which copies must save an update before success is reported. Catch-up after compaction is an extension.

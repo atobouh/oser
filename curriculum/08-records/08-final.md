@@ -1,10 +1,10 @@
-# 08 final · Package `librecords` and call C code from C++
+# Package `librecords` and call C code from C++
 
 **Platform** — macOS or Linux · C++20 and one C17 object file
 
 ## Description
 
-Package the source, owners and reader as `librecords`. Build `records` to count records and print their lengths. Add a second client that prints the first payload in hex using the byte formatter extracted from 01e. Compile that formatter as C.
+Package the source, owners and reader as `librecords`. Build `records` to count records and print their lengths. Add a second client that prints the first payload in hex using the byte formatter extracted from [hexdump](../01-unix-tools/01e.md). Compile that formatter as C.
 
 Test the source replacement contract against each backend. If you compared visitor implementations, run the same fixture through both. Record which objects must outlive every borrowed range.
 
@@ -53,4 +53,4 @@ Both clients accept the same file and memory fixtures. A truncated final record 
    <p><strong>Common misconception</strong> “A polymorphic allocator automatically owns the resource it references.”</p>
    </details>
 
-**Scope** — One library with two small clients. Keep the C boundary limited to a pointer, length and status. Leave asynchronous work to Project 09.
+**Scope** — One library with two small clients. Keep the C boundary limited to a pointer, length and status. Leave asynchronous work to [parallel search](../09-search/README.md).

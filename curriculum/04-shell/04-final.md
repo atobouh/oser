@@ -1,14 +1,14 @@
-# 04 final · Combine shell built-ins, redirection and pipelines in `msh`
+# Combine shell built-ins, redirection and pipelines in `msh`
 
 **Platform** — Linux · C17 and POSIX
 
 ## Description
 
-Build `msh`. Combine the prompt, parser, launcher, redirection and pipelines. First support `cd`, `pwd`, `set`, `get` and `exit` on foreground commands. For the job-control extension, add `jobs`, `bg` and `fg` after 04f. Add a trace mode showing the process IDs and pipe ends for each stage. Trace a run of `ls | wc -l` and identify each child, the program it loads and the pipe ends it keeps. Use 04g to recognize the loader in the trace.
+Build `msh`. Combine the prompt, parser, launcher, redirection and pipelines. First support `cd`, `pwd`, `set`, `get` and `exit` on foreground commands. For the job-control extension, add `jobs`, `bg` and `fg` after [job control](04f.md). Add a trace mode showing the process IDs and pipe ends for each stage. Trace a run of `ls | wc -l` and identify each child, the program it loads and the pipe ends it keeps. Use [the ELF loading exercise](04g.md) to recognize the loader in the trace.
 
 Use the token tags to distinguish redirections from arguments and the callback table for built-ins. After a failed redirection, the next command should still use the terminal. Release temporary parsing storage even on this path.
 
-If you completed 04h, locate the directory reads in the trace. If you completed 04i, compare a three-command pipeline with the plan printed from the equivalent postfix input.
+If you completed [directory lookup](04h.md), locate the directory reads in the trace. If you completed [the syntax tree exercise](04i.md), compare a three-command pipeline with the plan printed from the equivalent postfix input.
 
 ## Expected behavior
 
@@ -107,4 +107,4 @@ In a directory containing three ordinary files with simple names, `ls | wc -l` p
    <p><strong>Common misconception</strong> “Tracing just the parent reveals every child's syscall.”</p>
    </details>
 
-**Scope** — Run built-ins as standalone commands. Support one foreground pipeline. Reject `&` until you add background jobs. Use the syntax from 04d. Leave scripting, quoting and wildcard expansion out.
+**Scope** — Run built-ins as standalone commands. Support one foreground pipeline. Reject `&` until you add background jobs. Use the syntax from [the command parser](04d.md). Leave scripting, quoting and wildcard expansion out.

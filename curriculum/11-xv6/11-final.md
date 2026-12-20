@@ -1,4 +1,4 @@
-# 11 final · Monitor process dispatches and sleeps under two xv6 schedulers
+# Monitor process dispatches and sleeps under two xv6 schedulers
 
 **Platform** — Linux VM running QEMU RISC-V · xv6 C and assembly
 
@@ -38,4 +38,4 @@ A reader that starts before any data is available records a sleep. A task that s
    **Book** — [*xv6* · §1.3, p. 16](https://pdos.csail.mit.edu/6.828/2025/xv6/book-riscv-rev5.pdf#page=16) · [§9.3, p. 84](https://pdos.csail.mit.edu/6.828/2025/xv6/book-riscv-rev5.pdf#page=84)\
    **Also** — [xv6 · pipe.c](https://github.com/mit-pdos/xv6-riscv/blob/riscv/kernel/pipe.c), [xv6 — file.c](https://github.com/mit-pdos/xv6-riscv/blob/riscv/kernel/file.c)
 
-**Scope** — One virtual CPU, two measured tasks and a collector. Use the page from 11c for identity and extend the call from 11b for changing counters. Keep the reporting channel separate from the workload pipe.
+**Scope** — One virtual CPU, two measured tasks and a collector. Use [the PID page](11c.md) for identity and extend the call from [the system call counter](11b.md) for changing counters. Keep the reporting channel separate from the workload pipe.

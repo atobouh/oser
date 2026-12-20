@@ -17,7 +17,7 @@ You can also [file an issue](https://github.com/sampsn/oser/issues/new/choose) o
 | Foundation and specialization membership and order | [Curriculum directory](curriculum/README.md) |
 | Setup, prerequisites and learning path | [Study guide](curriculum/guide.md) |
 | Project goal, prerequisites and exercise order | The project README, for example [Unix tools](curriculum/01-unix-tools/README.md) |
-| Exercise, concepts, questions and reading | The exercise file, for example [01a](curriculum/01-unix-tools/01a.md) |
+| Exercise, concepts, questions and reading | The exercise file, for example [the echo exercise](curriculum/01-unix-tools/01a.md) |
 | Reference lists | [Books](curriculum/books.md), [techniques](curriculum/techniques.md) and [DSA](curriculum/dsa.md) |
 | HTML, styles and automated checks | [Site](site/README.md) |
 
@@ -31,11 +31,18 @@ Give the book edition in the index and the chapter or section in the lesson. Lin
 
 ## Changing the sequence
 
-Add a topic to the exercise that first needs it. If it needs independent practice, copy the structure of a nearby exercise, give it a unique code and link it from the project README. List exercises as Markdown bullets in reading order. Keep the integrated final project last.
+Use descriptive lowercase folder and file names with hyphens. For example, a new project in `curriculum/dns/` would have a `README.md` at `/dns/` and an exercise named `resolver.md` at `/dns/resolver/`. Write plain titles. Keep file names stable when changing a title.
 
-To move an exercise, reorder the links. To move a project between paths, edit the project links in the curriculum directory. Reference shared work from each path using the same folder. Review the study guide, earlier prerequisites, later exercises and relevant indexes. When removing material, check what still depends on it. Update or redirect old links in [the older URL map](site/legacy.json) when a page code is retired.
+Link the project from [the roadmap](curriculum/README.md) in reading order. A shared project can appear in several paths. In its README, put each exercise on its own line starting with `1. `. Markdown and the site number them automatically. Leave a blank line before the separate final project.
 
-Preserve existing codes when rewording titles. The part before the middle dot in a heading such as `# 01a · Write a command` determines its URL. Link to relative Markdown files so links work on GitHub and offline.
+```md
+1. [Parse a query](query.md)
+1. [Resolve a name](resolver.md)
+
+**[Final project · Build a caching resolver](cache.md)**
+```
+
+Move links to change the order. Review prerequisites, study paths and indexes when adding material. In the DSA and techniques indexes use link text such as `DNS · resolve a name`. The website displays the current exercise number next to the project name. Use relative Markdown links throughout so the material works on GitHub and offline.
 
 ## Local checks and licensing
 

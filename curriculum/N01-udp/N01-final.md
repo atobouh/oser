@@ -1,10 +1,10 @@
-# N01 final · Transfer files over UDP with a sliding window and retransmissions
+# Transfer files over UDP with a sliding window and retransmissions
 
 **Platform** — Linux · C17
 
 ## Description
 
-Build `usend` and `urecv`. Send a file in numbered UDP chunks through the relay. Check the peer and transfer identifier as in the DNS exercise. Use the retry behavior from N01d and the sliding window from N01e. Reassemble the file in order and compare it byte for byte with the original.
+Build `usend` and `urecv`. Send a file in numbered UDP chunks through the relay. Check the peer and transfer identifier as in the DNS exercise. Use the retry behavior from [the retransmission exercise](N01d.md) and [the sliding window](N01e.md). Reassemble the file in order and compare it byte for byte with the original.
 
 ## Expected behavior
 

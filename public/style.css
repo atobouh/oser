@@ -113,7 +113,8 @@ section h2 { font-size: 1.45rem; }
 section h3 { color: var(--ink); }
 section summary { padding: .42rem 0; color: var(--heading); }
 section small { color: var(--muted); }
-section ul { margin: .3rem 0 1.2rem 1.2rem; padding-left: 1.4rem; }
+.project-links { margin: .3rem 0 1.2rem 1.2rem; }
+.project-links ol { margin: .6rem 0; padding-left: 1.6rem; }
 section li { margin-bottom: .38rem; }
 
 /* Review questions */
@@ -140,7 +141,10 @@ td, th { text-align: left; padding: .7rem 1rem .7rem 0; vertical-align: top; bor
 td:last-child, th:last-child { padding-right: 0; }
 th { border-bottom-style: solid; }
 td:first-child { font-weight: bold; }
-td a[href^="/"] { display: inline-block; max-width: 100%; }
+/* Keep short project links together with the punctuation that follows them. */
+@container (min-width: 17rem) {
+  td a[href^="/"] { white-space: nowrap; }
+}
 .cell-label { display: none; }
 @container (max-width: 42rem) {
   table, tbody, tr, td { display: block; }
@@ -169,7 +173,7 @@ td a[href^="/"] { display: inline-block; max-width: 100%; }
   .neighbors span { order: -1; flex: 1 0 100%; text-align: left; }
   h1 { font-size: 1.45rem; }
   ol, ul { padding-left: 1.4rem; }
-  section ul { margin-left: .35rem; }
+  .project-links { margin-left: .35rem; }
   section summary { padding-block: .6rem; }
   .question, .review > p { margin-left: 0; padding-left: .7rem; }
   .answer { margin-left: .6rem; }

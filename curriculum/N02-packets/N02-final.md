@@ -1,4 +1,4 @@
-# N02 final · Reconstruct network flows and protocol timelines from packet captures
+# Reconstruct network flows and protocol timelines from packet captures
 
 **Platform** — macOS or Linux · C++20
 
@@ -6,7 +6,7 @@
 
 Build `flowview capture.pcap`. Combine the decoders to show address resolution, a DNS question, the opening TCP exchange and data ranges in time order. Add an optional route table to explain the next hop. Clearly mark gaps in the evidence.
 
-With a separate topology file, compare the observed endpoints with the reachable hosts and candidate paths from N02e and N02f. Label model predictions separately from captured facts. Optionally compare N02g’s component count.
+With a separate topology file, compare the observed endpoints with the reachable hosts and candidate paths from [the reachability exercise](N02e.md) and [the shortest path exercise](N02f.md). Label model predictions separately from captured facts. Optionally compare the component count with the result from [union-find](N02g.md).
 
 ## Expected behavior
 
@@ -50,4 +50,4 @@ A saved exchange shows a name lookup, then the TCP opening messages `SYN`, `SYN-
    **Book** — *Systems Performance* · §2.10.4, p. 83\
    **Also** — [clock_gettime(2)](https://man7.org/linux/man-pages/man2/clock_gettime.2.html)
 
-**Scope** — Use one known Ethernet exchange. Start with a saved capture. Reuse the DNS question format from N01b and supply the route table from N02b to explain the next hop. Leave live capture, fragmented packets and encrypted content out.
+**Scope** — Use one known Ethernet exchange. Start with a saved capture. Reuse the DNS question format from [the DNS exercise](../N01-udp/N01b.md) and supply the route table from [IPv4 routing](N02b.md) to explain the next hop. Leave live capture, fragmented packets and encrypted content out.

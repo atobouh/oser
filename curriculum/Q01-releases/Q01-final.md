@@ -1,4 +1,4 @@
-# Q01 final · Compare Linux kernel releases under a network service workload
+# Compare Linux kernel releases under a network service workload
 
 **Platform** — ARM64 Linux guests · C, C++ and shell
 
@@ -36,4 +36,4 @@ A candidate with faster successful responses but missing replies fails the corre
    **Books** — [*The Site Reliability Workbook* · Ch. 16 · Canary Implementation](https://sre.google/workbook/canarying-releases/) · [*Site Reliability Engineering* · Ch. 8 · Deployment](https://sre.google/sre-book/release-engineering/)\
    **Also** — [Linux bug reports](https://docs.kernel.org/admin-guide/reporting-issues.html), [fsync(2)](https://man7.org/linux/man-pages/man2/fsync.2.html)
 
-**Scope** — Use two local kernels and one fixed workload. Keep a small results table with the booted releases, configuration, measurements and recovery outcome. The simple echo service from 12b is enough if you adapt the workload to sequential connections.
+**Scope** — Use two local kernels and one fixed workload. Keep a small results table with the booted releases, configuration, measurements and recovery outcome. The simple echo service from [the TCP echo exercise](../12-tcp/12b.md) is enough if you adapt the workload to sequential connections.

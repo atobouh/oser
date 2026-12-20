@@ -1,4 +1,4 @@
-# 07 final · Route local messages by topic and handle slow subscribers
+# Route local messages by topic and handle slow subscribers
 
 **Platform** — Linux · C17
 

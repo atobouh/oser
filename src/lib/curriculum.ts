@@ -1,10 +1,11 @@
 import { posix as path } from "node:path";
+import paths from "../../site/paths.json";
 
 export interface Page {
   file: string;
   source: string;
   title: string;
-  code: string;
+  position?: number | "final";
   route: string;
 }
 
@@ -15,6 +16,25 @@ export const slug = (text: string) =>
     .replaceAll(" ", "-");
 
 const home = "README.md";
+// Published files keep their GitHub edit paths. New files use their names as slugs.
+const aliases = new Map(Object.entries(paths));
+function routeId(file: string) {
+  if (file === home) return "";
+  const folder = path.dirname(file);
+  const stem = path.basename(file, ".md").toLowerCase();
+  if (folder === ".") return stem;
+  const old = folder.match(/^([a-z]?\d\d)-/i)?.[1].toLowerCase();
+  const project = (old && aliases.get(old)) || folder;
+  if (path.basename(file) === home) return project;
+  const published = old && aliases.get(stem);
+  return published || project + "/" + stem;
+}
+
+export function prefix(page: Page) {
+  if (page.position === "final") return "Final project · ";
+  return page.position ? "Exercise " + page.position + " · " : "";
+}
+
 const pages = new Map<string, Page>();
 const routes = new Set<string>();
 // Raw imports keep edits visible to Astro's dev server. The files stay usable in GitHub and Obsidian.
@@ -29,14 +49,16 @@ for (const [name, raw] of Object.entries(sources)) {
   const heading = source.match(/^# (.+)/)?.[1];
   if (!heading) throw Error(`${file} needs a title`);
   const title = heading.replaceAll("\x60", "");
-  const code = title.split(" · ")[0];
-  const id =
-    file === home ? "" : file.includes("/") ? slug(code) : file.slice(0, -3);
+  const id = routeId(file);
   const route = id ? "/" + id + "/" : "/";
-  if (routes.has(route) || !/^[a-z0-9-]*$/.test(id))
-    throw Error("Invalid or repeated page code in " + file);
+  if (
+    routes.has(route) ||
+    aliases.has(id) ||
+    (id && !/^[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(id))
+  )
+    throw Error("Invalid or repeated page path in " + file);
   routes.add(route);
-  pages.set(file, { file, source, title, code, route });
+  pages.set(file, { file, source, title, route });
 }
 
 export function resolve(file: string, dest: string) {
@@ -78,17 +100,25 @@ export const neighbors = new Map<string, Neighbors>();
 const projectPages: Page[] = [];
 const projects = new Map<string, Page[]>();
 const projectRow = /^- \[([^\]]+)\]\(([^)]+\/README\.md)\)( · Optional)?$/;
-const exerciseRows = /^- (?:\*\*)?\[.+?\]\(([^/)]+\.md)\)/gm;
+const exerciseRows = /^(\d+\. |\*\*)\[.+?\]\(([^/)]+\.md)\)/gm;
 
 // Shared projects appear in several sections but have one exercise order and one export.
 function projectEntry(file: string) {
   const project = resolve(home, file).page;
   let exercises = projects.get(file);
   if (!exercises) {
-    exercises = [...project.source.matchAll(exerciseRows)].map(
-      (m) => resolve(file, m[1]).page,
-    );
-    if (!exercises.length || new Set(exercises).size !== exercises.length)
+    const rows = [...project.source.matchAll(exerciseRows)];
+    exercises = rows.map(([, marker, dest], i) => {
+      const exercise = resolve(file, dest).page;
+      const final = marker === "**";
+      if (final !== (i === rows.length - 1))
+        throw Error("Expected one final project at the end of " + file);
+      if (!exercise.route.startsWith(project.route))
+        throw Error("Exercise outside its project: " + exercise.file);
+      exercise.position = final ? "final" : i + 1;
+      return exercise;
+    });
+    if (exercises.length < 2 || new Set(exercises).size !== exercises.length)
       throw Error("Check exercise list in " + file);
     projects.set(file, exercises);
     projectPages.push(project, ...exercises);
@@ -100,7 +130,11 @@ function projectEntry(file: string) {
       });
     }
   }
-  return { project, exercises };
+  return {
+    project,
+    exercises: exercises.slice(0, -1),
+    final: exercises[exercises.length - 1],
+  };
 }
 
 const [intro, ...sections] = index.source

@@ -1,4 +1,4 @@
-# 02 final · Package `libbytes` and link a text-processing client
+# Package `libbytes` and link a text-processing client
 
 **Platform** — macOS or Linux · C17
 
@@ -8,7 +8,7 @@ Move the buffer, reader and field splitter into `libbytes`. A library is a set o
 
 Hide the buffer layout from both programs. Reuse one growable array implementation for bytes and for the field views in `pick`. Change the order of the private buffer fields. Rebuild the library and relink the original client object files. Each program should give the same results as before the change.
 
-Use the dense delimiter spans from 02d to test adjacent empty fields, including the last field on a line.
+Use the dense delimiter spans from [the sliding window exercise](02d.md) to test adjacent empty fields, including the last field on a line.
 
 If you built the runtime client, use the same splitter signature in the public header and compare its field results against the static client.
 

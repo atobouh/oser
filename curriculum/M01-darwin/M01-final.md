@@ -1,4 +1,4 @@
-# M01 final · Combine memory sampling, `kqueue` and Dispatch in a macOS monitor
+# Combine memory sampling, `kqueue` and Dispatch in a macOS monitor
 
 **Platform** — macOS · Xcode · C and Objective-C
 
@@ -24,4 +24,4 @@ Create and touch a temporary mapping, then release it. Compare the time series w
    **Book** — *Advanced Mac OS X Programming* · Ch. 22\
    **Also** — [Apple · Dispatch](https://developer.apple.com/documentation/dispatch), [Apple · XPC](https://developer.apple.com/documentation/xpc)
 
-**Scope** — One local process plus its helper. Include the M01a binary inspection and M01g call trace in the design notes. Explain which message rights from M01b the higher-level service abstracts away.
+**Scope** — One local process plus its helper. Include [the Mach-O inspection](M01a.md) and [the XNU trace](M01g.md) in the design notes. Explain which message rights from [the Mach messaging exercise](M01b.md) the higher-level service abstracts away.

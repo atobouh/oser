@@ -1,4 +1,4 @@
-# S01 final · Implement file storage and hard links in a disk image
+# Implement file storage and hard links in a disk image
 
 **Platform** — Linux · C17
 
@@ -36,4 +36,4 @@ Store a file as `a`. Add name `b`, remove `a`, exit and retrieve `b`. Its bytes 
    **Books** — [*xv6* · §§10.4–10.6, p. 92](https://pdos.csail.mit.edu/6.828/2025/xv6/book-riscv-rev5.pdf#page=92) · [*OSTEP* · §42.1](https://pages.cs.wisc.edu/~remzi/OSTEP/file-journaling.pdf#page=2)\
    **Also** — [xv6 · log.c](https://github.com/mit-pdos/xv6-riscv/blob/riscv/kernel/log.c)
 
-**Scope** — Use one fixed-size image and one flat directory. Compare the recovered file with the original using the two reading methods from S01b. Require consistency after a clean close. Mounting and crash recovery can wait.
+**Scope** — Use one fixed-size image and one flat directory. Compare the recovered file with the original using the two reading methods from [the file copy exercise](S01b.md). Require consistency after a clean close. Mounting and crash recovery can wait.

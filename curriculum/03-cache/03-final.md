@@ -1,4 +1,4 @@
-# 03 final · Combine a hash table and a recency list for LRU eviction
+# Combine a hash table and a recency list for LRU eviction
 
 **Platform** — macOS or Linux · C17
 

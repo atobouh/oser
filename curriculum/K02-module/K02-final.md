@@ -1,4 +1,4 @@
-# K02 final · Expose per-open status snapshots through a Linux device
+# Expose per-open status snapshots through a Linux device
 
 **Platform** — Disposable Linux VM · kernel C and userspace C
 

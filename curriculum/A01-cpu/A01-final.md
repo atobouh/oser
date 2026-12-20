@@ -1,10 +1,10 @@
-# A01 final · Implement and benchmark scalar and SIMD word counting
+# Implement and benchmark scalar and SIMD word counting
 
 **Platform** — Apple silicon macOS or x86-64 Linux · C17 or C++20
 
 ## Description
 
-If you built A01d, use the model to predict which cache lines a contiguous scan touches. Build `vwc` with a simple scanning mode and a vector mode for your target. Report newline, word and byte counts for files or standard input. Preserve whether the previous chunk ended inside a word. Compare both modes for correctness and speed. Select the scalar or vector function once per run through a common signature. Keep the cross-chunk word state in a caller-owned struct. Compare results on the same text split at different positions.
+If you built [the cache simulator](A01d.md), use the model to predict which cache lines a contiguous scan touches. Build `vwc` with a simple scanning mode and a vector mode for your target. Report newline, word and byte counts for files or standard input. Preserve whether the previous chunk ended inside a word. Compare both modes for correctness and speed. Select the scalar or vector function once per run through a common signature. Keep the cross-chunk word state in a caller-owned struct. Compare results on the same text split at different positions.
 
 ## Example
 

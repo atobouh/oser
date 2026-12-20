@@ -1,10 +1,10 @@
-# N03 final · Serve HTTP files with an event loop and worker threads
+# Serve HTTP files with an event loop and worker threads
 
 **Platform** — Linux · C++20
 
 ## Description
 
-Build `tinyhttp`. Reuse the partial-write bookkeeping and queue limits from 12. Keep the HTTP parser separate from the length-prefixed decoder. Use the event loop for socket reads, writes and timeouts. Send file work to the workers. Let a client issue more requests on the same connection. If a client leaves, ensure its delayed result cannot reach the next user of that socket number.
+Build `tinyhttp`. Reuse the partial-write bookkeeping and queue limits from [the TCP server](../12-tcp/README.md). Keep the HTTP parser separate from the length-prefixed decoder. Use the event loop for socket reads, writes and timeouts. Send file work to the workers. Let a client issue more requests on the same connection. If a client leaves, ensure its delayed result cannot reach the next user of that socket number.
 
 If you built the HTTPS client, replay a request through a local TLS terminator and directly over loopback. Record where plaintext begins and which component checks the peer.
 
@@ -52,7 +52,7 @@ A slow file request is pending when a second client asks for a missing page. The
 
 7. **Optional · alternative event loop backends**
 
-   After M01d, isolate registration, waiting and removal behind the event interface. Replace Linux timer and notification descriptors with macOS timer filters and a wakeup pipe. Replay one pipelined request and one disconnected client on both platforms. Keep the rest of the server unchanged.\
+   After [the kqueue exercise](../M01-darwin/M01d.md), isolate registration, waiting and removal behind the event interface. Replace Linux timer and notification descriptors with macOS timer filters and a wakeup pipe. Replay one pipelined request and one disconnected client on both platforms. Keep the rest of the server unchanged.\
    **Book background** — *Advanced Mac OS X Programming* · Ch. 16\
    **Also** — [Apple · kqueue and kevent](https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/kqueue.2.html), [epoll(7)](https://man7.org/linux/man-pages/man7/epoll.7.html)
 

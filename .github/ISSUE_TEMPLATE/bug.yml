@@ -5,7 +5,7 @@ body:
     id: reproduce
     attributes:
       label: Steps to reproduce
-      description: Include the page URL and exercise code. Leave out personal information.
+      description: Include the page URL. Leave out personal information.
     validations:
       required: true
   - type: textarea

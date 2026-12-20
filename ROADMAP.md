@@ -4,7 +4,7 @@
 
 ## First contributions
 
-- Try [01a](curriculum/01-unix-tools/01a.md) with only the stated prerequisites. Flag a missing assumption or an ambiguous expected result.
+- Try [the echo exercise](curriculum/01-unix-tools/01a.md) with only the stated prerequisites. Flag a missing assumption or an ambiguous expected result.
 - Check one citation against the named edition. Replace unavailable supplementary links with freely readable primary sources.
 - Compare a concept with its review questions. Fix a distractor or an explanation that admits two reasonable answers.
 

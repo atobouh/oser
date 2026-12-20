@@ -1,19 +1,20 @@
-import { ordered, resolve, slug } from "../lib/curriculum";
+import { ordered, prefix, resolve, slug } from "../lib/curriculum";
 
 export function GET() {
   const single = ordered
-    .map(({ source, file }) =>
-      source
+    .map((current) =>
+      current.source
+        .replace(/^# /, "# " + prefix(current))
         .replace(/^(#+) /gm, "#$1 ")
         .replace(/\]\(([^)]+\.md(?:#[^)]*)?)\)/g, (m, dest) => {
           if (dest.startsWith("https://")) return m;
-          const { page, fragment } = resolve(file, dest);
+          const { page, fragment } = resolve(current.file, dest);
           const title = fragment
             ? page.source
                 .split("\n")
                 .map((s) => s.replace(/^#+ /, ""))
                 .find((t) => slug(t) === fragment)
-            : page.title;
+            : prefix(page) + page.title;
           if (!title) throw Error("Missing export heading: " + dest);
           return (
             "](#" +

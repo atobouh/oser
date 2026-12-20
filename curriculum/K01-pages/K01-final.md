@@ -1,4 +1,4 @@
-# K01 final · Combine buddy page allocation with slab object caches
+# Combine buddy page allocation with slab object caches
 
 **Platform** — macOS or Linux · C17
 

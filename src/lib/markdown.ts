@@ -14,6 +14,19 @@ function labelCells(table: string) {
 }
 
 export function html(file: string, source: string) {
+  // Use the project name and current position in the two compact indexes.
+  if (file === "techniques.md" || file === "dsa.md") {
+    source = source.replace(
+      /\[([^\]\n]+?) · [^\]\n]+\]\(([^)\n]+\.md)\)/g,
+      (link, name, dest) => {
+        if (dest.startsWith("https://")) return link;
+        const { position } = resolve(file, dest).page;
+        if (!position) return link;
+        const label = position === "final" ? "final" : "#" + position;
+        return "[" + name + "\u00a0" + label + "](" + dest + ")";
+      },
+    );
+  }
   const rendered = marked
     .parse(source, { async: false })
     .replace(/href="([^"]+)"/g, (_, dest) => {

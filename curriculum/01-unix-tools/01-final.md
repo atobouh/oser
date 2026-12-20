@@ -1,4 +1,4 @@
-# 01 final · Combine seven Unix commands with a function pointer table
+# Combine seven Unix commands with a function pointer table
 
 **Platform** — macOS or Linux · C17 and POSIX
 

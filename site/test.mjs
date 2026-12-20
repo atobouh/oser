@@ -6,11 +6,114 @@ import vm from "node:vm";
 const files = (dir) =>
   readdirSync(dir, { recursive: true }).map((f) => dir + "/" + f);
 const read = (f) => readFileSync(f, "utf8");
+const paths = JSON.parse(read("site/paths.json"));
+const redirects = new Set(
+  Object.keys(paths).map((id) => "dist/" + id + "/index.html"),
+);
 const html = new Map(
   files("dist")
-    .filter((f) => f.endsWith(".html"))
+    .filter((f) => f.endsWith(".html") && !redirects.has(f))
     .map((f) => [f, read(f)]),
 );
+test("old paths redirect directly to the new descriptive pages", () => {
+  assert.equal(paths["01a"], "unix/echo");
+  assert.equal(paths.q01c, "kernel-testing/rollback");
+  assert.equal(new Set(Object.values(paths)).size, Object.keys(paths).length);
+  for (const [id, target] of Object.entries(paths)) {
+    const redirect = read("dist/" + id + "/index.html");
+    assert.ok(redirect.includes('content="0;url=/' + target + '/"'), id);
+    assert.ok(html.has("dist/" + target + "/index.html"), target);
+  }
+});
+
+test("each project numbers only its own exercises in reading order", () => {
+  const home = html.get("dist/index.html");
+  const projects = new Set();
+  const page = (href) => html.get("dist" + href + "index.html");
+  for (const [, links] of home.matchAll(
+    /<div class="project-links">(.*?)<\/div>/gs,
+  )) {
+    const hrefs = [...links.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    const project = hrefs.shift();
+    const final = hrefs.pop();
+    projects.add(project);
+    assert.match(project, /^\/[a-z][a-z0-9-]*\/$/);
+    assert.doesNotMatch(page(project), /<h1>(?:[A-Z]?\d\d|Exercise \d+) · /);
+    for (const markup of [links, page(project)]) {
+      const list = markup.match(/<ol>(.*?)<\/ol>/s)?.[1];
+      assert.ok(list, project);
+      const items = [...list.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+      assert.deepEqual(items, hrefs, project);
+      assert.ok(
+        markup.includes('href="' + final + '">Final project · '),
+        final,
+      );
+    }
+    for (const [i, href] of hrefs.entries()) {
+      assert.ok(href.startsWith(project), href);
+      const lesson = page(href);
+      assert.ok(lesson.includes("<h1>Exercise " + (i + 1) + " · "), href);
+      const next = hrefs[i + 1] ?? final;
+      const label = next === final ? "Final project" : String(i + 2);
+      assert.ok(
+        lesson.includes('href="' + next + '">Next · ' + label + "</a>"),
+        href,
+      );
+    }
+    assert.match(page(final), /<h1>Final project · /);
+    assert.ok(
+      page(final).includes(
+        'href="' + hrefs.at(-1) + '">Previous · ' + hrefs.length + "</a>",
+      ),
+    );
+  }
+  assert.ok(projects.size > 1);
+});
+
+test("Books uses project names and links to project notes", () => {
+  const books = html
+    .get("dist/books/index.html")
+    .split("<main>")[1]
+    .split("</main>")[0];
+  const home = html.get("dist/index.html");
+  const projects = new Set(
+    [...home.matchAll(/href="([^"]+)">Project notes and prerequisites/g)].map(
+      (m) => m[1],
+    ),
+  );
+  const rows = [...books.matchAll(/<tbody>(.*?)<\/tbody>/gs)];
+  assert.ok(rows.length);
+  for (const [, body] of rows) {
+    for (const [, row] of body.matchAll(/<tr>(.*?)<\/tr>/gs)) {
+      const links = [...row.matchAll(/href="(\/[^"]+)">([^<]+)<\/a>/g)];
+      assert.ok(links.length, row);
+      for (const [, href, label] of links) {
+        assert.ok(projects.has(href), href);
+        assert.doesNotMatch(label, /^[a-z]?\d\d$/i);
+      }
+    }
+  }
+  assert.doesNotMatch(books, /\bProject [A-Z]?\d\d\b/);
+});
+
+test("the indexes link to exercises by their current positions", () => {
+  for (const name of ["dsa", "techniques"]) {
+    const markup = html
+      .get("dist/" + name + "/index.html")
+      .split("<main>")[1]
+      .split("</main>")[0];
+    const refs = [
+      ...markup.matchAll(/href="(\/[^/]+\/[^/]+\/)">([^<]+)<\/a>/g),
+    ];
+    assert.ok(refs.length > 0);
+    for (const [, href, label] of refs) {
+      const lesson = html.get("dist" + href + "index.html");
+      const number = lesson.match(/<h1>Exercise (\d+) · /)?.[1];
+      assert.ok(label.endsWith(number ? "#" + number : "final"), label);
+    }
+  }
+});
+
 test("pages link to real files, sections and editable source", () => {
   for (const [file, text] of html) {
     assert.match(text, /<h1[ >]/, file);
@@ -114,7 +217,7 @@ test("the Directory remembers the color mode and tolerates blocked storage", () 
 test("previous shared URLs point only to published local pages", () => {
   const legacy = JSON.parse(read("site/legacy.json"));
   for (const [key, id] of Object.entries(legacy))
-    assert.ok(html.has("dist/" + id + "/index.html"), key);
+    assert.ok(html.has("dist/" + (paths[id] ?? id) + "/index.html"), key);
   const location = {
     hash: "#guide",
     replace(url) {

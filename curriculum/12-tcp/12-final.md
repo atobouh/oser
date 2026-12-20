@@ -1,4 +1,4 @@
-# 12 final · Multiplex framed TCP echo clients with `poll`
+# Multiplex framed TCP echo clients with `poll`
 
 **Platform** — Linux · C17
 

@@ -8,14 +8,14 @@ Build small programs that produce something you can inspect, then combine them i
 
 Before starting, try a tiny problem in a language you already know. Given an array of words, write a function that counts nonempty strings. A list containing an empty string, cat and dog gives two. An empty list gives zero. Try a simple record holding a name and a count. If that feels new, pause for [Beej’s C introduction](https://beej.us/guide/bgc/html/split/hello-world.html) and read about variables, control flow, functions, arrays and structs in the [free book](https://beej.us/guide/bgc/html/split/). Pointers and manual memory management come later.
 
-Open a terminal. Use `pwd` to find your location, `mkdir oser-lab` to create a working folder and `cd oser-lab` to enter it. Save a plain text file in that folder and use `ls` to confirm its name. Keep experiments and tests here. Start [01a](01-unix-tools/01a.md) with a file named `say.c`. A successful first session ends with a program that prints its arguments. In [01b](01-unix-tools/01b.md) you will catch a bug and save a tested version.
+Open a terminal. Use `pwd` to find your location, `mkdir oser-lab` to create a working folder and `cd oser-lab` to enter it. Save a plain text file in that folder and use `ls` to confirm its name. Keep experiments and tests here. Start [the echo exercise](01-unix-tools/01a.md) with a file named `say.c`. A successful first session ends with a program that prints its arguments. In [the testing exercise](01-unix-tools/01b.md) you will catch a bug and save a tested version.
 
 ### Environment setup
 
 | Environment | Start here | Later work |
 | --- | --- | --- |
 | Linux | Install GCC or Clang, the C development headers, Make, Git and GDB through your distribution. On Ubuntu the packages include `build-essential`, `git` and `gdb`. | Add a C++20 compiler, QEMU and the toolchain for your target when the project calls for them. |
-| macOS | Install the [Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) with `xcode-select --install`. Use Clang, Make, Git and LLDB. | Have a Linux VM ready for the shell in 04, the memory experiment in 06d, the broker in 07 and the TCP server in 12. Only the optional macOS monitor requires a Mac. The XPC service uses Xcode. |
+| macOS | Install the [Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) with `xcode-select --install`. Use Clang, Make, Git and LLDB. | Have a Linux VM ready for [the shell](04-shell/README.md), [the copy-on-write experiment](06-memory/06d.md), [the message broker](07-broker/README.md) and [the TCP server](12-tcp/README.md). Only the optional macOS monitor requires a Mac. The XPC service uses Xcode. |
 | Windows | Set up [WSL 2](https://learn.microsoft.com/en-us/windows/wsl/install) with a Linux distribution. Work in the Linux home directory and follow the Linux instructions. | Use a disposable Linux VM for booting a kernel, loading modules and experiments that depend on guest configuration. |
 
 Check `cc --version`, `make --version` and `git --version` in the same terminal you will use to build. If a command is missing, check installation and the shell search path. If a header is missing, check the platform and development packages. If a link fails, first check that every required object file is included. Keep warnings enabled and start with the first diagnostic.
@@ -24,40 +24,40 @@ C17 and C++20 are language editions. POSIX specifies common Unix interfaces such
 
 ### How to work through a project
 
-Each project starts with an overview of the prerequisites, the first useful result and a real implementation to investigate. Work through the **mini-projects** in order, then combine the pieces in the **final project**. Each exercise gives you a goal, an example, focused reading and a scope limit. Try the example, change one input, save a failure and revise the program.
+Each project starts with an overview of the prerequisites, the first useful result and a real implementation to investigate. Work through the **numbered exercises** in order, then combine the pieces in the **final project**. Each exercise gives you a goal, an example, focused reading and a scope limit. Try the example, change one input, save a failure and revise the program.
 
-In examples, `$` marks a command, `./say` runs a local program, `|` sends output to another command and `>` redirects output to a file. Lines without a prompt show output. In a format string, `\n` produces a newline. In `read(2)`, 2 names a manual section. On Linux use `man 2 read`. A citation such as §9.6.2 identifies chapter, section and subsection. **Book background** explains the idea. **Also** points to an implementation, manual or specification. The Library lists editions. Use **Free to read** to restrict the list to freely readable texts. A plain book title is a citation. Linked books provide free text.
+In examples, `$` marks a command, `./say` runs a local program, `|` sends output to another command and `>` redirects output to a file. Lines without a prompt show output. In a format string, `\n` produces a newline. In `read(2)`, 2 names a manual section. On Linux use `man 2 read`. A citation such as §9.6.2 identifies chapter, section and subsection. **Book background** explains the idea. **Also** points to an implementation, manual or specification. The [Books page](books.md) lists the editions and the projects that use each book. Linked titles lead to free material. The Access column tells you which chapters or manuals you can read online.
 
 ## Study paths
 
-**Foundation** teaches how programs use operating system resources, share data and handle failures. Start with small C programs, then follow data across process boundaries, threads and network connections. The three stages build on one another. Project numbers are shortcuts. Follow the arrows for study order. After 09, go to 12. Projects 10 and 11 explore scheduling and kernel internals in the specializations.
+**Foundation** teaches how programs use operating system resources, share data and handle failures. Start with small C programs, then follow data across process boundaries, threads and network connections. The three stages build on one another. Follow the arrows for the suggested order. Exercise numbers start at 1 in each project.
 
 | Foundation stage | Order | Evidence to keep |
 | --- | --- | --- |
-| C and data structures | [01](01-unix-tools/README.md) → [02](02-text/README.md) → [03](03-cache/README.md) | A tested Unix command suite, a reusable byte buffer and a cache that evicts the right entry |
-| Processes, memory and IPC | [04](04-shell/README.md) → [05](05-allocators/README.md) → [06](06-memory/README.md) → [07](07-broker/README.md) | A working shell pipeline, a word index using three allocators, a page fault trace and a broker that handles slow subscribers |
-| C++, concurrency and TCP | [08](08-records/README.md) → [09](09-search/README.md) → [12](12-tcp/README.md) | A binary reader that releases resources on failure, a timed parallel search and a TCP server that keeps serving fast clients while a slow client stalls |
+| C and data structures | [Unix tools](01-unix-tools/README.md) → [Byte buffers](02-text/README.md) → [LRU cache](03-cache/README.md) | A tested Unix command suite, a reusable byte buffer and a cache that evicts the right entry |
+| Processes, memory and IPC | [Unix shell](04-shell/README.md) → [Allocators](05-allocators/README.md) → [Virtual memory](06-memory/README.md) → [Message broker](07-broker/README.md) | A working shell pipeline, a word index using three allocators, a page fault trace and a broker that handles slow subscribers |
+| C++, concurrency and TCP | [Binary records](08-records/README.md) → [Parallel search](09-search/README.md) → [TCP server](12-tcp/README.md) | A binary reader that releases resources on failure, a timed parallel search and a TCP server that keeps serving fast clients while a slow client stalls |
 
 In the second stage, use pipes, shared memory and local sockets for interprocess communication (IPC). Finish the shell with foreground pipelines. Save terminal job control, directory lookup tracing and syntax trees for a later visit.
 
-Start the third stage by learning how C++ objects manage resources in 08. For parallel search, use the mutex-protected queue from [09e](09-search/09e.md). Compare one worker with several on the same files. Finish Foundation by applying the queue limits from the broker to a TCP server. A slow reader should have a predictable effect on memory use.
+Start the third stage by learning how C++ objects manage resources in the binary record library. For parallel search, use [the mutex-protected work queue](09-search/09e.md). Compare one worker with several on the same files. Finish Foundation by applying the queue limits from the broker to a TCP server. A slow reader should have a predictable effect on memory use.
 
 ### Choose a specialization
 
-Choose the system you want to build next. You can start early if you already know a project’s prerequisites. Shared work counts in both specializations. For example, if you finish the scheduler simulator in [10](10-scheduler/README.md) under OS and Kernels, Systems Performance takes you straight to [A01](A01-cpu/README.md). Networking and Systems Performance share the Linux monitor in [13](13-monitor/README.md).
+Choose the system you want to build next. You can start early if you already know a project’s prerequisites. Shared work counts in both specializations. For example, if you finish [the scheduler simulator](10-scheduler/README.md) under OS and Kernels, Systems Performance takes you straight to [SIMD optimization](A01-cpu/README.md). Networking and Systems Performance share [the Linux monitor](13-monitor/README.md).
 
 | Specialization | Work to practice | Projects | Portfolio example |
 | --- | --- | --- | --- |
-| OS and Kernels | Implement scheduling policies, trace xv6 system calls and build Linux device drivers. | [10](10-scheduler/README.md) → [11](11-xv6/README.md) → [K01](K01-pages/README.md) → [S01](S01-filesystem/README.md) → [K02](K02-module/README.md) → [K03](K03-driver/README.md) → [K04](K04-kernel/README.md) | Demonstrate safe driver removal with work pending and submit a kernel patch for local review. |
-| Networking | Build network protocols and diagnose why traffic stalls. | [N01](N01-udp/README.md) → [N02](N02-packets/README.md) → [N03](N03-http/README.md) → [13](13-monitor/README.md) | Use a packet trace and queue measurements to explain how your HTTP server handles a slow client. |
-| Distributed Systems | Replicate and partition data while preserving consistency across failures. | [S02](S02-storage/README.md) → [D01](D01-replica/README.md) → [D02](D02-consensus/README.md) → [D03](D03-shards/README.md) → [D04](D04-simulation/README.md) | Replay a leader failure and check whether the observed reads and writes form a legal history. |
-| Systems Performance | Measure how memory access, instruction choice and CPU scheduling affect a workload. | [10](10-scheduler/README.md) → [A01](A01-cpu/README.md) → [13](13-monitor/README.md) | Compare scalar and SIMD code, then use a trace to distinguish CPU delay from a blocked server. |
+| OS and Kernels | Implement scheduling policies, trace xv6 system calls and build Linux device drivers. | [Scheduling](10-scheduler/README.md) → [xv6](11-xv6/README.md) → [Kernel allocators](K01-pages/README.md) → [Filesystem](S01-filesystem/README.md) → [Status device](K02-module/README.md) → [Queue driver](K03-driver/README.md) → [Kernel patch](K04-kernel/README.md) | Demonstrate safe driver removal with work pending and submit a kernel patch for local review. |
+| Networking | Build network protocols and diagnose why traffic stalls. | [UDP transfer](N01-udp/README.md) → [Packet analysis](N02-packets/README.md) → [HTTP server](N03-http/README.md) → [Linux monitor](13-monitor/README.md) | Use a packet trace and queue measurements to explain how your HTTP server handles a slow client. |
+| Distributed Systems | Replicate and partition data while preserving consistency across failures. | [Journaled storage](S02-storage/README.md) → [Replication](D01-replica/README.md) → [Raft](D02-consensus/README.md) → [Sharding](D03-shards/README.md) → [Distributed testing](D04-simulation/README.md) | Replay a leader failure and check whether the observed reads and writes form a legal history. |
+| Systems Performance | Measure how memory access, instruction choice and CPU scheduling affect a workload. | [Scheduling](10-scheduler/README.md) → [SIMD](A01-cpu/README.md) → [Linux monitor](13-monitor/README.md) | Compare scalar and SIMD code, then use a trace to distinguish CPU delay from a blocked server. |
 
 ### Optional projects by specialization
 
-- **macOS systems work** — In OS and Kernels, follow [11](11-xv6/README.md) with [M01](M01-darwin/README.md) on a Mac. Build a memory monitor using Mach, Dispatch and XPC. Trace a file read through XNU.
-- **Kernel validation** — After [K04](K04-kernel/README.md), reuse the Foundation TCP service from [12](12-tcp/README.md). In [Q01](Q01-releases/README.md), compare two kernels under the same workload and demonstrate rollback. The ARM64 exception trace [K04b](K04-kernel/K04b.md) follows the kernel compilation and boot exercise in [K04a](K04-kernel/K04a.md).
-- **Storage systems** — The OS track uses [S01](S01-filesystem/README.md) to study inodes and blocks. Distributed systems learners can add it before [S02](S02-storage/README.md) for filesystem practice, or start the journal with the file owner from [08](08-records/README.md). For a storage-focused portfolio, show which writes survive a crash.
+- **macOS systems work** — In OS and Kernels, follow [xv6](11-xv6/README.md) with [macOS monitor](M01-darwin/README.md) on a Mac. Build a memory monitor using Mach, Dispatch and XPC. Trace a file read through XNU.
+- **Kernel validation** — After [patching the kernel](K04-kernel/README.md), reuse [the Foundation TCP service](12-tcp/README.md). In [kernel regression testing](Q01-releases/README.md), compare two kernels under the same workload and demonstrate rollback. You can try [the ARM64 exception trace](K04-kernel/K04b.md) after [building and booting the kernel](K04-kernel/K04a.md).
+- **Storage systems** — The OS track uses [Filesystem](S01-filesystem/README.md) to study inodes and blocks. Distributed systems learners can add it before [Journaled storage](S02-storage/README.md) for filesystem practice, or start the journal with the file owner from [Binary records](08-records/README.md). For a storage-focused portfolio, show which writes survive a crash.
 
 ### Reading an exercise
 
@@ -67,7 +67,7 @@ In Foundation, expand the review questions beneath a concept, try each one from 
 
 ### Pacing a study session
 
-Pick one visible result, such as reading a split header without losing bytes. For a two-hour session, spend ten minutes reproducing the starting state, eighty building, twenty testing one failure and ten recording the result. Split a longer exercise across sessions. Save the exercise code, date, commit, observed behavior and next failing case. For example, “12d reads a split header. Two frames in one read lose the second payload. Resume with that fixture.”
+Pick one visible result, such as reading a split header without losing bytes. For a two-hour session, spend ten minutes reproducing the starting state, eighty building, twenty testing one failure and ten recording the result. Split a longer exercise across sessions. Save the exercise link, date, commit, observed behavior and next failing case. For example, “The TCP frame decoder reads a split header. Two frames in one read lose the second payload. Resume with that fixture.”
 
 ### Portfolio and interview readiness
 

@@ -13,12 +13,15 @@
       {:else}
         <details open={entry.first}>
           <summary>{entry.label}{#if entry.optional} <small>(optional)</small>{/if}</summary>
-          <ul>
-            <li><a href={entry.project.route}>Project notes and prerequisites</a></li>
-            {#each entry.exercises as exercise}
-              <li><a href={exercise.route}>{exercise.title}</a></li>
-            {/each}
-          </ul>
+          <div class="project-links">
+            <a href={entry.project.route}>Project notes and prerequisites</a>
+            <ol>
+              {#each entry.exercises as exercise}
+                <li><a href={exercise.route}>{exercise.title}</a></li>
+              {/each}
+            </ol>
+            <a href={entry.final.route}>Final project · {entry.final.title}</a>
+          </div>
         </details>
       {/if}
     {/each}
