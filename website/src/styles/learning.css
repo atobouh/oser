@@ -312,3 +312,15 @@ button:disabled {
     margin-left: 0;
   }
 }
+
+.migration {
+  padding: 12px 2.3vw;
+  background: var(--surface);
+  border-bottom: var(--rule);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.migration a {
+  color: var(--path);
+  text-decoration: underline;
+}

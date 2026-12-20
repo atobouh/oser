@@ -4,6 +4,8 @@ You can read the roadmap, answer questions and use daily review without an accou
 
 **Guest study.** Exercise completion, bookmarks, question ratings and your daily goal stay in browser storage for this site. Theme and selected path are device preferences. Clearing the site’s browser data removes local records. Signing in keeps guest data separate. Importing copies guest completion, bookmarks and ratings to the account and preserves existing account ratings.
 
+**Moving to oser.cc.** The previous workers.dev site and [oser.cc](https://oser.cc/) use the same account database. Each host has separate browser storage and sign-in sessions. To bring guest progress across, sign in on the previous site, import that browser’s guest progress and wait for the synced status. Sign in with the same account on oser.cc.
+
 **Accounts.** The service uses Better Auth on Cloudflare Workers and D1. It stores your username, a password hash, session information and synced study data. A reserved internal address satisfies the authentication library’s account format. We do not ask for or send email. There is no forgotten-password recovery. Save your password and sign out on shared computers.
 
 **Questions.** Written practice answers remain in the open page. Synced history contains question identifiers, review days, intervals, difficulty ratings and counts. It excludes the text you type into answer boxes.

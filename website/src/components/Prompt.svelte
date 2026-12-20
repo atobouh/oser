@@ -156,7 +156,7 @@
 {#snippet intro()}
   <div class="intro">
     <div>
-      <h1>Systems Engineering Roadmap</h1>
+      <h1>Open Systems Engineering Roadmap</h1>
       <p>
         Start with Unix tools in C. Build a shell, manage memory and coordinate
         processes and threads. Finish Foundation with a TCP server, then choose
@@ -319,7 +319,7 @@
       submit();
     }}
   >
-    <label for="command"><span>guest@ser</span> <b>~/systems</b> $</label>
+    <label for="command"><span>guest@oser</span> <b>~/systems</b> $</label>
     <input
       id="command"
       placeholder="open 05e, next, help…"

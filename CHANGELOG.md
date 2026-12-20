@@ -1,5 +1,11 @@
 # Release notes
 
+## OSER and oser.cc
+
+- [Open Systems Engineering Roadmap](https://oser.cc/) now uses OSER in the workspace, terminal, shared links and curriculum.
+- The previous address remains available for guest progress import. Both sites use the same accounts, comments and progress. Each host checks sign-in requests against its own origin.
+- [MIT](LICENSE) covers the software and developer documentation. [CC BY 4.0](LICENSES/CC-BY-4.0.txt) covers the original curriculum, exercises, questions and learning indexes. See the [attribution example](README.md#licensing).
+
 ## Community launch
 
 - The Workspace layout uses a Foundation and four specialization branches. It preserves previous project URLs and completed work. The project list icon previews mini-projects without opening the project.

@@ -4,7 +4,7 @@ Foundation includes 939 questions for 313 concepts in 74 exercises. Knowledge ch
 
 ## Next milestone — specialization knowledge checks
 
-There are 102 remaining exercises in 19 distinct projects. Cover the optional projects and integrated finals too. A shared project needs one question file. Discuss a project in [Ideas](https://github.com/sampsn/systems-engineering-roadmap/discussions/categories/ideas) before taking on a large batch so others can coordinate.
+There are 102 remaining exercises in 19 distinct projects. Cover the optional projects and integrated finals too. A shared project needs one question file. Discuss a project in [Ideas](https://github.com/sampsn/oser/discussions/categories/ideas) before taking on a large batch so others can coordinate.
 
 | Area | Projects to cover |
 | --- | --- |

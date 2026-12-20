@@ -8,7 +8,7 @@ const source = fileURLToPath(
   new URL("../systems-engineering-roadmap.md", import.meta.url),
 );
 const watchCurriculum = {
-  name: "ser-curriculum",
+  name: "oser-curriculum",
   configureServer(server) {
     server.watcher.add(source);
     server.watcher.on("change", (file) => {

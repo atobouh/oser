@@ -14,6 +14,7 @@ const reserved = new Set([
   "support",
   "official",
   "ser",
+  "oser",
   "sampsn",
   "gabe",
   "system",
@@ -30,12 +31,12 @@ const reply = (value: unknown, status = 200) =>
 const fail = (error: string, status = 400) => reply({ error }, status);
 const denied = () => fail("Sign in to continue.", 401);
 
-function authFor(env: Bindings) {
+function authFor(env: Bindings, origin: string) {
   return betterAuth({
     database: env.DB,
-    baseURL: env.APP_ORIGIN,
+    baseURL: origin,
     secret: env.BETTER_AUTH_SECRET,
-    trustedOrigins: [env.APP_ORIGIN],
+    trustedOrigins: [origin],
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 12,
@@ -51,7 +52,7 @@ function authFor(env: Bindings) {
     ],
     advanced: {
       ipAddress: { disableIpTracking: true },
-      useSecureCookies: env.APP_ORIGIN.startsWith("https:"),
+      useSecureCookies: origin.startsWith("https:"),
     },
     // Requests go through the Worker rate limiter before invoking server APIs.
     rateLimit: { enabled: false },
@@ -102,7 +103,7 @@ async function handle(request: Request, env: Bindings) {
   if (!post && request.method !== "GET")
     return fail("Unsupported method.", 405);
   if (
-    url.origin !== env.APP_ORIGIN ||
+    (url.origin !== env.APP_ORIGIN && url.origin !== env.LEGACY_ORIGIN) ||
     (post && request.headers.get("origin") !== url.origin)
   )
     return fail("Invalid origin.", 403);
@@ -116,7 +117,8 @@ async function handle(request: Request, env: Bindings) {
     : {};
   if (!data) return fail("Invalid or oversized request.");
   const headers = request.headers;
-  const auth = authFor(env);
+  // Each approved host has its own host-only cookies and same-origin checks.
+  const auth = authFor(env, url.origin);
   const authArgs = { headers, asResponse: true } as const;
   if (
     post &&

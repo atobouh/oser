@@ -58,7 +58,7 @@
   let shared = $state("");
   const freeBooks = $derived(books.filter((b) => b.url));
   async function shareBuild(id: string) {
-    const url = new URL(location.href);
+    const url = new URL(previousHost ? "https://oser.cc/" : location.href);
     url.searchParams.delete("layout");
     url.searchParams.delete("paths");
     url.hash = id;
@@ -154,6 +154,7 @@
       load();
     }
   }
+  let previousHost = $state(false);
   let overview = $state("");
   let builds = $derived(projects.flatMap((p) => p.builds));
   let route = $state("roadmap"),
@@ -282,6 +283,9 @@
     }
   }
   onMount(() => {
+    previousHost =
+      location.origin ===
+      "https://systems-engineering-roadmap.gabrielmsampson.workers.dev";
     apply(
       themes.find((t) => t.id === document.documentElement.dataset.theme) ??
         defaultTheme,
@@ -348,7 +352,7 @@
   <title
     >{current?.title ??
       (route === "roadmap"
-        ? "Systems Engineering Roadmap"
+        ? "OSER · Open Systems Engineering Roadmap"
         : route === "dsa"
           ? "Data structures and algorithms"
           : route === "guide"
@@ -359,7 +363,7 @@
                 ? "Saved projects"
                 : route === "review"
                   ? "Daily review"
-                  : "Library")}{route === "roadmap" ? "" : " · SER"}</title
+                  : "Library")}{route === "roadmap" ? "" : " · OSER"}</title
   >
 </svelte:head>
 {#snippet bookmark(p: Project)}
@@ -381,10 +385,10 @@
   <div class="wrap flex items-center">
     <a
       class="brand"
-      aria-label="Systems Engineering Roadmap home"
+      aria-label="Open Systems Engineering Roadmap home"
       href="#roadmap"
     >
-      <Terminal size={24} strokeWidth={2.5} />SER
+      <Terminal size={24} strokeWidth={2.5} />OSER
     </a>
     <nav aria-label="Main">
       {#each nav as n}
@@ -434,6 +438,18 @@
     </div>
   </div>
 </header>
+{#if previousHost}
+  <aside class="migration wrap">
+    OSER has moved to <a href={"https://oser.cc/#" + route}>oser.cc</a>.
+    {#if user}
+      Import any guest progress from the account menu here, wait for sync, then
+      sign in there with the same account.
+    {:else}
+      To move guest progress, sign in here and choose “Copy guest progress”.
+      Once synced, sign in on the new site.
+    {/if}
+  </aside>
+{/if}
 <main class="wrap" bind:this={main} tabindex="-1">
   {#if syncIssue}<p class="sync-error" role="alert">
       Changes unsaved. {syncIssue}
@@ -649,21 +665,14 @@
   {/if}
 </main>
 <footer class="wrap">
-  <a class="plain" href="https://github.com/sampsn/systems-engineering-roadmap">
-    GitHub
-  </a>
-  <a
-    class="plain"
-    href="https://github.com/sampsn/systems-engineering-roadmap/discussions"
-  >
+  <a class="plain" href="https://github.com/sampsn/oser"> GitHub </a>
+  <a class="plain" href="https://github.com/sampsn/oser/discussions">
     Discussions
   </a>
-  <a
-    class="plain"
-    href="https://github.com/sampsn/systems-engineering-roadmap/blob/main/PRIVACY.md"
-  >
+  <a class="plain" href="https://github.com/sampsn/oser/blob/main/PRIVACY.md">
     Privacy
   </a>
+  <a class="plain" href="https://github.com/sampsn/oser#licensing">Licenses</a>
   <span>
     {user
       ? pending

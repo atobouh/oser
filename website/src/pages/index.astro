@@ -21,12 +21,20 @@ const ids = themes.map((t) => t.id);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Systems Engineering Roadmap</title>
+    <title>OSER · Open Systems Engineering Roadmap</title>
+    <link rel="canonical" href="https://oser.cc/" />
+    <meta property="og:site_name" content="OSER" />
+    <meta
+      property="og:title"
+      content="OSER · Open Systems Engineering Roadmap"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://oser.cc/" />
     <meta
       name="description"
       content={`Learn C and C++ through ${lessons.size} exercises across ${projects.length} projects, from Unix tools to operating systems, networking and distributed storage.`}
     />
-    <link rel="icon" type="image/svg+xml" href="/ser.svg" />
+    <link rel="icon" type="image/svg+xml" href="/oser.svg" />
     <style is:inline set:html={themeCSS}></style>
     <script is:inline define:vars={{ ids, themeKey }}>
       try {

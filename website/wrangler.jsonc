@@ -79,8 +79,16 @@
         }
       ],
       "vars": {
-        "APP_ORIGIN": "https://systems-engineering-roadmap.gabrielmsampson.workers.dev"
-      }
+        "APP_ORIGIN": "https://oser.cc",
+        "LEGACY_ORIGIN": "https://systems-engineering-roadmap.gabrielmsampson.workers.dev"
+      },
+      "workers_dev": true,
+      "routes": [
+        {
+          "pattern": "oser.cc",
+          "custom_domain": true
+        }
+      ]
     }
   },
   "main": "worker/index.ts",

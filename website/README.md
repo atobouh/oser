@@ -1,6 +1,6 @@
-# Systems Engineering Roadmap (SER)
+# Open Systems Engineering Roadmap (OSER)
 
-SER is an Astro, Svelte, TypeScript and Tailwind learning site. Foundation covers ten projects in three stages. Four specializations share projects, and Browse lists the entire catalog. Guests save progress in the browser. Optional Better Auth accounts sync progress and review history to Cloudflare D1.
+OSER is an Astro, Svelte, TypeScript and Tailwind learning site. Foundation covers ten projects in three stages. Four specializations share projects, and Browse lists the entire catalog. Guests save progress in the browser. Optional Better Auth accounts sync progress and review history to Cloudflare D1.
 
 ## Local development
 
@@ -66,6 +66,8 @@ Questions are stored by project in `questions/`. The static build joins each set
 Ratings are keyed by exercise slug, concept key and question position. Missed and uncertain answers return in one and two local calendar days respectively. Successful recalls start at three days and double to a maximum of 60. The daily list prioritizes due work and varies topics. It falls back to the first exercise for new learners. Extra practice and in-lesson ratings do not consume the daily goal.
 
 ## Cloudflare operations
+
+[oser.cc](https://oser.cc/) is the canonical production domain. The previous workers.dev origin remains available for guest progress migration. The two origins share D1 but use separate cookies and browser storage. Preserve the existing Worker name, D1 bindings and browser storage keys during brand changes. For an independent deployment, replace the custom domain, canonical site URL and origin, and remove the previous host from the allowlist.
 
 The Worker serves same-origin API calls under `/api/`. Astro outputs static files in `dist/`. Each environment has its own D1 database, secret and rate-limit bindings. The Worker’s generated catalog restricts comment threads to actual exercises. Only username and password are requested. Better Auth’s username plugin uses a reserved internal email address. Generic auth endpoints are not exposed.
 

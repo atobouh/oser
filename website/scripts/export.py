@@ -85,6 +85,8 @@ def generate(source):
                 return '](' + dest + ')'
         return '](' + dest + '#' + frag + ')'
 
+    credit = next(line for line in source.splitlines() if 'https://creativecommons.org/licenses/by/4.0/' in line)
+    docs[INDEX] = docs[INDEX].rstrip() + '\n\n' + credit + '\n'
     standalone = LOCAL.sub(lambda m: target(m, None), docs[INDEX])
     paths = list(docs)
     for i, path in enumerate(paths):

@@ -1,6 +1,8 @@
-# Systems Engineering Roadmap
+# Open Systems Engineering Roadmap (OSER)
 
 [Start with 01a](#01a%20%C2%B7%20Implement%20echo%20using%20argc%20and%20argv%20in%20C) · [Study paths](#Study%20paths) · [All projects](#Projects) · [Books and editions](#Books%20and%20editions) · [Techniques](#Technique%20and%20source%20index) · [DSA index](#Data%20structures%20and%20algorithms%20index)
+
+[Open Systems Engineering Roadmap](https://oser.cc/) · © 2026 Gabriel Sampson and OSER contributors · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Linked third-party material retains its own terms.
 
 ## Getting started
 
@@ -10,7 +12,7 @@ Build small programs that produce something you can inspect, then combine them i
 
 Before starting, try a tiny problem in a language you already know. Given an array of words, write a function that counts nonempty strings. A list containing an empty string, cat and dog gives two. An empty list gives zero. Try a simple record holding a name and a count. If that feels new, pause for [Beej’s C introduction](https://beej.us/guide/bgc/html/split/hello-world.html) and read about variables, control flow, functions, arrays and structs in the [free book](https://beej.us/guide/bgc/html/split/). Pointers and manual memory management come later.
 
-Open a terminal. Use `pwd` to find your location, `mkdir ser-lab` to create a working folder and `cd ser-lab` to enter it. Save a plain text file in that folder and use `ls` to confirm its name. Keep experiments and tests here. Start [01a](#01a%20%C2%B7%20Implement%20echo%20using%20argc%20and%20argv%20in%20C) with a file named `say.c`. A successful first session ends with a program that prints its arguments. In [01b](#01b%20%C2%B7%20Write%20regression%20tests%20and%20debug%20the%20say%20command) you will catch a bug and save a tested version.
+Open a terminal. Use `pwd` to find your location, `mkdir oser-lab` to create a working folder and `cd oser-lab` to enter it. Save a plain text file in that folder and use `ls` to confirm its name. Keep experiments and tests here. Start [01a](#01a%20%C2%B7%20Implement%20echo%20using%20argc%20and%20argv%20in%20C) with a file named `say.c`. A successful first session ends with a program that prints its arguments. In [01b](#01b%20%C2%B7%20Write%20regression%20tests%20and%20debug%20the%20say%20command) you will catch a bug and save a tested version.
 
 ### Environment setup
 
