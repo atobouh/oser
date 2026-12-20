@@ -127,3 +127,93 @@ test("previous shared URLs point only to published local pages", () => {
   });
   assert.equal(location.href, "/guide/");
 });
+
+test("every page has a home link, community links and matching mobile and desktop menus", () => {
+  for (const [file, text] of html) {
+    const header = text.match(/<header>(.*?)<\/header>/s)?.[1];
+    const sidebar = text.match(/<aside>(.*?)<\/aside>/s)?.[1];
+    assert.ok(header && sidebar, file);
+    assert.match(
+      header,
+      /<a class="brand" href="\/" aria-label="OSER home">~oser\/<\/a>/,
+      file,
+    );
+    assert.ok(
+      header.includes('href="https://github.com/sampsn/oser">GitHub</a>'),
+      file,
+    );
+    assert.ok(
+      header.includes('href="https://discord.gg/T8PPGwX8hq">Discord</a>'),
+      file,
+    );
+    assert.equal(text.match(/id="mode"/g)?.length, 1, file);
+    assert.doesNotMatch(sidebar, /Elsewhere|GitHub|Discord|id="mode"/, file);
+    assert.ok(
+      header.includes(`<summary>Menu</summary>${sidebar}</details>`),
+      file,
+    );
+  }
+  const home = html.get("dist/index.html");
+  for (const [, stage] of read("curriculum/README.md").matchAll(/^### (.+)$/gm))
+    assert.ok(home.includes(`<h3>${stage}</h3>`), stage);
+});
+
+test("each narrow table cell is labeled by its column heading", () => {
+  for (const name of ["guide", "techniques", "dsa", "books"]) {
+    const page = html.get(`dist/${name}/index.html`);
+    const tables = page.match(/<table>.*?<\/table>/gs);
+    assert.ok(tables?.length, name);
+    for (const table of tables) {
+      const headers = [...table.matchAll(/<th scope="col">(.*?)<\/th>/gs)].map(
+        (m) => m[1].replace(/<[^>]+>/g, ""),
+      );
+      assert.ok(headers.length, name);
+      for (const [, row] of table
+        .split("<tbody>")[1]
+        .matchAll(/<tr>(.*?)<\/tr>/gs)) {
+        const labels = [
+          ...row.matchAll(
+            /<td><span class="cell-label" aria-hidden="true">(.*?)<\/span>/gs,
+          ),
+        ].map((m) => m[1]);
+        assert.deepEqual(labels, headers, name);
+      }
+    }
+  }
+});
+
+test("review questions keep the original question and answer in separate elements", () => {
+  let count = 0;
+  for (const [file, text] of html) {
+    const source = text.match(
+      /href="https:\/\/github.com\/sampsn\/oser\/edit\/main\/([^"]+)"/,
+    )?.[1];
+    if (!source) continue;
+    const md = read(source);
+    const reviews =
+      md.match(/<details><summary>Review questions<\/summary>/g)?.length ?? 0;
+    assert.equal(
+      text.match(/<details class="review">/g)?.length ?? 0,
+      reviews,
+      file,
+    );
+    const pairs = [
+      ...md.matchAll(/<details><summary>(.*?)<\/summary>([^<\n]+)<\/details>/g),
+    ];
+    assert.equal(
+      pairs.length,
+      (md.match(/<details>/g)?.length ?? 0) - reviews,
+      file,
+    );
+    for (const [, question, answer] of pairs) {
+      assert.ok(
+        text.includes(
+          `<details class="question"><summary>${question}</summary><p class="answer"><b>Answer</b> ${answer}</p></details>`,
+        ),
+        file,
+      );
+      count++;
+    }
+  }
+  assert.ok(count > 0);
+});
