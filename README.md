@@ -24,7 +24,7 @@ Download the [single Markdown file](https://oser.cc/systems-engineering-roadmap.
 
 ## Website
 
-[Astro and Svelte](site/README.md) build the Directory from Markdown and publish static HTML on Cloudflare Pages. Reading and navigation work without JavaScript. A small script remembers the color mode and another handles old exercise links. Accounts, progress sync and comments are paused. See [privacy and retained records](PRIVACY.md).
+[Astro and Svelte](site/README.md) build the Directory from Markdown and publish static HTML on Cloudflare Pages. Reading and navigation work without JavaScript. Anyone can read exercise comments when the community service is available. Sign in with your earlier OSER username and password or create an account to post or report a comment. Save your password because there’s no email reset. Progress sync remains paused. See [privacy and retained records](PRIVACY.md).
 
 ## Licensing
 

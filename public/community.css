@@ -1,0 +1,77 @@
+.tools, .account-title, .actions, .comment-tools {
+  display: flex;
+  align-items: center;
+  gap: .5rem 1.5rem;
+}
+.account-title, .comment-tools { justify-content: space-between; }
+.actions, .comment-tools { flex-wrap: wrap; }
+.plain, .action {
+  font: inherit;
+  cursor: pointer;
+  color: var(--link);
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.plain { text-decoration: underline; text-underline-offset: .15em; }
+.plain:hover { color: var(--ink); }
+.action {
+  border: 1px solid currentColor;
+  font: bold 1rem/1.5 monospace;
+  padding: .45rem .8rem;
+}
+.action:hover:enabled { background: var(--link); color: var(--paper); }
+.plain:disabled, .action:disabled { cursor: default; color: var(--muted); }
+.account {
+  width: min(26rem, 100% - 2rem);
+  box-sizing: border-box;
+  padding: clamp(1rem, 4vw, 1.6rem);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  background: var(--paper);
+  font: 1rem/1.6 Verdana, sans-serif;
+}
+.account::backdrop { background: rgb(0 0 0 / 60%); }
+.account-title h2 { margin: 0; }
+.account label { display: block; margin-top: 1rem; }
+.account input, .discussion textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: .55rem;
+  font: inherit;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  resize: vertical;
+}
+.account input { margin-top: .25rem; }
+.account .actions { margin-top: 1.3rem; gap: .75rem 1.25rem; }
+.account [role="status"], .discussion [role="alert"] { color: var(--heading); }
+.account strong, .discussion { overflow-wrap: anywhere; }
+.discussion { margin-top: 2.25rem; }
+.discussion h2 { font-size: 1.3rem; }
+.comment-tools { margin-top: .6rem; }
+.comment {
+  border-top: 1px dotted var(--rule);
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+}
+.comment strong { font: bold 1rem/1.6 monospace; }
+.comment time { margin-left: .6rem; color: var(--muted); font-size: .85rem; }
+.comment p { white-space: pre-wrap; margin: .5rem 0; }
+.comment button { font-size: .9rem; margin-right: 1rem; }
+@media (max-width: 51rem) {
+  header > nav { justify-self: end; }
+  .tools {
+    grid-area: 2 / 2;
+    justify-self: end;
+    align-self: start;
+    gap: 1rem;
+    z-index: 1;
+  }
+  #account > .plain { padding: .65rem 0; }
+}
+@media print {
+  #comments { display: none; }
+}
