@@ -1,0 +1,22 @@
+name: Add, move or remove a topic
+description: Propose a change to the learning path, prerequisites or scope.
+body:
+  - type: textarea
+    id: change
+    attributes:
+      label: What would you change?
+      description: Name the topic and where you would add, move, merge or remove it.
+    validations:
+      required: true
+  - type: textarea
+    id: learning
+    attributes:
+      label: How would this help learners?
+      description: Mention the exercise that needs this skill, what learners already know and what they could do afterward.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Examples or references
+      description: A reproducible example, book section or freely accessible source is useful.

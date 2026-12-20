@@ -1,4 +1,4 @@
-name: Check roadmap
+name: Check curriculum
 on:
   push:
     branches: [main]
@@ -11,29 +11,13 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: website
-    env:
-      ASTRO_TELEMETRY_DISABLED: "1"
-      WRANGLER_SEND_METRICS: "false"
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
-          cache: npm
-          cache-dependency-path: website/package-lock.json
-      - run: npm ci
-      - run: npm run verify
-      - name: Exercise accounts and comments against local D1
-        run: |
-          npm run db:local
-          npx wrangler dev --env staging --local --port 8787 > "$RUNNER_TEMP/worker.log" 2>&1 &
-          worker=$!
-          trap 'kill "$worker" || true' EXIT
-          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://localhost:8787/api/me
-          npm run test:api
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm test

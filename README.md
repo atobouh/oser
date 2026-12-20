@@ -1,45 +1,33 @@
 # Open Systems Engineering Roadmap (OSER)
 
-[Explore the roadmap](https://oser.cc/) · [Read the curriculum](systems-engineering-roadmap.md) · [Contribute](CONTRIBUTING.md) · [Discuss](https://github.com/sampsn/oser/discussions) · [Report an issue](https://github.com/sampsn/oser/issues/new/choose)
+[Read online](https://oser.cc/) · [Browse the curriculum](curriculum/README.md) · [Discuss](https://github.com/sampsn/oser/discussions) · [Suggest a change](https://github.com/sampsn/oser/issues/new/choose)
 
-Learn systems programming by building small, testable programs and combining them into larger projects. Start with Unix tools in C and work up to a parallel file search engine and a multi-client TCP server.
+Learn systems programming through projects in C and C++. Start with [a small version of echo](curriculum/01-unix-tools/01a.md). Combine the commands into a Unix utility suite, then build a shell, a memory allocator, a parallel search engine and a TCP server.
 
-## Choose a path
+The [study guide](curriculum/guide.md) covers setup and prerequisites. After Foundation, choose OS and Kernels, Networking, Distributed Systems or Systems Performance. Some projects belong to more than one path.
 
-**Foundation** starts with basic programming experience. Ten projects cover C and data structures, processes and virtual memory, interprocess communication, C++ resource management, concurrency and TCP.
+[Books and editions](curriculum/books.md) · [Techniques](curriculum/techniques.md) · [Data structures and algorithms](curriculum/dsa.md)
 
-**Specializations** cover OS and Kernels, Networking, Distributed Systems and Systems Performance. Compare the work and portfolio examples in the [study guide](https://oser.cc/#guide). Shared projects carry progress between tracks.
+## Help improve the roadmap
 
-## Practice and review
+**Each exercise is one Markdown file.** Use **Edit this page** on the site or open a file in [curriculum](curriculum/) and select the pencil on GitHub. Preview your change and propose a pull request. No local setup is needed for a writing change.
 
-Each Foundation concept has a knowledge check. Try the question, compare your answer with the explanation and reading, then rate how much you remembered. [Daily review](https://oser.cc/#review) prioritizes missed questions and lets you choose one to five questions per day. Reviews never gate progress.
+- Clarify a confusing sentence or show what a successful run looks like.
+- Correct a technical claim, question or citation. Include a source or a small example.
+- [Propose a topic or a change in order](https://github.com/sampsn/oser/issues/new?template=curriculum.yml). Explain which exercise needs it and what a learner should know first.
 
-Study as a guest to save progress on this browser. Create a username and password to sync study progress and post public comments. The account menu can import guest progress, change your password or delete the account. Keep your password safe because there is no email reset. See [what the site stores](PRIVACY.md).
+See [how to contribute](CONTRIBUTING.md) and [current editorial priorities](ROADMAP.md). Please follow the [community guidelines](CODE_OF_CONDUCT.md).
 
-You can also download the [Markdown curriculum](systems-engineering-roadmap.md) for offline study in Obsidian. Interactive checks and discussions live on the site.
+## Offline study
 
-## Run locally
+Download the [single Markdown file](https://oser.cc/systems-engineering-roadmap.md) or the [Obsidian folder ZIP](https://oser.cc/systems-engineering-roadmap.zip). For the ZIP, extract it and open the curriculum folder, starting with README.md.
 
-Use Node.js 26, npm and Python 3.9 or later.
+## Website
 
-```sh
-cd website
-npm ci
-npm run cf:dev
-```
-
-Open [the local Worker](http://localhost:8787/). For fast edits to the curriculum without account features, use `npm run dev`.
-
-## Contribute
-
-Start with [the contribution guide](CONTRIBUTING.md) and [open curriculum work](ROADMAP.md). Edit [the roadmap](systems-engineering-roadmap.md) for lessons, paths, book references and indexes. Keep the existing project and exercise anchors stable so saved links and progress continue to work. Include an observable result and verifiable references for new exercises.
-
-Run `npm run verify` from `website/` before opening a pull request. This checks types, regenerates the Markdown index and ZIP, builds the site, dry-runs the Worker and tests the curriculum. Local work requires no Cloudflare credentials. See the [site guide](website/README.md) for details.
+The [site generator](site/) turns the Markdown into static HTML for Cloudflare Pages. Reading and navigation work without JavaScript. A small script remembers the color mode and another handles old exercise links. Accounts, progress sync and comments are paused. See [privacy and retained records](PRIVACY.md).
 
 ## Licensing
 
-The site code, Worker, scripts and developer documentation use the [MIT License](LICENSE). The original curriculum, exercises, questions, answers and learning indexes use [Creative Commons Attribution 4.0 International](LICENSES/CC-BY-4.0.txt). The same terms apply to the corresponding material in generated exports.
+The software and developer documentation use the [MIT License](LICENSE). Original curriculum, exercises, learning indexes and questions use [Creative Commons Attribution 4.0 International](LICENSES/CC-BY-4.0.txt).
 
-Suggested credit for reused learning material — [Open Systems Engineering Roadmap](https://oser.cc/) by Gabriel Sampson and OSER contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Indicate any changes you make.
-
-Third-party books, linked material, dependencies and user comments are outside these grants.
+Suggested credit — [Open Systems Engineering Roadmap](https://oser.cc/) by Gabriel Sampson and OSER contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Indicate changes to reused material. Third-party works, dependencies and user comments retain their own terms.

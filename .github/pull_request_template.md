@@ -1,11 +1,7 @@
-## What changed and why
+## What does this improve for learners?
 
-<!-- Link the issue or discussion and name affected exercises. -->
+<!-- Name the exercise or topic. Link an issue or discussion if relevant. -->
 
-## Evidence
+## How did you check it?
 
-<!-- For curriculum work, include a source and an observable result. For UI work, include a small and large screen example when possible. -->
-
-## Verification
-
-<!-- Describe checks run and anything you could not verify. Call out changes to saved IDs, data handling, database migrations or deployment. -->
+<!-- A wording edit can be as simple as rereading the paragraph. For technical changes, include a reference, example or observed result. Mention affected prerequisites and indexes for structural changes. -->

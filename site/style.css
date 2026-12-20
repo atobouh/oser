@@ -1,0 +1,72 @@
+body { margin: 1.75rem auto; padding: 0 1rem; overflow-wrap: anywhere; }
+pre { overflow: auto; padding: .5em 0; }
+code { font-size: .92em; }
+hr { border: 0; border-top: 1px solid; opacity: .4; }
+table { display: block; overflow-x: auto; border-collapse: collapse; }
+td, th { text-align: left; padding: .25em 1em .25em 0; vertical-align: top; }
+td:last-child, th:last-child { padding-right: 0; }
+th { border-bottom: 1px solid; }
+summary { cursor: pointer; }
+details { margin-block: .6em; }
+dd { margin: .25em 0 1.2em 1.5em; }
+footer { margin-top: 2em; font-size: .9em; }
+:target { scroll-margin-top: 1em; }
+@media (max-width: 38rem) {
+  table { display: block; overflow-x: auto; }
+  ol, ul { padding-left: 1.4em; }
+  body { margin: 1em auto; }
+}
+@media print {
+  nav, aside, footer, details:not([open]) { display: none; }
+  body { color: black !important; background: white !important; }
+  a { color: inherit !important; }
+  h1, h2, h3 { break-after: avoid; }
+}
+html { color-scheme: dark; }
+body { max-width: 62rem; background: #151719; color: #dadbd8; font: 16px/1.55 Verdana, sans-serif; }
+a { color: #89cdf9; }
+a:visited { color: #c4a7e7; }
+a:hover { color: white; }
+h1, h2, h3, aside { font-family: monospace; color: #f0ce82; }
+h1 { font-size: 1.65em; line-height: 1.25; margin-top: 0; }
+h2 { font-size: 1.28em; }
+h3 { font-size: 1.1em; }
+aside { font-size: 15px; }
+aside nav > a, aside nav > b { display: block; }
+aside p { margin: 1.6em 0 .2em; }
+section summary { padding-block: .15em; color: #f0ce82; }
+section ul { margin-top: .2em; }
+section li { margin-bottom: .25em; }
+pre { color: #bde3ae; }
+@media screen and (min-width: 48rem) {
+  body { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 0 2.5em; }
+  aside { grid-row: 1 / 3; border-right: 1px dotted #777; }
+}
+@media (width < 48rem) {
+  aside nav > a, aside nav > b, aside p { display: inline; margin-right: .45em; }
+  aside { margin-bottom: 1.25em; }
+}
+
+/* One preference, with the original Directory palette as the default. */
+html[data-light] { color-scheme: light; }
+[data-light] body { background: #fffef9; color: #232425; }
+[data-light] :is(aside, h1, h2, h3, section summary) { color: #7e3b0c; }
+[data-light] pre { color: #175530; }
+[data-light] a { color: #004c98; }
+[data-light] a:visited { color: #66378f; }
+[data-light] a:hover { color: black; }
+#mode {
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+aside nav > b:first-child { display: inline; }
+main > nav + h1 { margin-top: .7em; }
+@media (width < 48rem) {
+  #mode { margin-right: .5em; }
+  aside nav > a { display: inline-block; }
+}

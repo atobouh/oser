@@ -1,0 +1,73 @@
+# Books and editions
+
+[Technique and source index](techniques.md) · [DSA index](dsa.md) · [All projects](README.md)
+
+**§9.6.2** means Chapter 9, Section 6, Subsection 2. A single page number gives the start of the reading. Only freely readable books and manuals have links. Other entries give the edition and exact reading in plain text. Supporting links lead to public documentation, code and papers.
+
+The edition in each row applies to the section references throughout the projects. The C examples use C17. In *Modern C* and Beej’s online text, use the material common to C17 and later editions. The linked C11 committee draft covers the core rules used here, including atomics.
+
+For Darwin, Singh and Dalrymple describe earlier versions of macOS. Use the linked Apple documentation and installed SDK headers for current interfaces. Patterson and Hennessy use a teaching subset of ARM. Use Apple’s ABI for code that runs on Apple silicon.
+
+**Book background** marks a related explanation. Use the accompanying reference for the exact API or algorithm. Love, Corbet and Gorman describe older Linux kernels. Check the linked kernel docs and your source tree for current behavior. CS:APP uses x86-64 for machine code. Project A01 offers AArch64 on Apple silicon and x86-64 on Linux.
+
+## Systems, operating systems and networking
+
+| Book | Author and edition | Access | Projects |
+| --- | --- | --- | --- |
+| *The Linux Programming Interface* | Michael Kerrisk · 2010 | Print or ebook reference | [01](01-unix-tools/README.md), [02](02-text/README.md), [04](04-shell/README.md), [05](05-allocators/README.md), [06](06-memory/README.md), [07](07-broker/README.md), [09](09-search/README.md), [10](10-scheduler/README.md), [11](11-xv6/README.md), [12](12-tcp/README.md), [13](13-monitor/README.md), [N01](N01-udp/README.md), [N02](N02-packets/README.md), [N03](N03-http/README.md), [S01](S01-filesystem/README.md), [K02](K02-module/README.md), [K03](K03-driver/README.md), [K04](K04-kernel/README.md), [S02](S02-storage/README.md), [Q01](Q01-releases/README.md) |
+| *Computer Systems: A Programmer’s Perspective (CS:APP)* | Randal Bryant & David O’Hallaron · 3rd US ed. | Print or ebook reference | [01](01-unix-tools/README.md), [02](02-text/README.md), [04](04-shell/README.md), [05](05-allocators/README.md), [06](06-memory/README.md), [07](07-broker/README.md), [09](09-search/README.md), [11](11-xv6/README.md), [12](12-tcp/README.md), [N02](N02-packets/README.md), [N03](N03-http/README.md), [K01](K01-pages/README.md), [S01](S01-filesystem/README.md), [K04](K04-kernel/README.md), [A01](A01-cpu/README.md), [S02](S02-storage/README.md) |
+| [*Operating Systems: Three Easy Pieces (OSTEP)*](https://pages.cs.wisc.edu/~remzi/OSTEP/) | Remzi & Andrea Arpaci-Dusseau · v1.10 | Free chapters | [05](05-allocators/README.md), [06](06-memory/README.md), [07](07-broker/README.md), [09](09-search/README.md), [10](10-scheduler/README.md), [11](11-xv6/README.md), [13](13-monitor/README.md), [K01](K01-pages/README.md), [S01](S01-filesystem/README.md), [S02](S02-storage/README.md), [D01](D01-replica/README.md), [Q01](Q01-releases/README.md) |
+| *Computer Networking: A Top-Down Approach* | James Kurose & Keith Ross · 8th ed. | Print or ebook reference | [12](12-tcp/README.md), [N01](N01-udp/README.md), [N02](N02-packets/README.md), [N03](N03-http/README.md), [D01](D01-replica/README.md), [Q01](Q01-releases/README.md) |
+| *Systems Performance: Enterprise and the Cloud* | Brendan Gregg · 2nd ed. | Print or ebook reference | [04](04-shell/README.md), [10](10-scheduler/README.md), [12](12-tcp/README.md), [13](13-monitor/README.md), [N01](N01-udp/README.md), [N02](N02-packets/README.md), [K04](K04-kernel/README.md), [A01](A01-cpu/README.md), [Q01](Q01-releases/README.md) |
+| *Operating System Concepts* | Abraham Silberschatz, Peter Galvin & Greg Gagne · 10th ed. | Print or ebook reference | [10](10-scheduler/README.md) |
+
+## C, C++ and processor architecture
+
+| Book | Author and edition | Access | Projects |
+| --- | --- | --- | --- |
+| *The C Programming Language* | Brian Kernighan & Dennis Ritchie · 2nd ed. | Print or ebook reference | [01](01-unix-tools/README.md) |
+| *C Interfaces and Implementations* | David Hanson · 1st ed. | Print or ebook reference | [01](01-unix-tools/README.md), [02](02-text/README.md), [03](03-cache/README.md), [04](04-shell/README.md), [05](05-allocators/README.md), [07](07-broker/README.md), [12](12-tcp/README.md), [K01](K01-pages/README.md), [S01](S01-filesystem/README.md), [S02](S02-storage/README.md) |
+| [*Beej’s Guide to C Programming*](https://beej.us/guide/bgc/html/split/) | Brian “Beej Jorgensen” Hall · v1.1.0 | Free chapters | [01](01-unix-tools/README.md), [02](02-text/README.md), [03](03-cache/README.md), [04](04-shell/README.md), [05](05-allocators/README.md), [06](06-memory/README.md), [07](07-broker/README.md), [09](09-search/README.md), [11](11-xv6/README.md), [12](12-tcp/README.md), [K01](K01-pages/README.md), [S01](S01-filesystem/README.md), [K02](K02-module/README.md), [K03](K03-driver/README.md), [K04](K04-kernel/README.md), [A01](A01-cpu/README.md) |
+| *Modern C* | Jens Gustedt · 3rd ed., C23 | Print or ebook reference | [05](05-allocators/README.md), [12](12-tcp/README.md) |
+| *Algorithms (Sedgewick and Wayne)* | Robert Sedgewick and Kevin Wayne · 4th ed. | Print or ebook reference | [13](13-monitor/README.md), [N02](N02-packets/README.md), [K04](K04-kernel/README.md) |
+| [*Algorithms (Erickson)*](https://jeffe.cs.illinois.edu/teaching/algorithms/) | Jeff Erickson · 1st ed., 2019 | Free textbook | [09](09-search/README.md) |
+| [*Open Data Structures*](https://opendatastructures.org/ods-cpp/) | Pat Morin · C++ web edition, with the online binary trie chapter for §13.1 | Free chapters | [02](02-text/README.md), [03](03-cache/README.md), [04](04-shell/README.md), [06](06-memory/README.md), [07](07-broker/README.md), [09](09-search/README.md), [10](10-scheduler/README.md), [13](13-monitor/README.md), [N01](N01-udp/README.md), [N02](N02-packets/README.md), [N03](N03-http/README.md), [S01](S01-filesystem/README.md), [K04](K04-kernel/README.md), [S02](S02-storage/README.md), [D04](D04-simulation/README.md) |
+| *A Tour of C++* | Bjarne Stroustrup · 3rd ed. | Print or ebook reference | [08](08-records/README.md), [09](09-search/README.md), [N02](N02-packets/README.md), [N03](N03-http/README.md) |
+| *Effective Modern C++* | Scott Meyers · 1st ed. | Print or ebook reference | [05](05-allocators/README.md), [08](08-records/README.md), [12](12-tcp/README.md), [N03](N03-http/README.md) |
+| *C++ Software Design* | Klaus Iglberger · 1st ed. | Print or ebook reference | [08](08-records/README.md) |
+| *C++ High Performance* | Björn Andrist & Viktor Sehr · 2nd ed. | Print or ebook reference | [08](08-records/README.md) |
+| *Computer Organization and Design ARM Edition* | David Patterson & John Hennessy · 1st ed. | Print or ebook reference | [K04](K04-kernel/README.md), [A01](A01-cpu/README.md) |
+| *C++ Concurrency in Action* | Anthony Williams · 2nd ed. | Print or ebook reference | [09](09-search/README.md), [N03](N03-http/README.md) |
+| *Programming with 64-Bit ARM Assembly Language (64-Bit ARM Assembly)* | Stephen Smith · 2020 | Print or ebook reference | [A01](A01-cpu/README.md) |
+
+## Kernel code and memory management
+
+| Book | Author and edition | Access | Projects |
+| --- | --- | --- | --- |
+| [*xv6: a simple, Unix-like teaching operating system*](https://pdos.csail.mit.edu/6.828/2025/xv6/book-riscv-rev5.pdf#page=3) | Russ Cox, Frans Kaashoek & Robert Morris · RISC-V rev. 5, 2025 | Free PDF | [01](01-unix-tools/README.md), [04](04-shell/README.md), [06](06-memory/README.md), [10](10-scheduler/README.md), [11](11-xv6/README.md), [K01](K01-pages/README.md), [S01](S01-filesystem/README.md), [K04](K04-kernel/README.md), [S02](S02-storage/README.md) |
+| *Mac OS X Internals* | Amit Singh · 1st ed., 2016 paperback | Print or ebook reference | [M01](M01-darwin/README.md) |
+| *Advanced Mac OS X Programming* | Mark Dalrymple · 3rd ed. | Print or ebook reference | [N03](N03-http/README.md), [M01](M01-darwin/README.md) |
+| *Linux Kernel Development* | Robert Love · 3rd ed., 2010 | Print or ebook reference | [03](03-cache/README.md), [04](04-shell/README.md), [06](06-memory/README.md), [09](09-search/README.md), [10](10-scheduler/README.md), [13](13-monitor/README.md), [K01](K01-pages/README.md), [S01](S01-filesystem/README.md), [K02](K02-module/README.md), [K03](K03-driver/README.md), [K04](K04-kernel/README.md) |
+| [*Linux Device Drivers*](https://lwn.net/Kernel/LDD3/) | Jonathan Corbet, Alessandro Rubini & Greg Kroah-Hartman · 3rd ed., 2005 | Free chapter PDFs | [13](13-monitor/README.md), [K01](K01-pages/README.md), [K02](K02-module/README.md), [K03](K03-driver/README.md), [K04](K04-kernel/README.md) |
+| [*Understanding the Linux Virtual Memory Manager (Linux Virtual Memory)*](https://www.kernel.org/doc/gorman/html/understand/) | Mel Gorman · 2004 | Free chapters | [K01](K01-pages/README.md) |
+| [*The Linux Kernel Module Programming Guide (Kernel Module Guide)*](https://sysprog21.github.io/lkmpg/) | Peter Jay Salzman et al. · sysprog21, September 2026 | Free web book | [13](13-monitor/README.md), [K02](K02-module/README.md), [K03](K03-driver/README.md), [K04](K04-kernel/README.md), [Q01](Q01-releases/README.md) |
+
+## Storage, distributed systems and operations
+
+| Book | Author and edition | Access | Projects |
+| --- | --- | --- | --- |
+| *Designing Data-Intensive Applications (DDIA)* | Martin Kleppmann · 1st ed., 2017 | Print or ebook reference | [S01](S01-filesystem/README.md), [S02](S02-storage/README.md), [D01](D01-replica/README.md), [D02](D02-consensus/README.md), [D03](D03-shards/README.md), [D04](D04-simulation/README.md) |
+| [*Site Reliability Engineering*](https://sre.google/sre-book/addressing-cascading-failures/) | Betsy Beyer et al., eds. · 2016 | Free chapters | [12](12-tcp/README.md), [N03](N03-http/README.md), [K04](K04-kernel/README.md), [D01](D01-replica/README.md), [D03](D03-shards/README.md), [D04](D04-simulation/README.md), [Q01](Q01-releases/README.md) |
+| [*The Site Reliability Workbook*](https://sre.google/workbook/canarying-releases/) | Betsy Beyer et al., eds. · 2018 | Free chapters | [Q01](Q01-releases/README.md) |
+
+Further reading for the distributed path includes [van Steen and Tanenbaum · Distributed Systems, 4th ed. (2023)](https://www.distributed-systems.net/index.php/books/ds4/), [MIT · distributed systems](https://pdos.csail.mit.edu/6.824/) and the [Raft paper](https://raft.github.io/raft.pdf).
+
+## Build tools, testing and debugging
+
+| Book | Author and edition | Access | Projects |
+| --- | --- | --- | --- |
+| *Managing Projects with GNU Make* | Robert Mecklenburg · 3rd ed. | Print or ebook reference | [01](01-unix-tools/README.md) |
+| [*Mastering CMake*](https://cmake.org/cmake/help/book/mastering-cmake/chapter/Key%20Concepts.html) | Ken Martin & Bill Hoffman · online edition | Free chapter | [02](02-text/README.md) |
+| [*Debugging with GDB*](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Set-Watchpoints.html) | GNU Project · online manual | Free manual | [03](03-cache/README.md) |
+| [*The Fuzzing Book*](https://www.fuzzingbook.org/) | Andreas Zeller et al. · online edition | Free chapter | [12](12-tcp/README.md), [N03](N03-http/README.md) |
+| [*Pro Git*](https://git-scm.com/book/en/v2) | Scott Chacon & Ben Straub · 2nd ed. | Free chapter | [01](01-unix-tools/README.md), [K04](K04-kernel/README.md) |

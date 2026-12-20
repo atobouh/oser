@@ -1,11 +1,11 @@
 name: Website bug
-description: Report a problem with navigation, accessibility, progress or review.
+description: Report a problem with navigation, accessibility, theme or downloads.
 body:
   - type: textarea
     id: reproduce
     attributes:
       label: Steps to reproduce
-      description: Include the page or exercise and whether you were signed in. Omit credentials, cookies and private notes.
+      description: Include the page URL and exercise code. Leave out personal information.
     validations:
       required: true
   - type: textarea

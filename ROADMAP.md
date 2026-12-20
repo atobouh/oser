@@ -1,25 +1,18 @@
-# Community roadmap
+# Editorial priorities
 
-Foundation includes 939 questions for 313 concepts in 74 exercises. Knowledge checks are optional. Comments are available across the curriculum.
+[Find a lesson](curriculum/README.md) · [Open issues](https://github.com/sampsn/oser/issues) · [Discuss a proposal](https://github.com/sampsn/oser/discussions)
 
-## Next milestone — specialization knowledge checks
+## First contributions
 
-There are 102 remaining exercises in 19 distinct projects. Cover the optional projects and integrated finals too. A shared project needs one question file. Discuss a project in [Ideas](https://github.com/sampsn/oser/discussions/categories/ideas) before taking on a large batch so others can coordinate.
+- Try [01a](curriculum/01-unix-tools/01a.md) with only the stated prerequisites. Flag a missing assumption or an ambiguous expected result.
+- Check one citation against the named edition. Replace unavailable supplementary links with freely readable primary sources.
+- Compare a concept with its review questions. Fix a distractor or an explanation that admits two reasonable answers.
 
-| Area | Projects to cover |
-| --- | --- |
-| Shared scheduling and performance | 10, 13 |
-| OS and kernels | 11, K01, K02, K03, K04 |
-| Storage | S01, S02 |
-| Networking | N01, N02, N03 |
-| Distributed systems | D01, D02, D03, D04 |
-| Architecture and optimization | A01 |
-| Optional macOS and kernel validation | M01, Q01 |
+## Changes across projects
 
-See the [question authoring guide](CONTRIBUTING.md#knowledge-checks). Once a project has a question file, the exercise reader and daily review pick it up together.
+- Trace a prerequisite through a project and its final exercise. Move concepts closer to their first practical use.
+- Identify duplicate assignments. Explain which outcome would be lost if one were removed.
+- Review Foundation against all four specializations. Propose changes with a specific project and learner outcome.
+- Extend the review questions to specialization exercises where they would help. Start with one exercise and use the format of a Foundation lesson.
 
-## Improvements to evaluate with learners
-
-- Check which questions people find ambiguous and which examples need more context.
-- Evaluate the review intervals and the experience on small screens and with assistive technology.
-- Consider account recovery options that preserve the choice to study without providing an email address.
+For larger changes, include the current and proposed order in an [issue](https://github.com/sampsn/oser/issues/new?template=curriculum.yml). See [contribution guidance](CONTRIBUTING.md) for source locations.

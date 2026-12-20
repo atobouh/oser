@@ -1,0 +1,11 @@
+{
+  "name": "oser",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node site/build.mjs",
+    "test": "npm run build && node --test site/test.mjs",
+    "preview": "npm run build && python3 -m http.server 4326 --bind 127.0.0.1 --directory dist"
+  },
+  "dependencies": { "marked": "18.4.2" }
+}

@@ -3,7 +3,7 @@
 /ideas.md
 /design-preview/
 /roadmap-design-studies.zip
-# Public artifacts reproduced by npm run export
+# Earlier local exports
 /book-and-resource-index.md
 /systems-engineering-roadmap.zip
 .DS_Store
@@ -18,3 +18,9 @@
 *.log
 __pycache__/
 /*-HANDOFF.md
+
+# Static site output and local development
+node_modules/
+dist/
+.astro/
+website/worker/catalog.json

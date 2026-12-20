@@ -1,0 +1,129 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync, existsSync } from "node:fs";
+import { test } from "node:test";
+import vm from "node:vm";
+
+const files = (dir) =>
+  readdirSync(dir, { recursive: true }).map((f) => dir + "/" + f);
+const read = (f) => readFileSync(f, "utf8");
+const html = new Map(
+  files("dist")
+    .filter((f) => f.endsWith(".html"))
+    .map((f) => [f, read(f)]),
+);
+test("pages link to real files, sections and editable source", () => {
+  for (const [file, text] of html) {
+    assert.match(text, /<h1[ >]/, file);
+    if (file !== "dist/404.html") {
+      const src = text.match(
+        /href="https:\/\/github.com\/sampsn\/oser\/edit\/main\/([^"]+)"/,
+      )?.[1];
+      assert.ok(src && existsSync(src), file);
+    }
+    for (const [, url] of text.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      if (url.startsWith("https://")) continue;
+      assert.ok(url.startsWith("/"), url);
+      const [route, id] = url.split("#");
+      const dest = "dist" + route + (route.endsWith("/") ? "index.html" : "");
+      assert.ok(existsSync(dest), file + " → " + url);
+      if (id)
+        assert.ok(
+          html.get(dest)?.includes('id="' + id + '"'),
+          file + " → " + url,
+        );
+    }
+  }
+});
+test("exercises have a brief, observable outcome, concepts, scope and balanced disclosures", () => {
+  for (const f of files("curriculum").filter((x) =>
+    /^curriculum\/[^/]+\/(?!README).+\.md$/.test(x),
+  )) {
+    const s = read(f);
+    for (const pattern of [
+      /^\*\*Platform\*\*/m,
+      /^## Description$/m,
+      /^## (Expected behavior|Example)$/m,
+      /^## Concepts to learn$/m,
+      /^\*\*Scope\*\*/m,
+    ])
+      assert.match(s, pattern, f);
+    assert.equal(
+      s.match(/<details>/g)?.length,
+      s.match(/<\/details>/g)?.length,
+      f,
+    );
+  }
+});
+test("Obsidian links resolve to unique headings", () => {
+  const md = read("dist/systems-engineering-roadmap.md");
+  const headings = [...md.matchAll(/^#+ (.+)/gm)].map((m) =>
+    m[1].replaceAll("\x60", ""),
+  );
+  for (const [, ref] of md.matchAll(/\]\(#([^)]+)\)/g)) {
+    const title = decodeURIComponent(ref);
+    assert.equal(headings.filter((s) => s === title).length, 1, title);
+  }
+  assert.doesNotMatch(md, /\]\((?!https:|#)[^)]*\.md\)/);
+});
+test("the Directory remembers the color mode and tolerates blocked storage", () => {
+  let stored;
+  for (const blocked of [false, false, true]) {
+    const button = { hidden: true };
+    const attrs = new Set();
+    const document = {
+      documentElement: {
+        toggleAttribute(k, on = !attrs.has(k)) {
+          if (on) attrs.add(k);
+          else attrs.delete(k);
+          return on;
+        },
+        hasAttribute(k) {
+          return attrs.has(k);
+        },
+      },
+      addEventListener(_, fn) {
+        fn();
+      },
+      getElementById() {
+        return button;
+      },
+    };
+    vm.runInNewContext(read("dist/mode.js"), {
+      document,
+      localStorage: {
+        getItem() {
+          if (blocked) throw Error();
+          return stored;
+        },
+        setItem(_, v) {
+          if (blocked) throw Error();
+          stored = v;
+        },
+      },
+    });
+    assert.equal(button.hidden, false);
+    const before = button.textContent;
+    assert.equal(
+      before,
+      !blocked && stored === "light" ? "Dark mode" : "Light mode",
+    );
+    button.onclick();
+    assert.notEqual(button.textContent, before);
+  }
+});
+test("previous shared URLs point only to published local pages", () => {
+  const legacy = JSON.parse(read("site/legacy.json"));
+  for (const [key, id] of Object.entries(legacy))
+    assert.ok(html.has("dist/" + id + "/index.html"), key);
+  const location = {
+    hash: "#guide",
+    replace(url) {
+      this.href = url;
+    },
+  };
+  vm.runInNewContext(read("dist/legacy.js"), {
+    location,
+    window: { addEventListener() {} },
+  });
+  assert.equal(location.href, "/guide/");
+});
