@@ -1,19 +1,31 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import {
-    ArrowLeft,
     ArrowRight,
     ArrowUpRight,
     Bookmark,
     Check,
-    CheckCircle2,
     ChevronDown,
-    Circle,
-    Copy,
     Link2,
     Search,
     Terminal,
+    UserRound,
   } from "@lucide/svelte";
+  import Account from "./Account.svelte";
+  import Review from "./Review.svelte";
+  import { api, reason, type User } from "../lib/api";
+  import {
+    fresh,
+    localDay,
+    schedule,
+    validStudy,
+    type Check as QuizData,
+    type History,
+    type Rating,
+    type Study,
+  } from "../lib/review";
+  import Reader from "./Reader.svelte";
+  import ReferenceNav from "./ReferenceNav.svelte";
   import Prompt from "./Prompt.svelte";
   import Picker from "./Picker.svelte";
   import Dsa from "./Dsa.svelte";
@@ -41,12 +53,14 @@
     topics: Topic[];
     bookNotes: string;
   } = $props();
-  const nav = ["roadmap", "guide", "dsa", "library", "saved"];
+  const nav = ["roadmap", "guide", "dsa", "library", "saved", "review"];
   let freeOnly = $state(false);
   let shared = $state("");
   const freeBooks = $derived(books.filter((b) => b.url));
   async function shareBuild(id: string) {
     const url = new URL(location.href);
+    url.searchParams.delete("layout");
+    url.searchParams.delete("paths");
     url.hash = id;
     try {
       await navigator.clipboard.writeText(url.href);
@@ -61,26 +75,92 @@
   }
   let filters = $state({ query: "", category: "", project: "" });
   let dsaScroll = 0;
-  let stage = $state<string>();
   let pathName = $state("Foundation");
   const options = $derived(paths(projects, groups));
   const path = $derived(options.find((p) => p.name === pathName) ?? options[0]);
   const sequence = $derived(path.projects.flatMap((p) => p.builds));
   function choosePath(name: string) {
     pathName = name;
-    stage = undefined;
-    store();
+    try {
+      localStorage.setItem("ser:path", name);
+    } catch {
+      storageOK = false;
+    }
+    if (!user) store();
   }
   const missing = (p: Project) =>
     p.prerequisites
       .map((id) => projects.find((q) => q.id === id)!)
       .filter((q) => nextBuild(q.builds, done));
+  let account: Account;
+  let user = $state<User | null>(null),
+    version = 0,
+    pending = $state(0),
+    syncIssue = $state(""),
+    ready = $state(false);
+  let queue = Promise.resolve();
+  let history = $state.raw<History>({}),
+    goal = $state(3),
+    checks = $state.raw<QuizData[]>([]);
+
+  const guestReview = "ser:reviews:v1";
+  function rate(id: string, r: Rating, daily: boolean) {
+    history = { ...history, [id]: schedule(history[id], r, localDay(), daily) };
+    store();
+  }
+  function guest() {
+    const local = readProgress(localStorage, projects);
+    const data = {
+      ...fresh(),
+      ...local,
+      ...JSON.parse(localStorage.getItem(guestReview) ?? "{}"),
+    };
+    return validStudy(data) ? data : { ...fresh(), ...local };
+  }
+  function importGuest() {
+    try {
+      const g = guest();
+      done = [...new Set<string>([...done, ...g.done])];
+      saved = [...new Set<string>([...saved, ...g.saved])];
+      history = { ...g.history, ...history };
+      store();
+    } catch {
+      message = "Guest data unavailable.";
+    }
+  }
+  function applyStudy(s: Study) {
+    done = s.done;
+    saved = s.saved;
+    history = s.history;
+    goal = s.goal;
+  }
+  let channel: BroadcastChannel | undefined;
+  async function refreshAccount() {
+    await reload();
+    channel?.postMessage("changed");
+  }
+  async function reload() {
+    const state = await api<{
+      user: User | null;
+      version: number;
+      study: Study;
+    }>("me");
+    syncIssue = "";
+    user = state.user;
+    version = state.version ?? 0;
+    if (user) applyStudy(state.study);
+    else {
+      applyStudy(fresh());
+      load();
+    }
+  }
   let overview = $state("");
   let builds = $derived(projects.flatMap((p) => p.builds));
   let route = $state("roadmap"),
     done = $state<string[]>([]),
     saved = $state<string[]>([]),
     theme = $state.raw<Theme>(defaultTheme);
+  const study = $derived({ done, saved, history, goal });
   let storageOK = $state(true);
   let message = $state(""),
     lesson = $state(""),
@@ -114,9 +194,8 @@
   function load() {
     try {
       const state = readProgress(localStorage, projects);
-      pathName = state.path;
-      done = state.done;
-      saved = state.saved;
+      pathName = localStorage.getItem("ser:path") ?? state.path;
+      applyStudy(guest());
       if (localStorage.getItem(progressKey) === null) store();
     } catch {
       storageOK = false;
@@ -126,10 +205,37 @@
   function sync(event: StorageEvent) {
     if (event.key === themeKey || event.key === null)
       apply(themes.find((t) => t.id === event.newValue) ?? defaultTheme);
-    if (event.key === progressKey || event.key === null) load();
+    if (
+      !user &&
+      (event.key === progressKey ||
+        event.key === guestReview ||
+        event.key === null)
+    )
+      load();
   }
   function store() {
+    if (user) {
+      const userId = user.id;
+      const snapshot = $state.snapshot({ done, saved, history, goal });
+      pending++;
+      queue = queue
+        .then(async () => {
+          if (syncIssue || userId !== user?.id) return;
+          const savedState = await api<{ version: number }>("study", {
+            userId,
+            version,
+            study: snapshot,
+          });
+          version = savedState.version;
+        })
+        .catch((e) => {
+          syncIssue = reason(e);
+        })
+        .finally(() => pending--);
+      return;
+    }
     try {
+      localStorage.setItem(guestReview, JSON.stringify({ history, goal }));
       localStorage.setItem(
         progressKey,
         JSON.stringify({ done, saved, path: pathName }),
@@ -152,10 +258,6 @@
       destination === "techniques"
         ? destination
         : "roadmap";
-    if (active) {
-      const id = active.id;
-      stage = path.stages.find((g) => g.ids.includes(id))?.name;
-    }
     await tick();
     if (focus) main.focus({ preventScroll: true });
     window.scrollTo(0, returnToIndex ? dsaScroll : 0);
@@ -169,7 +271,8 @@
       return;
     const typing =
       e.target instanceof HTMLInputElement ||
-      e.target instanceof HTMLSelectElement;
+      e.target instanceof HTMLSelectElement ||
+      e.target instanceof HTMLTextAreaElement;
     if (
       ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") ||
       (!typing && e.key === "/")
@@ -184,7 +287,17 @@
         defaultTheme,
     );
     load();
+    void reload()
+      .catch(() => {
+        message = "Accounts unavailable. Studying as a guest.";
+      })
+      .finally(() => (ready = true));
     go(false);
+    if (typeof BroadcastChannel !== "undefined") {
+      channel = new BroadcastChannel("ser:account");
+      channel.onmessage = () => location.reload();
+      return () => channel?.close();
+    }
   });
   $effect(() => {
     const reference = route === "guide" || route === "techniques";
@@ -193,6 +306,7 @@
     if (!id) return;
     const controller = new AbortController();
     lesson = "";
+    checks = [];
     overview = "";
     error = false;
     copied = false;
@@ -207,6 +321,7 @@
         if (!data.html) throw Error();
         if (!controller.signal.aborted) {
           lesson = data.html;
+          checks = data.checks ?? [];
           overview = data.overview ?? "";
         }
       })
@@ -216,7 +331,7 @@
     return () => controller.abort();
   });
   async function copyCode() {
-    const code = main.querySelector("article pre code")?.textContent;
+    const code = main.querySelector(".lesson .output pre code")?.textContent;
     if (!code) return;
     try {
       await navigator.clipboard.writeText(code);
@@ -236,14 +351,22 @@
         ? "Systems Engineering Roadmap"
         : route === "dsa"
           ? "Data structures and algorithms"
-          : route)}{route === "roadmap" ? "" : " · SER"}</title
+          : route === "guide"
+            ? "Study guide"
+            : route === "techniques"
+              ? "Technique and source index"
+              : route === "saved"
+                ? "Saved projects"
+                : route === "review"
+                  ? "Daily review"
+                  : "Library")}{route === "roadmap" ? "" : " · SER"}</title
   >
 </svelte:head>
 {#snippet bookmark(p: Project)}
   <button
     class="icon bookmark"
     class:kept={saved.includes(p.id)}
-    aria-label={"Save " + p.name}
+    aria-label={"Bookmark " + p.name}
     aria-pressed={saved.includes(p.id)}
     title={saved.includes(p.id) ? "Remove from saved" : "Save project"}
     onclick={() => {
@@ -280,11 +403,22 @@
     <div class="tools flex items-center">
       <button
         class="finder"
-        aria-label="Search builds"
-        title="Search builds (Ctrl or Command + K)"
+        aria-label="Search projects and exercises"
+        title="Search projects and exercises (Ctrl or Command + K)"
         onclick={openSearch}
       >
         <Search size={17} /><span>search</span><kbd>/</kbd>
+      </button>
+      <button
+        class="identity"
+        disabled={!ready || pending > 0}
+        aria-label={user ? "Account for " + user.username : "Sign in"}
+        title={user ? "Account settings" : "Sign in"}
+        onclick={() => account.open()}
+      >
+        <UserRound size={17} /><span>
+          {user ? "@" + user.username : "Sign in"}
+        </span>
       </button>
       <button
         class="scheme"
@@ -301,221 +435,108 @@
   </div>
 </header>
 <main class="wrap" bind:this={main} tabindex="-1">
+  {#if syncIssue}<p class="sync-error" role="alert">
+      Changes unsaved. {syncIssue}
+      <button
+        onclick={() => {
+          syncIssue = "";
+          store();
+        }}
+      >
+        Retry
+      </button>
+      · <button onclick={() => location.reload()}>Reload saved progress</button>
+    </p>{/if}
   {#if message}<p role="alert">{message}</p>{/if}
   {#if current && active}
-    {@const ordered =
-      path.name !== "Browse" && path.projects.some((p) => p.id === active?.id)
-        ? sequence
-        : active.builds}
-    {@const following = nextInPath(ordered, current)}
+    {@const guided =
+      path.name !== "Browse" && path.projects.some((p) => p.id === active?.id)}
+    {@const following = guided
+      ? nextInPath(sequence, current, done)
+      : nextInPath(active.builds, current)}
     {@const remainder = active.builds.slice(active.builds.indexOf(current) + 1)}
     {@const boundaryIndex = remainder.findIndex((b) => !b.optional)}
     {@const extras =
       boundaryIndex < 0 ? remainder : remainder.slice(0, boundaryIndex)}
     {@const needed = missing(active)}
-    <div class="crumb">
-      <a href="#roadmap"><ArrowLeft size={16} />roadmap</a> / {active.code} · {active.name}
-    </div>
-    <div class="reader">
-      <aside>
-        <h2>{active.name}</h2>
-        <p>
-          {count(active)} / {required(active.builds).length} required builds complete
-        </p>
-        {#each active.builds as item}
-          <a
-            aria-current={item === current ? "step" : undefined}
-            href={"#" + item.id}
-          >
-            {#if done.includes(item.id)}<CheckCircle2
-                size={16}
-                aria-label="Complete"
-              />{:else}<Circle size={16} />{/if}
-            <span>{label(item.id)} · {item.title}</span>
-          </a>
-        {/each}
-      </aside>
-      <article>
-        <select
-          class="jump"
-          aria-label="Jump to a build in this project"
-          value={current.id}
-          onchange={(e) => (location.hash = e.currentTarget.value)}
+    {#snippet tools()}
+      <div class="flex items-center gap-2">
+        <button
+          class="share-link"
+          onclick={() => shareBuild(current!.id)}
+          aria-live="polite"
         >
-          {#each active.builds as b}
-            <option value={b.id}>
-              {done.includes(b.id) ? "✓ " : ""}{label(b.id)} · {b.title}
-            </option>
-          {/each}
-        </select>
-        <div class="flex items-center justify-between">
-          <small>
-            Build {label(current.id)} / {active.name}
-          </small>
-          <div class="flex items-center gap-2">
-            <button
-              class="share-link"
-              onclick={() => shareBuild(current!.id)}
-              aria-live="polite"
-            >
-              <Link2 size={15} />{shared === current.id
-                ? "Copied"
-                : "Copy link"}
-            </button>
-            {@render bookmark(active)}
-          </div>
-        </div>
-        <h1>{current.title}</h1>
-        <p class="platform">{current.platform}</p>
-        {#if current === active.builds[0] && needed.length}
-          <p class="prereqs">
-            Builds on {#each needed as p}<a href={"#" + start(p).id}>
-                {p.code} · {p.name}
-              </a>{/each}
-          </p>
-        {/if}
-        <details>
-          <summary>Project overview</summary>
-          <div class="prose">{@html overview}</div>
-        </details>
-        {#if error}<p role="alert">
-            Could not load this build. <button onclick={() => retry++}>
-              Retry
-            </button>
-          </p>
-        {:else if !lesson}<p role="status">Loading build…</p>
-        {:else}
-          {@const boundary = lesson.indexOf("</pre>")}
-          <div class="prose">
-            {#if boundary >= 0}
-              {@html lesson.slice(0, boundary + 6)}
-              <button class="copy" onclick={copyCode}>
-                <Copy size={15} />{copied ? "Copied" : "Copy example"}
-              </button>
-              {@html lesson.slice(boundary + 6)}
-            {:else}
-              {@html lesson}
-            {/if}
-          </div>
-          <div class="finish">
-            <button
-              class="action"
-              aria-pressed={done.includes(current.id)}
-              onclick={() => {
-                done = toggle(done, current!.id);
-                store();
-              }}
-            >
-              <Check size={17} />{done.includes(current.id)
-                ? "Completed"
-                : "Mark complete"}
-            </button>
-            {#each extras as extra}
-              <a href={"#" + extra.id}>Try {extra.code} (optional)</a>
-            {/each}
-            <a href={"#" + (following?.id ?? "roadmap")}>
-              {following ? "Next · " + following.code : "Roadmap"}<ArrowRight
-                size={16}
-              />
-            </a>
-          </div>
-        {/if}
-      </article>
-    </div>
-  {:else if route === "guide" || route === "techniques"}
-    <div class="subhead">
-      <small>~/systems/{route}</small>
-      <h1>
-        {route === "guide" ? "Study guide" : "Technique and source index"}
-      </h1>
-    </div>
-    <div class="reference prose">
-      {#if error}<p role="alert">
-          Could not load this page. <button onclick={() => retry++}>
-            Retry
-          </button>
+          <Link2 size={15} />{shared === current.id ? "Copied" : "Copy link"}
+        </button>
+        {@render bookmark(active)}
+      </div>
+    {/snippet}
+    {#snippet prerequisites()}
+      {#if current === active.builds[0] && needed.length}
+        <p class="prereqs">
+          Builds on {#each needed as p}<a href={"#" + start(p).id}>
+              {p.code} · {p.name}
+            </a>{/each}
         </p>
-      {:else if !lesson}<p role="status">Loading…</p>
-      {:else}{@html lesson}{/if}
-    </div>
-  {:else if route === "dsa"}
-    <Dsa {projects} {topics} {done} bind:filters />
-  {:else if route === "library"}
-    <div class="subhead">
-      <small>~/systems/library</small>
-      <h1>Library</h1>
-      <p>
-        {books.length} books and manuals. Linked titles have free reading. Other titles
-        are citations. Choose a build for its assigned sections.
-      </p>
-      <a class="tech-link" href="#techniques">
-        Browse by technique <ArrowRight size={16} />
-      </a>
-      <a class="tech-link ml-4" href="#dsa">
-        Browse DSA <ArrowRight size={16} />
-      </a>
-      <details>
-        <summary>Using these editions</summary>
-        <div class="prose">{@html bookNotes}</div>
-      </details>
-    </div>
-    <div class="book-switch" role="group" aria-label="Book availability">
-      <button aria-pressed={!freeOnly} onclick={() => (freeOnly = false)}>
-        All references ({books.length})
-      </button>
-      <button aria-pressed={freeOnly} onclick={() => (freeOnly = true)}>
-        Free to read ({freeBooks.length})
-      </button>
-    </div>
-    <div class="library">
-      {#each freeOnly ? freeBooks : books as book (book.name)}
-        <section>
-          <h2>
-            {#if book.url}<a href={book.url} target="_blank" rel="noreferrer">
-                {book.name}
-                <ArrowUpRight size={18} />
-              </a>{:else}{book.name}{/if}
-          </h2>
-          <p>{book.author}</p>
-          <div class="access">{@html book.access}</div>
-          <div class="flex flex-wrap gap-2">
-            {#each book.ids as id}<a
-                class="tag"
-                title={builds.find((b) => b.id === id)?.title}
-                href={"#" + id}
-              >
-                {label(id)}
-              </a>{/each}
-          </div>
-        </section>
-      {/each}
-    </div>
-  {:else if route === "saved"}
-    <div class="subhead">
-      <small>~/systems/saved</small>
-      <h1>Saved projects</h1>
-      <p>Bookmarks in this browser.</p>
-    </div>
-    {#each savedProjects as p}
-      <div class="saved-row">
-        <a href={"#" + start(p).id}>
-          <span>[{p.code}]</span><strong>{p.name}</strong><span>
-            {count(p)}/{required(p.builds).length}
-          </span>
+      {/if}
+    {/snippet}
+    {#snippet finish()}
+      <div class="finish">
+        <button
+          class="action"
+          aria-pressed={done.includes(current.id)}
+          onclick={() => {
+            done = toggle(done, current!.id);
+            store();
+          }}
+        >
+          <Check size={17} />{done.includes(current.id)
+            ? "Completed"
+            : "Mark complete"}
+        </button>
+        {#each extras as extra}
+          <a href={"#" + extra.id}>Try {extra.code} (optional)</a>
+        {/each}
+        <a href={"#" + (following?.id ?? "roadmap")}>
+          {following ? "Next · " + following.code : "Roadmap"}<ArrowRight
+            size={16}
+          />
         </a>
-        {@render bookmark(p)}
       </div>
-    {:else}
-      <div class="empty">
-        <Bookmark size={22} />
-        <p>Bookmark a project on the roadmap to find it here.</p>
-        <a href="#roadmap">Browse projects →</a>
-      </div>
-    {/each}
-  {:else}
+    {/snippet}
+    {#key current.id + ":" + (user?.id ?? "guest")}
+      <Reader
+        project={active}
+        build={current}
+        {checks}
+        {rate}
+        {history}
+        {user}
+        signIn={() => account.open()}
+        {done}
+        {lesson}
+        {overview}
+        {error}
+        retry={() => retry++}
+        {tools}
+        {finish}
+        {prerequisites}
+        {copyCode}
+        {copied}
+      />
+    {/key}
+  {:else if route === "review"}
+    {#key user?.id}<Review
+        {study}
+        {rate}
+        setGoal={(n) => {
+          goal = n;
+          store();
+        }}
+      />{/key}
+  {:else if route === "roadmap"}
     <Prompt
       {projects}
-      bind:stage
       {path}
       {options}
       {choosePath}
@@ -527,11 +548,139 @@
       {openThemes}
       {commit}
     />
+  {:else}
+    <div class="shelf" data-page={route}>
+      <ReferenceNav {route} total={savedProjects.length} {lesson} />
+      <div class="shelf-body">
+        {#if route === "guide" || route === "techniques"}
+          <div class="subhead">
+            <h1>
+              {route === "guide" ? "Study guide" : "Technique and source index"}
+            </h1>
+          </div>
+          <div class="reference prose">
+            {#if error}<p role="alert">
+                Could not load this page. <button onclick={() => retry++}>
+                  Retry
+                </button>
+              </p>
+            {:else if !lesson}<p role="status">Loading…</p>
+            {:else}{@html lesson}{/if}
+          </div>
+        {:else if route === "dsa"}
+          <Dsa {projects} {topics} {done} bind:filters />
+        {:else if route === "library"}
+          <div class="subhead">
+            <h1>Library</h1>
+            <p>
+              {books.length} books and manuals. Linked titles have free reading. Other
+              titles are citations. Choose an exercise to see the assigned sections.
+            </p>
+            <a class="tech-link" href="#techniques">
+              Browse by technique <ArrowRight size={16} />
+            </a>
+            <a class="tech-link ml-4" href="#dsa">
+              Browse DSA <ArrowRight size={16} />
+            </a>
+            <details>
+              <summary>Using these editions</summary>
+              <div class="prose">{@html bookNotes}</div>
+            </details>
+          </div>
+          <div class="book-switch" role="group" aria-label="Book availability">
+            <button aria-pressed={!freeOnly} onclick={() => (freeOnly = false)}>
+              All references ({books.length})
+            </button>
+            <button aria-pressed={freeOnly} onclick={() => (freeOnly = true)}>
+              Free to read ({freeBooks.length})
+            </button>
+          </div>
+          <div class="library">
+            {#each freeOnly ? freeBooks : books as book (book.name)}
+              <section>
+                <h2>
+                  {#if book.url}<a
+                      href={book.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {book.name}
+                      <ArrowUpRight size={18} />
+                    </a>{:else}{book.name}{/if}
+                </h2>
+                <p>{book.author}</p>
+                <div class="access">{@html book.access}</div>
+                <div class="flex flex-wrap gap-2">
+                  {#each book.ids as id}<a
+                      class="tag"
+                      title={builds.find((b) => b.id === id)?.title}
+                      href={"#" + id}
+                    >
+                      {label(id)}
+                    </a>{/each}
+                </div>
+              </section>
+            {/each}
+          </div>
+        {:else if route === "saved"}
+          <div class="subhead">
+            <h1>Saved projects</h1>
+            <p>Bookmarks in this browser.</p>
+          </div>
+          {#each savedProjects as p}
+            <div class="saved-row">
+              <a href={"#" + start(p).id}>
+                <span>[{p.code}]</span><strong>{p.name}</strong><span>
+                  {count(p)}/{required(p.builds).length}
+                </span>
+              </a>
+              {@render bookmark(p)}
+            </div>
+          {:else}
+            <div class="empty">
+              <Bookmark size={22} />
+              <p>Bookmark a project on the roadmap to find it here.</p>
+              <a href="#roadmap">Browse projects →</a>
+            </div>
+          {/each}
+        {/if}
+      </div>
+    </div>
   {/if}
 </main>
 <footer class="wrap">
+  <a class="plain" href="https://github.com/sampsn/systems-engineering-roadmap">
+    GitHub
+  </a>
+  <a
+    class="plain"
+    href="https://github.com/sampsn/systems-engineering-roadmap/discussions"
+  >
+    Discussions
+  </a>
+  <a
+    class="plain"
+    href="https://github.com/sampsn/systems-engineering-roadmap/blob/main/PRIVACY.md"
+  >
+    Privacy
+  </a>
   <span>
-    {storageOK ? "Progress saved in this browser" : "Progress is temporary"}
+    {user
+      ? pending
+        ? "Saving…"
+        : syncIssue
+          ? "Progress unsaved"
+          : "Progress synced"
+      : storageOK
+        ? "Progress saved in this browser"
+        : "Progress is temporary"}
   </span><button onclick={openThemes}>theme / {theme.name}</button>
 </footer>
+<Account
+  bind:this={account}
+  {user}
+  reload={refreshAccount}
+  syncing={pending > 0}
+  {importGuest}
+/>
 <Picker bind:this={picker} {projects} {theme} {commit} />

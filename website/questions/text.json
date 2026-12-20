@@ -1,0 +1,594 @@
+{
+  "text-a-dynamic-byte-buffer": [
+    {
+      "concept": "Automatic arrays and dynamically allocated storage",
+      "key": "automatic-arrays-and-dynamically-allocated-storage",
+      "misconception": "“Returning an automatic array's address extends its lifetime.”",
+      "questions": [
+        {
+          "prompt": "Which buffer may remain live after its creating function returns?",
+          "answer": "An allocation whose ownership was transferred.",
+          "alternative": "Returning an automatic array's address extends its lifetime."
+        },
+        {
+          "prompt": "When does an ordinary automatic array expire?",
+          "answer": "When execution leaves its block."
+        },
+        {
+          "prompt": "What ends a malloc allocation's lifetime?",
+          "answer": "Deallocation or successful reallocation."
+        }
+      ]
+    },
+    {
+      "concept": "Pointer arithmetic and array bounds",
+      "key": "pointer-arithmetic-and-array-bounds",
+      "misconception": "“A one-past pointer can be dereferenced.”",
+      "questions": [
+        {
+          "prompt": "For int a[4], what does a+4 denote?",
+          "answer": "A valid one-past pointer.",
+          "alternative": "A one-past pointer can be dereferenced."
+        },
+        {
+          "prompt": "What does a+1 advance by?",
+          "answer": "One int element."
+        },
+        {
+          "prompt": "When can two array pointers be subtracted?",
+          "answer": "Within the same array including one-past, with a representable difference."
+        }
+      ]
+    },
+    {
+      "concept": "Buffer length and capacity",
+      "key": "buffer-length-and-capacity",
+      "misconception": "“Unused capacity counts as valid data.”",
+      "questions": [
+        {
+          "prompt": "A buffer has length 7 and capacity 12. How many raw bytes can it append without growth?",
+          "answer": "Five.",
+          "alternative": "Unused capacity counts as valid data."
+        },
+        {
+          "prompt": "How much space remains if a trailing NUL is mandatory?",
+          "answer": "Four additional payload bytes."
+        },
+        {
+          "prompt": "Which invariant should every operation preserve?",
+          "answer": "Length never exceeds allocated capacity."
+        }
+      ]
+    },
+    {
+      "concept": "Resizing with realloc",
+      "key": "resizing-with-realloc",
+      "misconception": "“Failure frees the original buffer.”",
+      "questions": [
+        {
+          "prompt": "What happens if realloc fails for a positive size?",
+          "answer": "The original allocation remains valid.",
+          "alternative": "Failure frees the original buffer."
+        },
+        {
+          "prompt": "Why keep a temporary result?",
+          "answer": "To avoid losing the original pointer on failure."
+        },
+        {
+          "prompt": "What must be refreshed after success?",
+          "answer": "The owner pointer, capacity and any derived views."
+        }
+      ]
+    },
+    {
+      "concept": "Geometric growth and amortized cost",
+      "key": "geometric-growth-and-amortized-cost",
+      "misconception": "“Doubling guarantees every append is constant time.”",
+      "questions": [
+        {
+          "prompt": "Why double capacity on growth?",
+          "answer": "To spread copying costs over many appends.",
+          "alternative": "Doubling guarantees every append is constant time."
+        },
+        {
+          "prompt": "What can one resizing append cost for n bytes?",
+          "answer": "Linear time in n."
+        },
+        {
+          "prompt": "What must be checked before doubling?",
+          "answer": "Whether the new size is representable."
+        }
+      ]
+    },
+    {
+      "concept": "Allocation failure and memory cleanup",
+      "key": "allocation-failure-and-memory-cleanup",
+      "misconception": "“A failed constructor can abandon its earlier allocations.”",
+      "questions": [
+        {
+          "prompt": "A second allocation fails. What should cleanup release?",
+          "answer": "Only resources already acquired and owned.",
+          "alternative": "A failed constructor can abandon its earlier allocations."
+        },
+        {
+          "prompt": "What makes cleanup of unused pointer slots safe?",
+          "answer": "Initialize them to NULL before using free."
+        },
+        {
+          "prompt": "How can you test rare failures?",
+          "answer": "Inject failure at each allocation in turn."
+        }
+      ]
+    },
+    {
+      "concept": "Time complexity and auxiliary space",
+      "key": "time-complexity-and-auxiliary-space",
+      "misconception": "“A single loop is always constant time.”",
+      "questions": [
+        {
+          "prompt": "What is the time cost of scanning n bytes once?",
+          "answer": "Linear in n.",
+          "alternative": "A single loop is always constant time."
+        },
+        {
+          "prompt": "How much extra space does a fixed counter use?",
+          "answer": "Constant auxiliary space."
+        },
+        {
+          "prompt": "What changes if you copy every input byte?",
+          "answer": "Auxiliary space becomes linear."
+        }
+      ]
+    },
+    {
+      "concept": "AddressSanitizer and UndefinedBehaviorSanitizer diagnostics",
+      "key": "addresssanitizer-and-undefinedbehaviorsanitizer-diagnostics",
+      "misconception": "“UndefinedBehaviorSanitizer alone detects all memory errors.”",
+      "questions": [
+        {
+          "prompt": "Which tool is aimed at detecting heap use after free?",
+          "answer": "AddressSanitizer.",
+          "alternative": "UndefinedBehaviorSanitizer alone detects all memory errors."
+        },
+        {
+          "prompt": "What can UBSan catch in a size calculation?",
+          "answer": "For example, signed integer overflow."
+        },
+        {
+          "prompt": "Why keep boundary tests after a clean sanitizer run?",
+          "answer": "Only executed paths and supported checks were examined."
+        }
+      ]
+    }
+  ],
+  "text-a-line-reader-that-handles-long-lines": [
+    {
+      "concept": "Empty lines, trailing data and end of file",
+      "key": "empty-lines-trailing-data-and-end-of-file",
+      "misconception": "“An empty line means end of file.”",
+      "questions": [
+        {
+          "prompt": "How do you represent an empty line?",
+          "answer": "A successful line result with no payload before its delimiter.",
+          "alternative": "An empty line means end of file."
+        },
+        {
+          "prompt": "What if text precedes EOF without a newline?",
+          "answer": "Deliver that final line once."
+        },
+        {
+          "prompt": "What should the following read report?",
+          "answer": "Clean EOF if no error occurred."
+        }
+      ]
+    },
+    {
+      "concept": "Buffer capacity reuse between lines",
+      "key": "buffer-capacity-reuse-between-lines",
+      "misconception": "“Resetting length releases the allocation.”",
+      "questions": [
+        {
+          "prompt": "How can a reader reuse storage after returning a long line?",
+          "answer": "Reset length while retaining capacity.",
+          "alternative": "Resetting length releases the allocation."
+        },
+        {
+          "prompt": "What happens to a borrowed view on refill?",
+          "answer": "Its bytes may be overwritten or its address invalidated."
+        },
+        {
+          "prompt": "How do you preserve a previous line?",
+          "answer": "Copy its valid bytes into owned storage."
+        }
+      ]
+    },
+    {
+      "concept": "Allocation failure during line input",
+      "key": "allocation-failure-during-line-input",
+      "misconception": "“A partial line automatically counts as a successful read.”",
+      "questions": [
+        {
+          "prompt": "What should a failed growth during input report?",
+          "answer": "An allocation error.",
+          "alternative": "A partial line automatically counts as a successful read."
+        },
+        {
+          "prompt": "Can consumed stream bytes be assumed recoverable?",
+          "answer": "No, the stream may not support rewinding."
+        },
+        {
+          "prompt": "Which state must stay safe to destroy?",
+          "answer": "The reader and its owned buffer."
+        }
+      ]
+    },
+    {
+      "concept": "Line reader return values and error reporting",
+      "key": "line-reader-return-values-and-error-reporting",
+      "misconception": "“A zero payload length uniquely means EOF.”",
+      "questions": [
+        {
+          "prompt": "What statuses must a line reader distinguish?",
+          "answer": "Line available, clean EOF and failure.",
+          "alternative": "A zero payload length uniquely means EOF."
+        },
+        {
+          "prompt": "How can a caller distinguish blank input lines?",
+          "answer": "Check a status independent of payload length."
+        },
+        {
+          "prompt": "When should a caller inspect error details?",
+          "answer": "When the reader reports failure."
+        }
+      ]
+    }
+  ],
+  "text-split-a-line-into-fields-without-copying-it": [
+    {
+      "concept": "Borrowed byte ranges and ownership",
+      "key": "borrowed-byte-ranges-and-ownership",
+      "misconception": "“Every slice must be freed independently.”",
+      "questions": [
+        {
+          "prompt": "Who owns a borrowed field slice?",
+          "answer": "The backing buffer's owner owns its bytes.",
+          "alternative": "Every slice must be freed independently."
+        },
+        {
+          "prompt": "What describes a nonterminated field?",
+          "answer": "A starting pointer and byte length."
+        },
+        {
+          "prompt": "What if the field must outlive the buffer?",
+          "answer": "Give it an owned copy."
+        }
+      ]
+    },
+    {
+      "concept": "Bounded delimiter search with memchr",
+      "key": "bounded-delimiter-search-with-memchr",
+      "misconception": "“memchr stops at the first zero byte.”",
+      "questions": [
+        {
+          "prompt": "What limits a memchr search?",
+          "answer": "The supplied byte count.",
+          "alternative": "memchr stops at the first zero byte."
+        },
+        {
+          "prompt": "How is a missing delimiter reported?",
+          "answer": "A null pointer."
+        },
+        {
+          "prompt": "Why search only the remaining valid range?",
+          "answer": "Capacity beyond it may contain unrelated bytes."
+        }
+      ]
+    },
+    {
+      "concept": "View lifetime and invalidation",
+      "key": "view-lifetime-and-invalidation",
+      "misconception": "“Borrowing keeps the original storage alive.”",
+      "questions": [
+        {
+          "prompt": "A resize moves a buffer. What happens to an existing field view?",
+          "answer": "Its old pointer is invalid.",
+          "alternative": "Borrowing keeps the original storage alive."
+        },
+        {
+          "prompt": "How might you locate a field after relocation?",
+          "answer": "Rebuild it from checked offsets if contents remain valid."
+        },
+        {
+          "prompt": "Can an in-place edit change a still-addressable view?",
+          "answer": "Yes, it refers to the same bytes."
+        }
+      ]
+    },
+    {
+      "concept": "Read-only views with const",
+      "key": "read-only-views-with-const",
+      "misconception": "“A const view freezes the underlying allocation.”",
+      "questions": [
+        {
+          "prompt": "What does const char *p restrict?",
+          "answer": "Modification through p.",
+          "alternative": "A const view freezes the underlying allocation."
+        },
+        {
+          "prompt": "Can p itself advance?",
+          "answer": "Yes, the pointed-to type is qualified."
+        },
+        {
+          "prompt": "Can the owner still free the buffer?",
+          "answer": "Yes, const grants no lifetime guarantee."
+        }
+      ]
+    }
+  ],
+  "text-find-the-densest-span-of-delimiters": [
+    {
+      "concept": "Two pointers and a sliding window",
+      "key": "two-pointers-and-a-sliding-window",
+      "misconception": "“Both endpoints of a half-open window are included.”",
+      "questions": [
+        {
+          "prompt": "Which boundaries define a half-open window?",
+          "answer": "An included start and excluded end.",
+          "alternative": "Both endpoints of a half-open window are included."
+        },
+        {
+          "prompt": "What is its length for offsets 4 and 9?",
+          "answer": "Five."
+        },
+        {
+          "prompt": "When shrinking from the left, what must be updated?",
+          "answer": "Remove the departing byte's contribution to the window state."
+        }
+      ]
+    },
+    {
+      "concept": "Time complexity of rescanning and incremental updates",
+      "key": "time-complexity-of-rescanning-and-incremental-updates",
+      "misconception": "“Overlapping windows make rescanning free.”",
+      "questions": [
+        {
+          "prompt": "What is the cost of rescanning each of n windows of width k?",
+          "answer": "O(nk).",
+          "alternative": "Overlapping windows make rescanning free."
+        },
+        {
+          "prompt": "How can you maintain the sum in constant work per slide?",
+          "answer": "Subtract the outgoing value and add the incoming one."
+        },
+        {
+          "prompt": "Why can two nested pointer loops still be linear?",
+          "answer": "Each boundary moves forward at most n times."
+        }
+      ]
+    }
+  ],
+  "text-inspect-a-library-at-runtime": [
+    {
+      "concept": "Static linking, runtime loading and relocation",
+      "key": "static-linking-runtime-loading-and-relocation",
+      "misconception": "“All dynamically loaded libraries must be linked into the executable at compile time.”",
+      "questions": [
+        {
+          "prompt": "When does dlopen resolve a new library request?",
+          "answer": "At runtime.",
+          "alternative": "All dynamically loaded libraries must be linked into the executable at compile time."
+        },
+        {
+          "prompt": "What does relocation adjust?",
+          "answer": "References whose final addresses depend on placement."
+        },
+        {
+          "prompt": "What can break after moving a working executable?",
+          "answer": "Its loader may no longer find a needed shared object."
+        }
+      ]
+    },
+    {
+      "concept": "ELF symbol visibility and dynamic lookup",
+      "key": "elf-symbol-visibility-and-dynamic-lookup",
+      "misconception": "“Every compiled function is dynamically exported.”",
+      "questions": [
+        {
+          "prompt": "Can dlsym find every function present in an ELF file?",
+          "answer": "Only symbols available in its lookup scope.",
+          "alternative": "Every compiled function is dynamically exported."
+        },
+        {
+          "prompt": "How do you distinguish lookup failure from a null-valued symbol?",
+          "answer": "Clear dlerror before lookup and check it afterward."
+        },
+        {
+          "prompt": "Why match the function type exactly?",
+          "answer": "Calling through an incompatible function pointer is undefined."
+        }
+      ]
+    }
+  ],
+  "text-final": [
+    {
+      "concept": "Public API contracts and implementation boundaries",
+      "key": "public-api-contracts-and-implementation-boundaries",
+      "misconception": "“Callers should depend on private capacity fields.”",
+      "questions": [
+        {
+          "prompt": "What belongs in a buffer's public contract?",
+          "answer": "Ownership, valid inputs, failure behavior and guarantees.",
+          "alternative": "Callers should depend on private capacity fields."
+        },
+        {
+          "prompt": "Why document whether append permits overlap?",
+          "answer": "It affects safe reuse of existing buffer contents."
+        },
+        {
+          "prompt": "What can change behind a stable interface?",
+          "answer": "Internal representation or growth policy within documented guarantees."
+        }
+      ]
+    },
+    {
+      "concept": "Buffer ownership and view invalidation",
+      "key": "buffer-ownership-and-view-invalidation",
+      "misconception": "“A read-only range survives owner destruction.”",
+      "questions": [
+        {
+          "prompt": "When may a client retain a borrowed range?",
+          "answer": "While its owner and backing storage remain valid and unchanged as required.",
+          "alternative": "A read-only range survives owner destruction."
+        },
+        {
+          "prompt": "Which operation might relocate all ranges?",
+          "answer": "A growing append."
+        },
+        {
+          "prompt": "How can a long-lived index retain stable text?",
+          "answer": "Copy the text or keep its backing storage stable."
+        }
+      ]
+    },
+    {
+      "concept": "Failure guarantees for buffer growth",
+      "key": "failure-guarantees-for-buffer-growth",
+      "misconception": "“A failed append may silently discard existing bytes.”",
+      "questions": [
+        {
+          "prompt": "What does a strong failure guarantee mean for append?",
+          "answer": "Failure leaves prior contents and length intact.",
+          "alternative": "A failed append may silently discard existing bytes."
+        },
+        {
+          "prompt": "When should the new capacity be published?",
+          "answer": "After successful allocation."
+        },
+        {
+          "prompt": "How can a test verify rollback?",
+          "answer": "Force failure and compare length, bytes and usability with the original."
+        }
+      ]
+    },
+    {
+      "concept": "Static library archives and linker symbols",
+      "key": "static-library-archives-and-linker-symbols",
+      "misconception": "“An archive is a running library service.”",
+      "questions": [
+        {
+          "prompt": "What does an archive contain?",
+          "answer": "Object files available for the linker.",
+          "alternative": "An archive is a running library service."
+        },
+        {
+          "prompt": "Why can library order matter on a traditional Unix link line?",
+          "answer": "Archive members are selected for unresolved references seen so far."
+        },
+        {
+          "prompt": "What tool lists defined and unresolved symbols?",
+          "answer": "nm."
+        }
+      ]
+    },
+    {
+      "concept": "Shared libraries and runtime loading",
+      "key": "shared-libraries-and-runtime-loading",
+      "misconception": "“Successful linking guarantees future runtime availability.”",
+      "questions": [
+        {
+          "prompt": "Why can a shared client fail before main?",
+          "answer": "The dynamic loader cannot locate a dependency.",
+          "alternative": "Successful linking guarantees future runtime availability."
+        },
+        {
+          "prompt": "What does an explicit loader client check before dispatch?",
+          "answer": "The library handle and symbol lookup results."
+        },
+        {
+          "prompt": "How long must a plugin remain loaded?",
+          "answer": "Through the last use of its functions and data."
+        }
+      ]
+    },
+    {
+      "concept": "Optional · CMake targets and dependencies",
+      "key": "optional-cmake-targets-and-dependencies",
+      "misconception": "“Every include path must be global.”",
+      "questions": [
+        {
+          "prompt": "Where should a reusable include directory belong in CMake?",
+          "answer": "On the target exposing the public header.",
+          "alternative": "Every include path must be global."
+        },
+        {
+          "prompt": "Which dependency scope covers only implementation use?",
+          "answer": "PRIVATE."
+        },
+        {
+          "prompt": "How can a client inherit library usage requirements?",
+          "answer": "Link against the library target with its published requirements."
+        }
+      ]
+    },
+    {
+      "concept": "Opaque structs and information hiding",
+      "key": "opaque-structs-and-information-hiding",
+      "misconception": "“Clients may take sizeof an incomplete struct.”",
+      "questions": [
+        {
+          "prompt": "What does a forward-declared opaque struct let a caller do?",
+          "answer": "Hold and pass pointers to it.",
+          "alternative": "Clients may take sizeof an incomplete struct."
+        },
+        {
+          "prompt": "Where should its fields be defined?",
+          "answer": "Inside the implementation."
+        },
+        {
+          "prompt": "How does the client destroy an instance?",
+          "answer": "Use the library's documented destructor."
+        }
+      ]
+    },
+    {
+      "concept": "Generic storage with void * and memcpy",
+      "key": "generic-storage-with-void-and-memcpy",
+      "misconception": "“A void pointer records its element size.”",
+      "questions": [
+        {
+          "prompt": "What must accompany a void pointer for a generic byte copy?",
+          "answer": "A valid byte count and storage contract.",
+          "alternative": "A void pointer records its element size."
+        },
+        {
+          "prompt": "Does memcpy duplicate a pointed-to allocation inside a struct?",
+          "answer": "No, it copies the pointer representation."
+        },
+        {
+          "prompt": "What if source and destination overlap?",
+          "answer": "Use memmove when overlap is allowed."
+        }
+      ]
+    },
+    {
+      "concept": "Optional · shared library symbol visibility",
+      "key": "optional-shared-library-symbol-visibility",
+      "misconception": "“Hidden helpers are a security sandbox.”",
+      "questions": [
+        {
+          "prompt": "Why hide helper symbols in a shared library?",
+          "answer": "To narrow the exported interface.",
+          "alternative": "Hidden helpers are a security sandbox."
+        },
+        {
+          "prompt": "What should remain externally visible?",
+          "answer": "Documented API entry points."
+        },
+        {
+          "prompt": "How do you inspect dynamic exports on Linux?",
+          "answer": "Use nm -D or readelf with dynamic symbols."
+        }
+      ]
+    }
+  ]
+}

@@ -4,17 +4,19 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run export && astro build",
+    "build": "node scripts/catalog.mjs && npm run export && astro build",
     "preview": "astro preview",
-    "check": "astro check && svelte-check --tsconfig ./tsconfig.json",
-    "format": "prettier --plugin prettier-plugin-svelte --plugin prettier-plugin-astro --write \"src/**/*.{astro,ts,svelte,css}\" scripts/*.mjs astro.config.mjs package.json tsconfig.json",
+    "check": "node scripts/catalog.mjs && tsc -p worker && astro check && svelte-check --tsconfig ./tsconfig.json",
+    "format": "prettier --plugin prettier-plugin-svelte --plugin prettier-plugin-astro --write \"src/**/*.{astro,ts,svelte,css}\" scripts/*.mjs worker/*.ts astro.config.mjs package.json tsconfig.json",
     "test": "node --test scripts/*.test.mjs && npm run export:check",
-    "cf:dev": "npm run build && wrangler dev --local --env staging",
+    "cf:dev": "npm run db:local && npm run build && wrangler dev --local --env staging --port 8787",
     "cf:check": "npm run build && wrangler deploy --env production --dry-run",
     "deploy": "npm run verify && wrangler deploy --env production",
     "export": "python3 scripts/export.py",
     "export:check": "python3 scripts/export.py --check",
-    "verify": "npm run check && npm run cf:check && npm test"
+    "verify": "npm run check && npm run cf:check && npm test",
+    "db:local": "node scripts/local-config.mjs && wrangler d1 migrations apply DB -e staging --local",
+    "test:api": "node scripts/api-smoke.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
@@ -23,6 +25,7 @@
     "@lucide/svelte": "^1.94.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.2",
+    "better-auth": "1.7.31",
     "marked": "^18.4.2",
     "svelte": "^5.61.1",
     "tailwindcss": "^4.3.5",
@@ -32,6 +35,7 @@
     "css-what": "8.1.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
     "@types/node": "^26.6.12",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",

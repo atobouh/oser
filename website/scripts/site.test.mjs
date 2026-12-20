@@ -54,6 +54,7 @@ test("all text roles retain at least 4.5:1 contrast", () => {
         "warm",
         "success",
         "param",
+        ...(t.keyword ? ["keyword"] : []),
       ]) {
         assert.ok(
           contrast(t[role], t[base]) >= 4.5,
@@ -94,7 +95,7 @@ test("project codes, slugs, citations and commands resolve", () => {
   assert.equal(projects.length, 29);
   assert.equal(books.length, 35);
   assert.equal(lessons.size, 176);
-  assert.equal(groups.length, 10);
+  assert.equal(groups.length, 7);
   for (const p of projects) {
     for (const key of [p.code, p.id])
       assert.equal(run("cd " + key).route, p.builds[0].id);
@@ -110,7 +111,14 @@ test("project codes, slugs, citations and commands resolve", () => {
   assert.equal(run("next").route, all[0].id);
   assert.equal(run("open 5e").route, find("05e").id);
   assert.equal(run("open N02 final").route, find("N02 final").id);
-  for (const page of ["library", "saved", "guide", "techniques", "dsa"])
+  for (const page of [
+    "library",
+    "saved",
+    "guide",
+    "techniques",
+    "dsa",
+    "review",
+  ])
     assert.equal(run(page).route, page);
   assert.equal(run("ls").route, "roadmap");
   assert.equal(run("?").help, true);
@@ -161,7 +169,8 @@ test("Gabe’s Theme follows Monokai Astro and keeps classic Monokai separate", 
     line: "#2b2724",
     ink: "#f7f1ff",
     muted: "#a89984",
-    accent: "#fc618d",
+    accent: "#7bd88f",
+    keyword: "#fc618d",
     param: "#fd9353",
     warm: "#fce566",
     success: "#7bd88f",
@@ -245,21 +254,70 @@ test("DSA filters use new codes and share stable build IDs", () => {
     findTopics("red black").some((t) => t.ids.includes(find("06g").id)),
   );
 });
-test("every path respects prerequisites, shared work counts once and no optional blocks progress", () => {
+test("specializations preserve subject selections, project membership and portfolio guidance", () => {
+  assert.doesNotMatch(
+    references.get("guide"),
+    /job title|job track| Engineer\b/i,
+  );
+  const former = [
+    ["Network Software Engineer", "Networking", "N01"],
+    ["Networking", "Networking", "N01"],
+    ["OS and Kernel Engineer", "OS and Kernels", "K01"],
+    ["Systems Performance Engineer", "Systems Performance", "A01"],
+    ["Distributed Systems Engineer", "Distributed Systems", "D01"],
+    ["Linux kernel and drivers", "OS and Kernels", "K01"],
+    ["Architecture and optimization", "Systems Performance", "A01"],
+    ["Storage and filesystems", "Distributed Systems", "S01"],
+    ["Distributed systems", "Distributed Systems", "S02"],
+    ["Darwin and macOS", "OS and Kernels", "M01"],
+    ["Kernel testing and reliability", "OS and Kernels", "Q01"],
+  ];
+  for (const [path, title, code] of former) {
+    const done = [find(code + "a").id];
+    const saved = [projects.find((p) => p.code === code).id];
+    const state = readProgress(
+      {
+        getItem: () => JSON.stringify({ path, done, saved }),
+      },
+      projects,
+    );
+    const job = byPath.find((p) => p.name === state.path);
+    assert.equal(job.name, title);
+    assert.ok(
+      [...job.projects, ...job.optionalProjects].some((p) => p.code === code),
+    );
+    assert.deepEqual(state.done, done);
+    assert.deepEqual(state.saved, saved);
+    assert.ok(job.summary.work && job.summary.portfolio);
+    assert.ok(references.get("guide").includes(job.name));
+  }
+  const jobs = byPath.slice(1, -1);
+  for (const p of projects) {
+    const names = [
+      ...jobs.filter((t) => t.projects.includes(p)).map((t) => t.name),
+      ...jobs
+        .filter((t) => t.optionalProjects.includes(p))
+        .map((t) => t.name + " (optional)"),
+    ];
+    assert.equal(byPath[0].projects.includes(p), names.length === 0, p.code);
+    assert.equal(p.path, names.join(" / ") || "Foundation", p.code);
+  }
+});
+
+test("each specialization builds on Foundation alone and optional projects never gate progress", () => {
   const foundation = byPath[0].projects;
   assert.deepEqual(
     foundation.map((p) => p.code),
-    Array.from({ length: 13 }, (_, i) => String(i + 1).padStart(2, "0")),
+    ["01", "02", "03", "04", "05", "06", "07", "08", "09", "12"],
   );
-  assert.equal(required(foundation.flatMap((p) => p.builds)).length, 86);
-  assert.equal(byPath.length, 9);
-  for (const path of byPath) {
-    const ids = path.projects.map((p) => p.id);
-    assert.equal(new Set(ids).size, ids.length);
+  assert.equal(required(foundation.flatMap((p) => p.builds)).length, 64);
+  assert.equal(byPath.length, 6);
+  for (const path of byPath.slice(0, -1)) {
     const ready = new Set(
       path.name === "Foundation" ? [] : foundation.map((p) => p.id),
     );
-    for (const p of path.projects) {
+    for (const p of [...path.projects, ...(path.optionalProjects ?? [])]) {
+      assert.ok(!ready.has(p.id), path.name + " repeats " + p.id);
       for (const id of p.prerequisites)
         assert.ok(ready.has(id), path.name + " " + p.name + " needs " + id);
       ready.add(p.id);
@@ -274,24 +332,62 @@ test("every path respects prerequisites, shared work counts once and no optional
     assert.equal(nextBuild(seq, done), undefined);
   }
   const core = foundation.flatMap((p) => p.builds);
-  for (const [a, b] of [
-    ["06 final", "07a"],
-    ["12 final", "13a"],
-    ["13c", "13f"],
-  ])
-    assert.equal(nextInPath(core, find(a)).code, b);
-  assert.equal(nextInPath(core, find("13 final")), undefined);
-  const distributed = byPath.find((p) => p.name === "Distributed systems");
-  assert.deepEqual(
-    distributed.projects.map((p) => p.code),
-    ["S02", "D01", "D02", "D03", "D04"],
+  assert.equal(nextInPath(core, find("03 final")).code, "04a");
+  assert.equal(nextInPath(core, find("04e")).code, "04g");
+  assert.equal(nextInPath(core, find("04g")).code, "04 final");
+  assert.equal(nextInPath(core, find("07 final")).code, "08a");
+  assert.equal(nextInPath(core, find("09e")).code, "09 final");
+  assert.equal(nextInPath(core, find("09 final")).code, "12a");
+  assert.equal(nextInPath(core, find("12 final")), undefined);
+});
+
+test("progress follows projects when they move into Foundation", () => {
+  const core = byPath[0].projects.flatMap((p) => p.builds);
+  const previous = ["01", "02", "03", "08", "09", "04", "05", "12"];
+  const done = required(
+    projects.filter((p) => previous.includes(p.code)).flatMap((p) => p.builds),
+  ).map((b) => b.id);
+  const state = readProgress(
+    {
+      getItem: () =>
+        JSON.stringify({ path: "Foundation", done, saved: ["shell"] }),
+    },
+    projects,
   );
-  const storage = byPath.find((p) => p.name === "Storage and filesystems");
+  assert.deepEqual(state.saved, ["shell"]);
+  assert.equal(nextBuild(core, state.done).code, "06a");
+  assert.equal(nextInPath(core, find("07 final"), state.done), undefined);
+});
+
+test("shared projects count across specializations, including electives", () => {
+  const [, os, network, distributed, performance] = byPath;
+  const builds = (path) => path.projects.flatMap((p) => p.builds);
+  const completed = (path) => required(builds(path)).map((b) => b.id);
+  assert.equal(nextBuild(builds(performance), completed(os)).code, "A01a");
+  assert.equal(nextBuild(builds(os), completed(performance)).code, "11a");
   assert.equal(
-    nextBuild(
-      distributed.projects.flatMap((p) => p.builds),
-      storage.projects.flatMap((p) => p.builds.map((b) => b.id)),
+    nextInPath(builds(performance), find("A01 final"), completed(network)),
+    undefined,
+  );
+  assert.deepEqual(
+    os.optionalProjects.map((p) => p.code),
+    ["M01", "Q01"],
+  );
+  assert.deepEqual(
+    distributed.optionalProjects.map((p) => p.code),
+    ["S01"],
+  );
+  assert.equal(nextInPath(builds(os), find("K04 final")), undefined);
+  assert.equal(nextBuild(builds(distributed), completed(network)).code, "S02a");
+  assert.equal(nextBuild(builds(network), completed(os)).code, "N01a");
+  const filesystem = distributed.optionalProjects[0];
+  assert.equal(nextBuild(filesystem.builds, completed(os)), undefined);
+  assert.equal(
+    nextInPath(
+      builds(os),
+      find("K01 final"),
+      required(filesystem.builds).map((b) => b.id),
     ).code,
-    "D01a",
+    "K02a",
   );
 });

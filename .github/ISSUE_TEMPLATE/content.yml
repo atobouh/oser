@@ -1,0 +1,22 @@
+name: Curriculum or question correction
+description: Report a confusing task, incorrect answer, broken reference or missing prerequisite.
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Exercise code, concept and question number or link
+      placeholder: "04c · Pipe closure · Q2"
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What is unclear or incorrect?
+      description: Describe the expected behavior, relevant platform or language edition and a suggested correction.
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Supporting reference or small reproducer
+      description: Cite a section or share a freely readable source. Avoid posting full solutions.

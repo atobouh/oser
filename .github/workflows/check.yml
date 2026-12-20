@@ -29,3 +29,11 @@ jobs:
           cache-dependency-path: website/package-lock.json
       - run: npm ci
       - run: npm run verify
+      - name: Exercise accounts and comments against local D1
+        run: |
+          npm run db:local
+          npx wrangler dev --env staging --local --port 8787 > "$RUNNER_TEMP/worker.log" 2>&1 &
+          worker=$!
+          trap 'kill "$worker" || true' EXIT
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://localhost:8787/api/me
+          npm run test:api

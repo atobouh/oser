@@ -12,6 +12,7 @@ export function interpret(
   if (palette) return { theme: palette[1] ?? "" };
   const shortcuts: Record<string, string> = {
     ls: "roadmap",
+    review: "review",
     guide: "guide",
     paths: "guide",
     techniques: "techniques",

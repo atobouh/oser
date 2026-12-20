@@ -117,7 +117,9 @@
 
 <dialog
   bind:this={dialog}
-  aria-label={isTheme ? "Choose a color scheme" : "Search builds"}
+  aria-label={isTheme
+    ? "Choose a color scheme"
+    : "Search projects and exercises"}
   onpointerdown={outside}
   onclose={() => (document.documentElement.dataset.theme = theme.id)}
 >
@@ -129,14 +131,14 @@
       autocomplete="off"
       spellcheck="false"
       role="combobox"
-      aria-label={isTheme ? "Find a color scheme" : "Find a build"}
+      aria-label={isTheme ? "Find a color scheme" : "Find an exercise"}
       aria-expanded="true"
       aria-autocomplete="list"
       aria-controls="results"
       aria-activedescendant={results[selected]
         ? "option-" + selected
         : undefined}
-      placeholder={isTheme ? "Find a theme…" : "Search builds or projects…"}
+      placeholder={isTheme ? "Find a theme…" : "Search projects and exercises…"}
       value={query}
       oninput={(e) => {
         query = e.currentTarget.value;
@@ -152,7 +154,7 @@
     class="picker-list"
     id="results"
     role="listbox"
-    aria-label={isTheme ? "Color schemes" : "Builds"}
+    aria-label={isTheme ? "Color schemes" : "Exercises"}
   >
     {#each results as row, i (row.id)}
       <button

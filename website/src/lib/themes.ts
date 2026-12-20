@@ -2,8 +2,8 @@
 const palettes = [
   // Name, background, text, primary, path, secondary, highlight
   ["Phosphor", "090f0e", "d8e6e0", "6df7a1", "7ddae8", "c8aaff", "f3c981"],
-  // From Neovim's monokai_astro palette and AstroUI highlight overrides.
-  ["Gabe’s Theme", "11100f", "f7f1ff", "fc618d", "5ad4e6", "948ae3", "fce566"],
+  // Monokai Astro uses Spectrum green for functions and pink for control flow.
+  ["Gabe’s Theme", "11100f", "f7f1ff", "7bd88f", "5ad4e6", "948ae3", "fce566"],
   ["Monokai", "272822", "f8f8f2", "a6e22e", "66d9ef", "f92672", "e6db74"],
   ["Gruvbox Dark", "282828", "ebdbb2", "fabd2f", "83a598", "fb4934", "b8bb26"],
   [
@@ -147,7 +147,8 @@ export const themes = palettes.map(([name, ...colors]) => {
     muted: readable(astro ? "#a89984" : mix(bg, ink, 0.67)),
     line: astro ? "#2b2724" : mix(bg, ink, 0.23),
     float: astro ? "#211e1b" : bg,
-    success: astro ? "#7bd88f" : accent,
+    success: accent,
+    ...(astro && { keyword: readable("#fc618d") }),
     param: astro ? "#fd9353" : alt,
     accent,
     path,

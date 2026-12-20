@@ -24,11 +24,10 @@
 </script>
 
 <div class="subhead">
-  <small>~/systems/dsa</small>
   <h1>Data structures and algorithms</h1>
   <p>
-    Find where each topic comes up. Open a build for the exercise and its
-    reading.
+    Find the projects that use each topic. Open an exercise to see what to make
+    and what to read.
   </p>
 </div>
 <div class="filters" role="search" aria-label="DSA topics">
@@ -36,8 +35,8 @@
     <Search size={17} aria-hidden="true" />
     <input
       type="search"
-      aria-label="Search topics and builds"
-      placeholder="Search topics and builds"
+      aria-label="Search topics and exercises"
+      placeholder="Search topics and exercises"
       bind:value={filters.query}
     />
   </label>
@@ -190,6 +189,7 @@
     text-underline-offset: 3px;
   }
   .id {
+    flex-shrink: 0;
     color: var(--accent);
     white-space: nowrap;
     min-width: 4ch;
@@ -198,7 +198,7 @@
     color: var(--success);
     align-self: center;
   }
-  @media (max-width: 790px) {
+  @container (max-width: 720px) {
     .filters {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
       gap: 8px;
@@ -214,7 +214,7 @@
       padding-block: 9px;
     }
   }
-  @media (max-width: 450px) {
+  @container (max-width: 440px) {
     .filters {
       grid-template-columns: minmax(0, 1fr);
     }

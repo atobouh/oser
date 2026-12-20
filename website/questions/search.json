@@ -1,0 +1,922 @@
+{
+  "search-collect-lines-in-a-c-program": [
+    {
+      "concept": "C++ compilation and the std namespace",
+      "key": "c-compilation-and-the-std-namespace",
+      "misconception": "“Changing a filename alone always links every required C++ library.”",
+      "questions": [
+        {
+          "prompt": "Which driver normally links the C++ standard library for you?",
+          "answer": "The C++ compiler driver such as c++.",
+          "alternative": "Changing a filename alone always links every required C++ library."
+        },
+        {
+          "prompt": "What does std:: identify?",
+          "answer": "The standard library namespace."
+        },
+        {
+          "prompt": "Why specify -std=c++20?",
+          "answer": "To select the intended language edition."
+        }
+      ]
+    },
+    {
+      "concept": "Line input with std::string and std::getline",
+      "key": "line-input-with-std-string-and-std-getline",
+      "misconception": "“The returned string always ends in a newline.”",
+      "questions": [
+        {
+          "prompt": "What does std::getline normally do with the newline?",
+          "answer": "Consumes it without storing it.",
+          "alternative": "The returned string always ends in a newline."
+        },
+        {
+          "prompt": "Does a blank line cause extraction failure?",
+          "answer": "No, the delimiter was successfully extracted."
+        },
+        {
+          "prompt": "How do you process a final unterminated line?",
+          "answer": "Use the extraction result as the loop condition."
+        }
+      ]
+    },
+    {
+      "concept": "Vector storage and element lifetime",
+      "key": "vector-storage-and-element-lifetime",
+      "misconception": "“Reserving ten elements makes index nine valid in an empty vector.”",
+      "questions": [
+        {
+          "prompt": "What does vector::reserve change?",
+          "answer": "Capacity without creating additional elements.",
+          "alternative": "Reserving ten elements makes index nine valid in an empty vector."
+        },
+        {
+          "prompt": "What can invalidate every element pointer?",
+          "answer": "Reallocation."
+        },
+        {
+          "prompt": "What does clear do to element lifetimes?",
+          "answer": "Destroys the elements while retaining capacity."
+        }
+      ]
+    },
+    {
+      "concept": "Pass by value and pass by reference",
+      "key": "pass-by-value-and-pass-by-reference",
+      "misconception": "“A const reference creates a private deep copy.”",
+      "questions": [
+        {
+          "prompt": "How can a function read an existing large string without copying it?",
+          "answer": "Accept a const reference.",
+          "alternative": "A const reference creates a private deep copy."
+        },
+        {
+          "prompt": "Which parameter can modify the caller's string directly?",
+          "answer": "A mutable reference."
+        },
+        {
+          "prompt": "When might passing by value be useful?",
+          "answer": "When the function needs its own value to retain or modify."
+        }
+      ]
+    }
+  ],
+  "search-search-one-file-for-text": [
+    {
+      "concept": "RAII and class lifetime",
+      "key": "raii-and-class-lifetime",
+      "misconception": "“Returning early bypasses local object destruction.”",
+      "questions": [
+        {
+          "prompt": "What closes a local owning stream during early return?",
+          "answer": "Its destructor.",
+          "alternative": "Returning early bypasses local object destruction."
+        },
+        {
+          "prompt": "In what order do local owners leave the same scope?",
+          "answer": "Reverse construction order."
+        },
+        {
+          "prompt": "Why explicitly check a write before destruction?",
+          "answer": "To observe errors that silent cleanup might hide."
+        }
+      ]
+    },
+    {
+      "concept": "File stream opening, errors and cleanup",
+      "key": "file-stream-opening-errors-and-cleanup",
+      "misconception": "“An input stream always throws on open failure.”",
+      "questions": [
+        {
+          "prompt": "How can a failed input open be detected?",
+          "answer": "Inspect the stream state after opening.",
+          "alternative": "An input stream always throws on open failure."
+        },
+        {
+          "prompt": "Why avoid looping on eof alone?",
+          "answer": "EOF may not be detected until a read attempt and other errors can occur."
+        },
+        {
+          "prompt": "What indicates a serious stream I/O error?",
+          "answer": "The badbit state."
+        }
+      ]
+    },
+    {
+      "concept": "String references and borrowed views",
+      "key": "string-references-and-borrowed-views",
+      "misconception": "“A string_view preserves the original text on mutation.”",
+      "questions": [
+        {
+          "prompt": "Why is retaining a string_view into a reused line risky?",
+          "answer": "The next read can overwrite or invalidate the bytes.",
+          "alternative": "A string_view preserves the original text on mutation."
+        },
+        {
+          "prompt": "When can a borrowed match be processed safely?",
+          "answer": "Before invalidation while the backing bytes remain valid."
+        },
+        {
+          "prompt": "What should an asynchronous reporter receive?",
+          "answer": "An owning copy or equivalent stable storage."
+        }
+      ]
+    },
+    {
+      "concept": "Iterators and search predicates",
+      "key": "iterators-and-search-predicates",
+      "misconception": "“A failed iterator search always returns null.”",
+      "questions": [
+        {
+          "prompt": "What does find_if return when no predicate matches?",
+          "answer": "The end iterator.",
+          "alternative": "A failed iterator search always returns null."
+        },
+        {
+          "prompt": "Can that end iterator be dereferenced?",
+          "answer": "No."
+        },
+        {
+          "prompt": "How can a predicate access a search term?",
+          "answer": "Capture it with an appropriate lifetime."
+        }
+      ]
+    },
+    {
+      "concept": "Optional · ownership transfer with std::unique_ptr",
+      "key": "optional-ownership-transfer-with-std-unique-ptr",
+      "misconception": "“Copying get transfers ownership.”",
+      "questions": [
+        {
+          "prompt": "How can a unique_ptr owner transfer an object to a consumer?",
+          "answer": "Move the owner.",
+          "alternative": "Copying get transfers ownership."
+        },
+        {
+          "prompt": "What does the moved-from unique_ptr contain after transfer?",
+          "answer": "A null pointer."
+        },
+        {
+          "prompt": "What does release give up?",
+          "answer": "Ownership without running the deleter."
+        }
+      ]
+    }
+  ],
+  "search-a-circular-queue-for-different-types": [
+    {
+      "concept": "Class templates and queue element types",
+      "key": "class-templates-and-queue-element-types",
+      "misconception": "“One Queue<int> can store arbitrary unrelated types without conversion.”",
+      "questions": [
+        {
+          "prompt": "What determines a Queue<T> element type?",
+          "answer": "The template argument at instantiation.",
+          "alternative": "One Queue<int> can store arbitrary unrelated types without conversion."
+        },
+        {
+          "prompt": "Which operations may a move-only element lack?",
+          "answer": "Copy construction and copy assignment."
+        },
+        {
+          "prompt": "Why test with more than integers?",
+          "answer": "To expose assumptions about construction and ownership."
+        }
+      ]
+    },
+    {
+      "concept": "Capacity and iterator invalidation",
+      "key": "capacity-and-iterator-invalidation",
+      "misconception": "“A vector iterator always follows a relocated element.”",
+      "questions": [
+        {
+          "prompt": "What can vector growth do to saved queue slot iterators?",
+          "answer": "Invalidate them if storage reallocates.",
+          "alternative": "A vector iterator always follows a relocated element."
+        },
+        {
+          "prompt": "How can a fixed-capacity queue prevent relocation during pushes?",
+          "answer": "Allocate its complete slot storage up front."
+        },
+        {
+          "prompt": "Does reserve alone create addressable elements?",
+          "answer": "No, construct slots before indexing."
+        }
+      ]
+    },
+    {
+      "concept": "Empty slots and object lifetime with std::optional",
+      "key": "empty-slots-and-object-lifetime-with-std-optional",
+      "misconception": "“An empty optional requires a default-constructed payload.”",
+      "questions": [
+        {
+          "prompt": "How can an optional slot represent emptiness?",
+          "answer": "It contains no live payload object.",
+          "alternative": "An empty optional requires a default-constructed payload."
+        },
+        {
+          "prompt": "What creates the payload in place?",
+          "answer": "emplace."
+        },
+        {
+          "prompt": "What ends the contained object's lifetime?",
+          "answer": "reset or destruction of the engaged optional."
+        }
+      ]
+    },
+    {
+      "concept": "Circular queue invariants and index wraparound",
+      "key": "circular-queue-invariants-and-index-wraparound",
+      "misconception": "“Equal ring indices unambiguously mean empty.”",
+      "questions": [
+        {
+          "prompt": "What invariant bounds the queue count?",
+          "answer": "Zero through capacity inclusive.",
+          "alternative": "Equal ring indices unambiguously mean empty."
+        },
+        {
+          "prompt": "What is the next index after capacity minus one?",
+          "answer": "Zero for a nonempty storage array."
+        },
+        {
+          "prompt": "How should a failed push affect indices?",
+          "answer": "Leave queue state unchanged."
+        }
+      ]
+    },
+    {
+      "concept": "Move construction for queue elements",
+      "key": "move-construction-for-queue-elements",
+      "misconception": "“Enqueuing always requires a copy constructor.”",
+      "questions": [
+        {
+          "prompt": "How can a queue accept a move-only job?",
+          "answer": "Move-construct it into an available slot.",
+          "alternative": "Enqueuing always requires a copy constructor."
+        },
+        {
+          "prompt": "Why check capacity before moving from the caller?",
+          "answer": "A rejected push can preserve the caller's value."
+        },
+        {
+          "prompt": "When can a popped slot be reset?",
+          "answer": "After successfully transferring the value out."
+        }
+      ]
+    },
+    {
+      "concept": "Optional · static and dynamic dispatch in C, C++ and Zig",
+      "key": "optional-static-and-dynamic-dispatch-in-c-c-and-zig",
+      "misconception": "“A runtime operations table requires compiler-generated C++ classes.”",
+      "questions": [
+        {
+          "prompt": "What selects a C operations-table implementation at runtime?",
+          "answer": "The supplied function pointers and context.",
+          "alternative": "A runtime operations table requires compiler-generated C++ classes."
+        },
+        {
+          "prompt": "What can a C++ template select earlier?",
+          "answer": "The storage implementation at instantiation."
+        },
+        {
+          "prompt": "What corresponds to the C context in a Zig allocator?",
+          "answer": "The allocator's opaque state pointer."
+        }
+      ]
+    }
+  ],
+  "search-count-events-across-threads": [
+    {
+      "concept": "Thread creation, shared memory and joining",
+      "key": "thread-creation-shared-memory-and-joining",
+      "misconception": "“Creating a thread waits for it to finish.”",
+      "questions": [
+        {
+          "prompt": "What does joining a worker establish?",
+          "answer": "Completion synchronizes with a successful join return.",
+          "alternative": "Creating a thread waits for it to finish."
+        },
+        {
+          "prompt": "What must outlive a worker's borrowed argument?",
+          "answer": "The object referenced by the argument."
+        },
+        {
+          "prompt": "Does joining later fix concurrent unsynchronized writes?",
+          "answer": "No, the earlier race remains."
+        }
+      ]
+    },
+    {
+      "concept": "Mutexes and critical sections",
+      "key": "mutexes-and-critical-sections",
+      "misconception": "“A lock in only the writer protects unlocked readers.”",
+      "questions": [
+        {
+          "prompt": "How should threads protect a shared invariant?",
+          "answer": "Use the same synchronization discipline for every conflicting access.",
+          "alternative": "A lock in only the writer protects unlocked readers."
+        },
+        {
+          "prompt": "What belongs in the critical section?",
+          "answer": "The operations that must preserve the invariant together."
+        },
+        {
+          "prompt": "Why keep unrelated I/O outside it?",
+          "answer": "To avoid making competing threads wait on slow operations."
+        }
+      ]
+    },
+    {
+      "concept": "Read-modify-write interleavings and data races",
+      "key": "read-modify-write-interleavings-and-data-races",
+      "misconception": "“The worst possible outcome is a predictable lost update.”",
+      "questions": [
+        {
+          "prompt": "What is the C++ result of racing ordinary increments?",
+          "answer": "Undefined behavior.",
+          "alternative": "The worst possible outcome is a predictable lost update."
+        },
+        {
+          "prompt": "Why can separate atomic load and store lose an increment?",
+          "answer": "Two threads can load the same old value before storing."
+        },
+        {
+          "prompt": "Which atomic operation combines both steps?",
+          "answer": "fetch_add."
+        }
+      ]
+    },
+    {
+      "concept": "Optional · ThreadSanitizer race reports",
+      "key": "optional-threadsanitizer-race-reports",
+      "misconception": "“A silent sanitizer run proves every schedule is race-free.”",
+      "questions": [
+        {
+          "prompt": "What can a ThreadSanitizer report identify?",
+          "answer": "Conflicting accesses and their execution stacks.",
+          "alternative": "A silent sanitizer run proves every schedule is race-free."
+        },
+        {
+          "prompt": "Why run representative concurrent tests?",
+          "answer": "The tool observes executions that actually occur."
+        },
+        {
+          "prompt": "What should you inspect before adding a lock?",
+          "answer": "The intended ownership and synchronization relation."
+        }
+      ]
+    },
+    {
+      "concept": "Atomic read-modify-write operations",
+      "key": "atomic-read-modify-write-operations",
+      "misconception": "“fetch_add always returns the updated value.”",
+      "questions": [
+        {
+          "prompt": "What does fetch_add typically return?",
+          "answer": "The previous atomic value.",
+          "alternative": "fetch_add always returns the updated value."
+        },
+        {
+          "prompt": "Two successful increments start from 7. What is the final value?",
+          "answer": "9, absent other changes."
+        },
+        {
+          "prompt": "Is relaxed ordering sufficient for an independent count read after joins?",
+          "answer": "Yes, if it publishes no other state."
+        }
+      ]
+    },
+    {
+      "concept": "False sharing between adjacent counters",
+      "key": "false-sharing-between-adjacent-counters",
+      "misconception": "“False sharing requires two threads writing the same variable.”",
+      "questions": [
+        {
+          "prompt": "Why can independent counters on one cache line perform poorly?",
+          "answer": "Core writes can cause coherence traffic.",
+          "alternative": "False sharing requires two threads writing the same variable."
+        },
+        {
+          "prompt": "How could you test the hypothesis?",
+          "answer": "Compare adjacent and separated counters under identical workloads."
+        },
+        {
+          "prompt": "Does padding guarantee faster execution?",
+          "answer": "No, measure on the actual hardware."
+        }
+      ]
+    },
+    {
+      "concept": "Lock contention, spinning and Linux futex waits",
+      "key": "lock-contention-spinning-and-linux-futex-waits",
+      "misconception": "“A waiting spinlock always puts the thread to sleep.”",
+      "questions": [
+        {
+          "prompt": "Which strategy consumes CPU while waiting?",
+          "answer": "Spinning.",
+          "alternative": "A waiting spinlock always puts the thread to sleep."
+        },
+        {
+          "prompt": "When might parking be preferable?",
+          "answer": "When the owner may hold the lock for a long time."
+        },
+        {
+          "prompt": "Why does a futex wait compare the expected value?",
+          "answer": "To avoid sleeping after the state has already changed."
+        }
+      ]
+    },
+    {
+      "concept": "C11 atomics and the C memory model",
+      "key": "c11-atomics-and-the-c-memory-model",
+      "misconception": "“volatile makes concurrent increments atomic.”",
+      "questions": [
+        {
+          "prompt": "Which C11 mechanism gives atomic access to an integer?",
+          "answer": "An atomic object and appropriate atomic operations.",
+          "alternative": "volatile makes concurrent increments atomic."
+        },
+        {
+          "prompt": "What does relaxed ordering guarantee for the counter?",
+          "answer": "Atomicity and per-object modification order."
+        },
+        {
+          "prompt": "What can a matching release and acquire communicate?",
+          "answer": "Earlier writes to other data through synchronization."
+        }
+      ]
+    },
+    {
+      "concept": "Optional · cache coherence and store buffers",
+      "key": "optional-cache-coherence-and-store-buffers",
+      "misconception": "“Cache coherence imposes one global order on all memory accesses.”",
+      "questions": [
+        {
+          "prompt": "Why can another core observe stores later than the issuing core?",
+          "answer": "Hardware can buffer stores before propagation.",
+          "alternative": "Cache coherence imposes one global order on all memory accesses."
+        },
+        {
+          "prompt": "Does a coherent cache make a C data race defined?",
+          "answer": "No."
+        },
+        {
+          "prompt": "Where should portable ordering requirements be expressed?",
+          "answer": "In language-level atomics and synchronization."
+        }
+      ]
+    },
+    {
+      "concept": "Linux tasks, threads and shared address spaces",
+      "key": "linux-tasks-threads-and-shared-address-spaces",
+      "misconception": "“Each thread has a separate private heap by default.”",
+      "questions": [
+        {
+          "prompt": "What do POSIX threads in one process normally share?",
+          "answer": "An address space and descriptor table.",
+          "alternative": "Each thread has a separate private heap by default."
+        },
+        {
+          "prompt": "What execution state is per thread?",
+          "answer": "Registers, stack and thread-local state."
+        },
+        {
+          "prompt": "What happens to a shared descriptor when one thread closes it?",
+          "answer": "It is removed from the shared table."
+        }
+      ]
+    },
+    {
+      "concept": "Coherence traffic and shared counter contention",
+      "key": "coherence-traffic-and-shared-counter-contention",
+      "misconception": "“Spacing always removes contention on one shared atomic.”",
+      "questions": [
+        {
+          "prompt": "What distinguishes true sharing from false sharing here?",
+          "answer": "True sharing contends on the same counter.",
+          "alternative": "Spacing always removes contention on one shared atomic."
+        },
+        {
+          "prompt": "How could you reduce shared counter updates?",
+          "answer": "Accumulate locally and combine later."
+        },
+        {
+          "prompt": "What should a benchmark hold fixed?",
+          "answer": "The workload, thread count and correctness criteria."
+        }
+      ]
+    }
+  ],
+  "search-make-a-queue-safe-for-several-workers": [
+    {
+      "concept": "Scoped locks and mutex ownership",
+      "key": "scoped-locks-and-mutex-ownership",
+      "misconception": "“Every early exit requires a manual unlock.”",
+      "questions": [
+        {
+          "prompt": "What releases a scoped lock when a function throws?",
+          "answer": "The owning guard's destructor during unwinding.",
+          "alternative": "Every early exit requires a manual unlock."
+        },
+        {
+          "prompt": "Which wrapper supports releasing and reacquiring around a condition wait?",
+          "answer": "std::unique_lock."
+        },
+        {
+          "prompt": "What must outlive the lock wrapper?",
+          "answer": "Its mutex."
+        }
+      ]
+    },
+    {
+      "concept": "Mutexes and predicate waits",
+      "key": "mutexes-and-predicate-waits",
+      "misconception": "“A notified waiter always owns the next item.”",
+      "questions": [
+        {
+          "prompt": "Why does a condition wait check a predicate?",
+          "answer": "Wakeup alone does not guarantee the resource is available.",
+          "alternative": "A notified waiter always owns the next item."
+        },
+        {
+          "prompt": "What happens to the mutex during a wait?",
+          "answer": "It is released while blocking and reacquired before return."
+        },
+        {
+          "prompt": "Which condition lets a consumer stop on a closed queue?",
+          "answer": "Closed and empty."
+        }
+      ]
+    },
+    {
+      "concept": "Condition variables and lost wakeups",
+      "key": "condition-variables-and-lost-wakeups",
+      "misconception": "“A condition variable stores notifications for future waiters.”",
+      "questions": [
+        {
+          "prompt": "Where should a queue remember that work arrived?",
+          "answer": "In protected queue state.",
+          "alternative": "A condition variable stores notifications for future waiters."
+        },
+        {
+          "prompt": "What if the producer finishes before a waiter arrives?",
+          "answer": "The predicate should already be true."
+        },
+        {
+          "prompt": "Why recheck after waking?",
+          "answer": "A spurious wakeup or another consumer can leave no work."
+        }
+      ]
+    },
+    {
+      "concept": "Cooperative cancellation and thread joining",
+      "key": "cooperative-cancellation-and-thread-joining",
+      "misconception": "“Requesting stop forcibly terminates a blocked worker.”",
+      "questions": [
+        {
+          "prompt": "How does cooperative cancellation work?",
+          "answer": "Workers observe a request and leave safely.",
+          "alternative": "Requesting stop forcibly terminates a blocked worker."
+        },
+        {
+          "prompt": "How can a sleeping worker notice shutdown?",
+          "answer": "Wake it and include shutdown in its predicate or use a stop-aware wait."
+        },
+        {
+          "prompt": "What should happen before shared state is destroyed?",
+          "answer": "Join all users."
+        }
+      ]
+    },
+    {
+      "concept": "Deadlock and lock ordering",
+      "key": "deadlock-and-lock-ordering",
+      "misconception": "“Independent mutexes cannot participate in a deadlock.”",
+      "questions": [
+        {
+          "prompt": "What pattern can cause circular wait?",
+          "answer": "Two threads acquire the same locks in opposite orders.",
+          "alternative": "Independent mutexes cannot participate in a deadlock."
+        },
+        {
+          "prompt": "How can a consistent global order help?",
+          "answer": "It prevents a cycle in lock acquisition."
+        },
+        {
+          "prompt": "Why must a full-queue wait release its mutex?",
+          "answer": "A consumer needs the mutex to make space."
+        }
+      ]
+    }
+  ],
+  "search-compare-locks-for-a-shared-search-index": [
+    {
+      "concept": "Exclusive and shared locking for read-heavy workloads",
+      "key": "exclusive-and-shared-locking-for-read-heavy-workloads",
+      "misconception": "“A shared lock permits concurrent mutation of the index.”",
+      "questions": [
+        {
+          "prompt": "Which operations can normally overlap under shared locks?",
+          "answer": "Read-only lookups on protected state.",
+          "alternative": "A shared lock permits concurrent mutation of the index."
+        },
+        {
+          "prompt": "What does insertion require?",
+          "answer": "Exclusive access or equivalent synchronization."
+        },
+        {
+          "prompt": "When might a plain mutex be faster?",
+          "answer": "For short operations where shared-lock overhead outweighs concurrency."
+        }
+      ]
+    }
+  ],
+  "search-pass-events-between-two-threads-without-a-mutex": [
+    {
+      "concept": "Single-writer ownership of ring indices",
+      "key": "single-writer-ownership-of-ring-indices",
+      "misconception": "“Single-writer ownership makes a concurrently read plain index safe.”",
+      "questions": [
+        {
+          "prompt": "Why does a single-producer ring need only one writer to its producer index?",
+          "answer": "Only the producer advances that index.",
+          "alternative": "Single-writer ownership makes a concurrently read plain index safe."
+        },
+        {
+          "prompt": "Who advances the consumption index?",
+          "answer": "The consumer."
+        },
+        {
+          "prompt": "What changes with a second producer?",
+          "answer": "Writers need coordination to reserve distinct slots."
+        }
+      ]
+    },
+    {
+      "concept": "Acquire and release memory ordering",
+      "key": "acquire-and-release-memory-ordering",
+      "misconception": "“A relaxed index always publishes preceding payload writes.”",
+      "questions": [
+        {
+          "prompt": "How does a producer publish a filled slot?",
+          "answer": "Write the payload before a release store to the publication index.",
+          "alternative": "A relaxed index always publishes preceding payload writes."
+        },
+        {
+          "prompt": "What must the consumer observe?",
+          "answer": "The corresponding release through an acquire operation."
+        },
+        {
+          "prompt": "Can the consumer safely read before acquiring publication?",
+          "answer": "No, the payload may be unpublished."
+        }
+      ]
+    },
+    {
+      "concept": "Atomic indices and lock freedom",
+      "key": "atomic-indices-and-lock-freedom",
+      "misconception": "“Every atomic type is implemented without a lock.”",
+      "questions": [
+        {
+          "prompt": "How can you check an atomic index's implementation?",
+          "answer": "Query is_lock_free on the target.",
+          "alternative": "Every atomic type is implemented without a lock."
+        },
+        {
+          "prompt": "Does that prove the whole queue is lock-free?",
+          "answer": "No, inspect all operations including allocation."
+        },
+        {
+          "prompt": "What separate property must tests verify?",
+          "answer": "Correct transfer without lost or duplicate items."
+        }
+      ]
+    },
+    {
+      "concept": "Cache line contention between producer and consumer",
+      "key": "cache-line-contention-between-producer-and-consumer",
+      "misconception": "“Different fields can never cause cache contention.”",
+      "questions": [
+        {
+          "prompt": "Why separate producer and consumer indices?",
+          "answer": "To reduce writes bouncing a shared cache line.",
+          "alternative": "Different fields can never cause cache contention."
+        },
+        {
+          "prompt": "Does separating them remove the need for atomics?",
+          "answer": "No."
+        },
+        {
+          "prompt": "What measurement would support the optimization?",
+          "answer": "More completed transfers per second with the same correctness checks."
+        }
+      ]
+    },
+    {
+      "concept": "Slot reuse and reader-to-writer synchronization",
+      "key": "slot-reuse-and-reader-to-writer-synchronization",
+      "misconception": "“Publishing a slot grants immediate permission to reuse it.”",
+      "questions": [
+        {
+          "prompt": "When may a producer overwrite a consumed slot?",
+          "answer": "After observing the consumer's release of that slot.",
+          "alternative": "Publishing a slot grants immediate permission to reuse it."
+        },
+        {
+          "prompt": "Which action must precede the consumer's release?",
+          "answer": "Finishing all reads and any required destruction."
+        },
+        {
+          "prompt": "Why test with a tiny ring?",
+          "answer": "It forces frequent wraparound and reuse."
+        }
+      ]
+    }
+  ],
+  "search-find-near-matches-with-edit-distance": [
+    {
+      "concept": "Edit distance with dynamic programming",
+      "key": "edit-distance-with-dynamic-programming",
+      "misconception": "“Edit distance counts only mismatched positions.”",
+      "questions": [
+        {
+          "prompt": "What does one edit-distance table cell represent?",
+          "answer": "The minimum cost to transform two prefixes.",
+          "alternative": "Edit distance counts only mismatched positions."
+        },
+        {
+          "prompt": "What is the unit-cost distance from empty to cat?",
+          "answer": "Three insertions."
+        },
+        {
+          "prompt": "How many prior rows are needed for a standard rolling-row recurrence?",
+          "answer": "One previous row plus the current row."
+        }
+      ]
+    }
+  ],
+  "search-compare-multi-producer-queues": [
+    {
+      "concept": "Multi-producer, multi-consumer queue correctness",
+      "key": "multi-producer-multi-consumer-queue-correctness",
+      "misconception": "“Matching total counts rule out duplicates and loss.”",
+      "questions": [
+        {
+          "prompt": "What should a multi-producer queue integrity test track?",
+          "answer": "Every accepted ID and its delivery count.",
+          "alternative": "Matching total counts rule out duplicates and loss."
+        },
+        {
+          "prompt": "How can equal totals hide corruption?",
+          "answer": "One duplicate can replace one missing ID."
+        },
+        {
+          "prompt": "When can consumers finish?",
+          "answer": "After producers finish and all accepted work drains."
+        }
+      ]
+    },
+    {
+      "concept": "Blocking and lock-free progress guarantees",
+      "key": "blocking-and-lock-free-progress-guarantees",
+      "misconception": "“Every lock-free caller finishes within a bounded number of steps.”",
+      "questions": [
+        {
+          "prompt": "What does lock-free progress guarantee?",
+          "answer": "Some operation progresses system-wide under contention.",
+          "alternative": "Every lock-free caller finishes within a bounded number of steps."
+        },
+        {
+          "prompt": "What stronger guarantee bounds each caller's steps?",
+          "answer": "Wait-freedom."
+        },
+        {
+          "prompt": "Why investigate allocation in a lock-free queue?",
+          "answer": "The allocator may block."
+        }
+      ]
+    }
+  ],
+  "search-final": [
+    {
+      "concept": "Queued job ownership and cancellation",
+      "key": "queued-job-ownership-and-cancellation",
+      "misconception": "“A view into a reused input line is safe once enqueued.”",
+      "questions": [
+        {
+          "prompt": "What must a queued path guarantee?",
+          "answer": "Its bytes stay valid until the worker finishes.",
+          "alternative": "A view into a reused input line is safe once enqueued."
+        },
+        {
+          "prompt": "What should cancellation do with unprocessed jobs?",
+          "answer": "Release their owned resources under the queue contract."
+        },
+        {
+          "prompt": "Why join before destroying the queue?",
+          "answer": "A running worker may still access it."
+        }
+      ]
+    },
+    {
+      "concept": "Shared work queues and per-worker result queues",
+      "key": "shared-work-queues-and-per-worker-result-queues",
+      "misconception": "“All producers can share one unmodified SPSC ring.”",
+      "questions": [
+        {
+          "prompt": "When can an SPSC result ring serve several workers safely?",
+          "answer": "Give each worker its own ring and one reader.",
+          "alternative": "All producers can share one unmodified SPSC ring."
+        },
+        {
+          "prompt": "What synchronization fits a shared job queue?",
+          "answer": "A mutex and condition variables are a straightforward option."
+        },
+        {
+          "prompt": "What bounds queued result memory?",
+          "answer": "Limits on queue length and per-result storage."
+        }
+      ]
+    },
+    {
+      "concept": "Publishing search results and atomic counts",
+      "key": "publishing-search-results-and-atomic-counts",
+      "misconception": "“An atomic count automatically protects associated strings.”",
+      "questions": [
+        {
+          "prompt": "Does incrementing a relaxed counter publish a matching file path?",
+          "answer": "No, the payload needs its own synchronization.",
+          "alternative": "An atomic count automatically protects associated strings."
+        },
+        {
+          "prompt": "How can complete results reach the reporter safely?",
+          "answer": "Transfer owned records through a synchronized queue."
+        },
+        {
+          "prompt": "When can the final count be checked reliably?",
+          "answer": "After all work is finished and results are drained."
+        }
+      ]
+    },
+    {
+      "concept": "Queue draining and thread shutdown order",
+      "key": "queue-draining-and-thread-shutdown-order",
+      "misconception": "“Joining all workers before draining results is always safe.”",
+      "questions": [
+        {
+          "prompt": "Why keep the reporter running while workers finish?",
+          "answer": "Producers can block on a full result queue.",
+          "alternative": "Joining all workers before draining results is always safe."
+        },
+        {
+          "prompt": "What tells the reporter no more items will arrive?",
+          "answer": "Closing the results queue after the last producer finishes."
+        },
+        {
+          "prompt": "When should the reporter exit?",
+          "answer": "After closure and drainage."
+        }
+      ]
+    },
+    {
+      "concept": "Elapsed time and search throughput",
+      "key": "elapsed-time-and-search-throughput",
+      "misconception": "“Adding workers guarantees a proportional speedup.”",
+      "questions": [
+        {
+          "prompt": "How is search throughput computed?",
+          "answer": "Bytes processed divided by elapsed time.",
+          "alternative": "Adding workers guarantees a proportional speedup."
+        },
+        {
+          "prompt": "Which clock suits elapsed intervals?",
+          "answer": "A steady monotonic clock."
+        },
+        {
+          "prompt": "Why compare matches before timing conclusions?",
+          "answer": "A version skipping work may appear faster."
+        }
+      ]
+    }
+  ]
+}

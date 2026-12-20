@@ -10,6 +10,9 @@ import {
 } from "../lib/roadmap";
 import { themes, themeCSS, themeKey, defaultTheme } from "../lib/themes";
 import "../styles/main.css";
+import "../styles/study.css";
+import "../styles/workspace.css";
+import "../styles/learning.css";
 const ids = themes.map((t) => t.id);
 ---
 
@@ -21,7 +24,7 @@ const ids = themes.map((t) => t.id);
     <title>Systems Engineering Roadmap</title>
     <meta
       name="description"
-      content={`Learn C and C++ through ${lessons.size} builds in ${projects.length} projects, from Unix tools to operating systems, networking and distributed storage.`}
+      content={`Learn C and C++ through ${lessons.size} exercises across ${projects.length} projects, from Unix tools to operating systems, networking and distributed storage.`}
     />
     <link rel="icon" type="image/svg+xml" href="/ser.svg" />
     <style is:inline set:html={themeCSS}></style>

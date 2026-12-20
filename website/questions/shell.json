@@ -1,0 +1,842 @@
+{
+  "shell-launch-a-program": [
+    {
+      "concept": "Process creation with fork",
+      "key": "process-creation-with-fork",
+      "misconception": "“Only the child returns from fork.”",
+      "questions": [
+        {
+          "prompt": "After a successful fork, who returns from the call?",
+          "answer": "Both parent and child.",
+          "alternative": "Only the child returns from fork."
+        },
+        {
+          "prompt": "What does the parent receive?",
+          "answer": "The child's PID."
+        },
+        {
+          "prompt": "Which process runs first?",
+          "answer": "Scheduling determines that order."
+        }
+      ]
+    },
+    {
+      "concept": "Process image replacement and PATH lookup",
+      "key": "process-image-replacement-and-path-lookup",
+      "misconception": "“execvp creates another child.”",
+      "questions": [
+        {
+          "prompt": "What happens on successful execvp?",
+          "answer": "The calling process runs a new image.",
+          "alternative": "execvp creates another child."
+        },
+        {
+          "prompt": "What if the filename contains a slash?",
+          "answer": "It names a path directly, bypassing PATH search."
+        },
+        {
+          "prompt": "When can code after execvp run?",
+          "answer": "When execvp fails."
+        }
+      ]
+    },
+    {
+      "concept": "Child exit status and waitpid",
+      "key": "child-exit-status-and-waitpid",
+      "misconception": "“waitpid returns the child's exit code directly.”",
+      "questions": [
+        {
+          "prompt": "What does waitpid return when it collects a child?",
+          "answer": "The child's PID.",
+          "alternative": "waitpid returns the child's exit code directly."
+        },
+        {
+          "prompt": "When is WEXITSTATUS meaningful?",
+          "answer": "After WIFEXITED reports normal termination."
+        },
+        {
+          "prompt": "How do you identify a fatal signal?",
+          "answer": "Check WIFSIGNALED and use WTERMSIG."
+        }
+      ]
+    }
+  ],
+  "shell-redirect-input-and-output": [
+    {
+      "concept": "Standard file descriptors",
+      "key": "standard-file-descriptors",
+      "misconception": "“Descriptor 2 is always attached to a terminal.”",
+      "questions": [
+        {
+          "prompt": "What is descriptor 2 conventionally used for?",
+          "answer": "Diagnostics.",
+          "alternative": "Descriptor 2 is always attached to a terminal."
+        },
+        {
+          "prompt": "Which descriptor should receive redirected program output?",
+          "answer": "Standard output, descriptor 1."
+        },
+        {
+          "prompt": "Can descriptor 0 refer to a file?",
+          "answer": "Yes, input can be redirected."
+        }
+      ]
+    },
+    {
+      "concept": "Descriptor duplication and redirection with dup2",
+      "key": "descriptor-duplication-and-redirection-with-dup2",
+      "misconception": "“dup2 copies the file contents.”",
+      "questions": [
+        {
+          "prompt": "What does dup2(fd,1) change on success?",
+          "answer": "Descriptor 1 now refers to fd's open file description.",
+          "alternative": "dup2 copies the file contents."
+        },
+        {
+          "prompt": "Can the original fd then close if distinct?",
+          "answer": "Yes, descriptor 1 retains its reference."
+        },
+        {
+          "prompt": "What if fd already equals 1 and is valid?",
+          "answer": "The call succeeds without changing it."
+        }
+      ]
+    },
+    {
+      "concept": "Descriptor inheritance across exec",
+      "key": "descriptor-inheritance-across-exec",
+      "misconception": "“exec closes every inherited descriptor.”",
+      "questions": [
+        {
+          "prompt": "Which open descriptors survive successful exec?",
+          "answer": "Those without close-on-exec set.",
+          "alternative": "exec closes every inherited descriptor."
+        },
+        {
+          "prompt": "What flag prevents an unwanted leak?",
+          "answer": "FD_CLOEXEC."
+        },
+        {
+          "prompt": "Why can a leaked pipe writer hang a reader?",
+          "answer": "It prevents the last writer from disappearing."
+        }
+      ]
+    },
+    {
+      "concept": "Partial failure and goto cleanup chains",
+      "key": "partial-failure-and-goto-cleanup-chains",
+      "misconception": "“Every error path can close every declared integer.”",
+      "questions": [
+        {
+          "prompt": "Where should a failed second acquisition transfer control?",
+          "answer": "Cleanup for resources already acquired.",
+          "alternative": "Every error path can close every declared integer."
+        },
+        {
+          "prompt": "Why order cleanup labels in reverse acquisition order?",
+          "answer": "Later resources may depend on earlier ones."
+        },
+        {
+          "prompt": "Which error should normally be reported?",
+          "answer": "The original failure preserved before cleanup."
+        }
+      ]
+    }
+  ],
+  "shell-connect-two-programs-with-a-pipe": [
+    {
+      "concept": "Pipe endpoints and data flow",
+      "key": "pipe-endpoints-and-data-flow",
+      "misconception": "“Both anonymous pipe ends are interchangeable.”",
+      "questions": [
+        {
+          "prompt": "Which descriptor is the pipe's read end?",
+          "answer": "The entry at index zero.",
+          "alternative": "Both anonymous pipe ends are interchangeable."
+        },
+        {
+          "prompt": "Where does a producing child connect its stdout?",
+          "answer": "To the write end."
+        },
+        {
+          "prompt": "Which end does the consumer retain for input?",
+          "answer": "The read end."
+        }
+      ]
+    },
+    {
+      "concept": "Concurrent pipe readers, writers and blocking",
+      "key": "concurrent-pipe-readers-writers-and-blocking",
+      "misconception": "“A pipe buffers unlimited output.”",
+      "questions": [
+        {
+          "prompt": "Why start the consumer before waiting for the producer?",
+          "answer": "A full pipe can block the producer.",
+          "alternative": "A pipe buffers unlimited output."
+        },
+        {
+          "prompt": "What happens on a blocking read from an empty pipe with a writer?",
+          "answer": "It waits for data or writer closure, barring interruption."
+        },
+        {
+          "prompt": "How can you expose a launch-order deadlock?",
+          "answer": "Test output larger than pipe capacity."
+        }
+      ]
+    },
+    {
+      "concept": "Pipe closure, blocking and end of file",
+      "key": "pipe-closure-blocking-and-end-of-file",
+      "misconception": "“Closing the intended writer alone guarantees EOF.”",
+      "questions": [
+        {
+          "prompt": "When does a blocking pipe read return EOF?",
+          "answer": "After all write ends close and buffered bytes drain.",
+          "alternative": "Closing the intended writer alone guarantees EOF."
+        },
+        {
+          "prompt": "Who commonly retains an extra write end?",
+          "answer": "The parent shell or another child."
+        },
+        {
+          "prompt": "What should the parent do after connecting children?",
+          "answer": "Close its unused copies before waiting."
+        }
+      ]
+    }
+  ],
+  "shell-parse-a-command-line": [
+    {
+      "concept": "Shell tokenization and operators",
+      "key": "shell-tokenization-and-operators",
+      "misconception": "“Shell operators must be surrounded by spaces.”",
+      "questions": [
+        {
+          "prompt": "With quoting excluded, how should a parser read a pipe adjacent to a word?",
+          "answer": "As a distinct operator.",
+          "alternative": "Shell operators must be surrounded by spaces."
+        },
+        {
+          "prompt": "Why separate lexing from launching?",
+          "answer": "Validate all tokens before starting processes."
+        },
+        {
+          "prompt": "What follows a redirection operator in this grammar?",
+          "answer": "A filename token."
+        }
+      ]
+    },
+    {
+      "concept": "Command records and argument arrays",
+      "key": "command-records-and-argument-arrays",
+      "misconception": "“An empty string terminates argv.”",
+      "questions": [
+        {
+          "prompt": "How does an exec argument vector end?",
+          "answer": "With a null pointer.",
+          "alternative": "An empty string terminates argv."
+        },
+        {
+          "prompt": "Where does the executable name normally appear?",
+          "answer": "At argv[0]."
+        },
+        {
+          "prompt": "Should a redirection filename reach argv?",
+          "answer": "No, record it separately for descriptor setup."
+        }
+      ]
+    },
+    {
+      "concept": "Syntax validation and token lifetime",
+      "key": "syntax-validation-and-token-lifetime",
+      "misconception": "“An incomplete pipeline should run its valid prefix.”",
+      "questions": [
+        {
+          "prompt": "When should a trailing pipe be rejected?",
+          "answer": "Before executing any command.",
+          "alternative": "An incomplete pipeline should run its valid prefix."
+        },
+        {
+          "prompt": "What happens if the input line is reused while tokens point into it?",
+          "answer": "Their contents can change."
+        },
+        {
+          "prompt": "How can parsed commands survive that reuse?",
+          "answer": "Own copies or retain the original storage."
+        }
+      ]
+    },
+    {
+      "concept": "Tagged unions and command dispatch",
+      "key": "tagged-unions-and-command-dispatch",
+      "misconception": "“A union remembers which field was assigned.”",
+      "questions": [
+        {
+          "prompt": "What selects the valid payload of a tagged union?",
+          "answer": "An explicit tag maintained with the value.",
+          "alternative": "A union remembers which field was assigned."
+        },
+        {
+          "prompt": "Which token needs a filename payload?",
+          "answer": "A redirection token in a combined operator record."
+        },
+        {
+          "prompt": "What should dispatch do with an unknown tag?",
+          "answer": "Reject it before interpreting the payload."
+        }
+      ]
+    }
+  ],
+  "shell-change-directories-and-environment-variables": [
+    {
+      "concept": "Process working directory",
+      "key": "process-working-directory",
+      "misconception": "“A child's chdir changes its parent's working directory.”",
+      "questions": [
+        {
+          "prompt": "Where must cd run to affect the next prompt?",
+          "answer": "In the shell process.",
+          "alternative": "A child's chdir changes its parent's working directory."
+        },
+        {
+          "prompt": "What does a new child inherit?",
+          "answer": "The parent's working directory at fork."
+        },
+        {
+          "prompt": "How can you verify successful cd?",
+          "answer": "Compare pwd output before and after."
+        }
+      ]
+    },
+    {
+      "concept": "Process environment variables",
+      "key": "process-environment-variables",
+      "misconception": "“Environment updates propagate to already running children.”",
+      "questions": [
+        {
+          "prompt": "Who sees a shell environment update made before fork?",
+          "answer": "Future children inherit the updated environment.",
+          "alternative": "Environment updates propagate to already running children."
+        },
+        {
+          "prompt": "What does getenv return for an absent name?",
+          "answer": "A null pointer."
+        },
+        {
+          "prompt": "Why copy a value before changing the environment?",
+          "answer": "A returned pointer may be invalidated."
+        }
+      ]
+    },
+    {
+      "concept": "Built-ins and parent process state",
+      "key": "built-ins-and-parent-process-state",
+      "misconception": "“Exiting a child automatically terminates the parent.”",
+      "questions": [
+        {
+          "prompt": "Why dispatch exit as a parent built-in?",
+          "answer": "It must end the shell itself.",
+          "alternative": "Exiting a child automatically terminates the parent."
+        },
+        {
+          "prompt": "Which other built-in needs persistent state changes?",
+          "answer": "For example cd or set."
+        },
+        {
+          "prompt": "What state must be restored after redirected built-ins?",
+          "answer": "The parent's original descriptors."
+        }
+      ]
+    },
+    {
+      "concept": "Typed callback context and state ownership",
+      "key": "typed-callback-context-and-state-ownership",
+      "misconception": "“Every callback must own and free its context.”",
+      "questions": [
+        {
+          "prompt": "How should a built-in receive modifiable shell state?",
+          "answer": "Through a correctly typed context parameter.",
+          "alternative": "Every callback must own and free its context."
+        },
+        {
+          "prompt": "Who controls the shell context lifetime?",
+          "answer": "The shell that supplies it."
+        },
+        {
+          "prompt": "Why use one handler signature?",
+          "answer": "Dispatch can call any registered handler safely."
+        }
+      ]
+    }
+  ],
+  "shell-manage-foreground-and-background-jobs": [
+    {
+      "concept": "Job control signals and interruption",
+      "key": "job-control-signals-and-interruption",
+      "misconception": "“Ctrl-C always targets the shell alone.”",
+      "questions": [
+        {
+          "prompt": "In a typical interactive shell, who receives terminal Ctrl-C?",
+          "answer": "The terminal's foreground process group.",
+          "alternative": "Ctrl-C always targets the shell alone."
+        },
+        {
+          "prompt": "Which signal normally represents interruption?",
+          "answer": "SIGINT."
+        },
+        {
+          "prompt": "Why reset ignored signals in a child?",
+          "answer": "Ignored dispositions can survive exec and surprise the new program."
+        }
+      ]
+    },
+    {
+      "concept": "Process groups and signal delivery",
+      "key": "process-groups-and-signal-delivery",
+      "misconception": "“Each pipeline stage must have an unrelated process group.”",
+      "questions": [
+        {
+          "prompt": "What represents one pipeline for job control?",
+          "answer": "A shared process group.",
+          "alternative": "Each pipeline stage must have an unrelated process group."
+        },
+        {
+          "prompt": "What does a negative process group ID below -1 target in kill?",
+          "answer": "Members of that process group, subject to permissions."
+        },
+        {
+          "prompt": "Why keep individual child PIDs too?",
+          "answer": "To track each member's status."
+        }
+      ]
+    },
+    {
+      "concept": "Foreground process groups and terminal ownership",
+      "key": "foreground-process-groups-and-terminal-ownership",
+      "misconception": "“fork automatically transfers terminal ownership.”",
+      "questions": [
+        {
+          "prompt": "Which call hands the terminal to a job?",
+          "answer": "tcsetpgrp.",
+          "alternative": "fork automatically transfers terminal ownership."
+        },
+        {
+          "prompt": "Who should reclaim the terminal after a foreground job stops?",
+          "answer": "The interactive shell."
+        },
+        {
+          "prompt": "What can a background terminal read trigger?",
+          "answer": "SIGTTIN under normal job control."
+        }
+      ]
+    },
+    {
+      "concept": "Job state transitions",
+      "key": "job-state-transitions",
+      "misconception": "“A stopped job can be discarded as exited.”",
+      "questions": [
+        {
+          "prompt": "A child is stopped. Is it finished?",
+          "answer": "No, it may be resumed.",
+          "alternative": "A stopped job can be discarded as exited."
+        },
+        {
+          "prompt": "Which signal resumes it?",
+          "answer": "SIGCONT."
+        },
+        {
+          "prompt": "When is an entire pipeline finished?",
+          "answer": "After every member has terminated and been accounted for."
+        }
+      ]
+    },
+    {
+      "concept": "Pseudoterminals and shell sessions",
+      "key": "pseudoterminals-and-shell-sessions",
+      "misconception": "“The shell must read keyboard input directly from hardware.”",
+      "questions": [
+        {
+          "prompt": "Which side of a pseudoterminal behaves like a terminal for the shell?",
+          "answer": "The slave side.",
+          "alternative": "The shell must read keyboard input directly from hardware."
+        },
+        {
+          "prompt": "Who typically drives the master side?",
+          "answer": "A terminal emulator or test harness."
+        },
+        {
+          "prompt": "Why use a pseudoterminal in a job-control test?",
+          "answer": "A pipe lacks terminal foreground-group semantics."
+        }
+      ]
+    },
+    {
+      "concept": "Canonical terminal input and signal generation",
+      "key": "canonical-terminal-input-and-signal-generation",
+      "misconception": "“Every keystroke immediately satisfies a canonical read.”",
+      "questions": [
+        {
+          "prompt": "When does a canonical terminal normally deliver a typed line?",
+          "answer": "After a line delimiter or related terminal action.",
+          "alternative": "Every keystroke immediately satisfies a canonical read."
+        },
+        {
+          "prompt": "What setting enables terminal-generated interrupt signals?",
+          "answer": "ISIG."
+        },
+        {
+          "prompt": "Is Ctrl-D necessarily delivered as a literal byte?",
+          "answer": "No, the configured EOF character affects pending input."
+        }
+      ]
+    }
+  ],
+  "shell-see-how-linux-loads-a-program": [
+    {
+      "concept": "ELF executable segments",
+      "key": "elf-executable-segments",
+      "misconception": "“Each ELF section requires a separate mapping.”",
+      "questions": [
+        {
+          "prompt": "Which ELF structures drive executable mapping?",
+          "answer": "Program headers describing segments.",
+          "alternative": "Each ELF section requires a separate mapping."
+        },
+        {
+          "prompt": "What does PT_INTERP identify?",
+          "answer": "The program interpreter, usually a dynamic loader."
+        },
+        {
+          "prompt": "Why can a segment occupy more memory than file bytes?",
+          "answer": "Zero-initialized storage needs no corresponding payload bytes."
+        }
+      ]
+    },
+    {
+      "concept": "Relocation and runtime addresses",
+      "key": "relocation-and-runtime-addresses",
+      "misconception": "“A shared library always has a fixed runtime base.”",
+      "questions": [
+        {
+          "prompt": "Can two launches load a library at different addresses?",
+          "answer": "Yes, placement can be randomized.",
+          "alternative": "A shared library always has a fixed runtime base."
+        },
+        {
+          "prompt": "What helps correlate a mapping with the file?",
+          "answer": "Its path and file offset."
+        },
+        {
+          "prompt": "Why is a raw address a poor permanent identifier?",
+          "answer": "Its meaning can change across runs."
+        }
+      ]
+    },
+    {
+      "concept": "Linux process memory mappings",
+      "key": "linux-process-memory-mappings",
+      "misconception": "“Every listed page must be resident in RAM.”",
+      "questions": [
+        {
+          "prompt": "What does /proc/PID/maps describe?",
+          "answer": "Virtual ranges and their permissions and backing.",
+          "alternative": "Every listed page must be resident in RAM."
+        },
+        {
+          "prompt": "Is the range end inclusive?",
+          "answer": "No, the end is exclusive."
+        },
+        {
+          "prompt": "What can smaps add?",
+          "answer": "Per-mapping memory accounting such as resident size."
+        }
+      ]
+    },
+    {
+      "concept": "Static data, heap and stack placement",
+      "key": "static-data-heap-and-stack-placement",
+      "misconception": "“All writable variables live on the stack.”",
+      "questions": [
+        {
+          "prompt": "Where is an ordinary initialized writable global typically mapped?",
+          "answer": "In writable program data.",
+          "alternative": "All writable variables live on the stack."
+        },
+        {
+          "prompt": "Why may a large malloc miss the named heap range?",
+          "answer": "The allocator may use a separate mapping."
+        },
+        {
+          "prompt": "How can you test placement of a local?",
+          "answer": "Compare its live address with the reported ranges."
+        }
+      ]
+    }
+  ],
+  "shell-list-a-directory-and-trace-ls": [
+    {
+      "concept": "Directory stream ownership and cleanup",
+      "key": "directory-stream-ownership-and-cleanup",
+      "misconception": "“The caller should immediately close the transferred descriptor.”",
+      "questions": [
+        {
+          "prompt": "After successful fdopendir, who manages its descriptor?",
+          "answer": "The directory stream.",
+          "alternative": "The caller should immediately close the transferred descriptor."
+        },
+        {
+          "prompt": "How do you release the stream?",
+          "answer": "Call closedir."
+        },
+        {
+          "prompt": "Who retains the descriptor if fdopendir fails?",
+          "answer": "The original caller."
+        }
+      ]
+    },
+    {
+      "concept": "Directory entry lifetime and end-of-stream detection",
+      "key": "directory-entry-lifetime-and-end-of-stream-detection",
+      "misconception": "“Each directory entry is permanently allocated for the caller.”",
+      "questions": [
+        {
+          "prompt": "How long can you rely on a readdir result?",
+          "answer": "Copy needed fields before another read on that stream.",
+          "alternative": "Each directory entry is permanently allocated for the caller."
+        },
+        {
+          "prompt": "What does NULL mean?",
+          "answer": "Either end of directory or error."
+        },
+        {
+          "prompt": "How can you distinguish them?",
+          "answer": "Clear errno before the call and inspect it on NULL."
+        }
+      ]
+    },
+    {
+      "concept": "Batched directory reads and variable-length records",
+      "key": "batched-directory-reads-and-variable-length-records",
+      "misconception": "“Every readdir requires a separate syscall.”",
+      "questions": [
+        {
+          "prompt": "Why can one kernel call supply many readdir results?",
+          "answer": "Libraries buffer batches of entries.",
+          "alternative": "Every readdir requires a separate syscall."
+        },
+        {
+          "prompt": "How do Linux directory records indicate their size?",
+          "answer": "Through the record length field."
+        },
+        {
+          "prompt": "What must be checked before advancing?",
+          "answer": "A valid nonzero length within the remaining batch."
+        }
+      ]
+    },
+    {
+      "concept": "Path resolution, inodes and lookup caches",
+      "key": "path-resolution-inodes-and-lookup-caches",
+      "misconception": "“One inode always has exactly one filename.”",
+      "questions": [
+        {
+          "prompt": "What does a directory entry associate with an inode?",
+          "answer": "A filename in a directory.",
+          "alternative": "One inode always has exactly one filename."
+        },
+        {
+          "prompt": "Why might repeated path lookup avoid disk reads?",
+          "answer": "Directory and inode information can be cached."
+        },
+        {
+          "prompt": "Where does relative path resolution ordinarily begin?",
+          "answer": "The working directory or supplied directory descriptor."
+        }
+      ]
+    }
+  ],
+  "shell-turn-a-command-stream-into-a-syntax-tree": [
+    {
+      "concept": "Stack operations and postfix parsing",
+      "key": "stack-operations-and-postfix-parsing",
+      "misconception": "“The first popped value always becomes the left child.”",
+      "questions": [
+        {
+          "prompt": "In postfix A B pipe, which operand is popped first?",
+          "answer": "B, the right operand.",
+          "alternative": "The first popped value always becomes the left child."
+        },
+        {
+          "prompt": "What indicates insufficient operands?",
+          "answer": "Stack underflow at an operator."
+        },
+        {
+          "prompt": "How many roots should remain after a valid expression?",
+          "answer": "Exactly one."
+        }
+      ]
+    },
+    {
+      "concept": "Binary syntax trees and traversal",
+      "key": "binary-syntax-trees-and-traversal",
+      "misconception": "“Preorder emits operands before their operator.”",
+      "questions": [
+        {
+          "prompt": "Which traversal reconstructs postfix from a binary expression tree?",
+          "answer": "Left subtree, right subtree, operator.",
+          "alternative": "Preorder emits operands before their operator."
+        },
+        {
+          "prompt": "What do leaves represent here?",
+          "answer": "Individual commands."
+        },
+        {
+          "prompt": "How can cleanup avoid losing child pointers?",
+          "answer": "Free children before their parent."
+        }
+      ]
+    }
+  ],
+  "shell-final": [
+    {
+      "concept": "Process creation and PATH search",
+      "key": "process-creation-and-path-search",
+      "misconception": "“The interactive shell must replace itself for every command.”",
+      "questions": [
+        {
+          "prompt": "What does a shell normally do for an external foreground command?",
+          "answer": "Fork a child and let it perform PATH-aware execution.",
+          "alternative": "The interactive shell must replace itself for every command."
+        },
+        {
+          "prompt": "What if the command is ./tool?",
+          "answer": "Use that relative path directly."
+        },
+        {
+          "prompt": "How can command lookup change without editing the program?",
+          "answer": "Change PATH or its search order."
+        }
+      ]
+    },
+    {
+      "concept": "Process image replacement with exec",
+      "key": "process-image-replacement-with-exec",
+      "misconception": "“Successful exec returns to the shell's child branch.”",
+      "questions": [
+        {
+          "prompt": "After exec succeeds, which PID runs the new image?",
+          "answer": "The caller's existing PID.",
+          "alternative": "Successful exec returns to the shell's child branch."
+        },
+        {
+          "prompt": "What happens to the old stack?",
+          "answer": "The old process image is replaced."
+        },
+        {
+          "prompt": "Why set up redirection first?",
+          "answer": "Selected descriptors survive into the new image."
+        }
+      ]
+    },
+    {
+      "concept": "Pipeline process and descriptor ownership",
+      "key": "pipeline-process-and-descriptor-ownership",
+      "misconception": "“Each command needs a separate pipe even at the end.”",
+      "questions": [
+        {
+          "prompt": "How many ordinary pipes connect three linear stages?",
+          "answer": "Two.",
+          "alternative": "Each command needs a separate pipe even at the end."
+        },
+        {
+          "prompt": "Which descriptors does the middle stage need for data flow?",
+          "answer": "Input from the first pipe and output to the second."
+        },
+        {
+          "prompt": "After duplication, which redundant ends should it close?",
+          "answer": "All original pipe descriptors not serving as the final standard descriptors."
+        }
+      ]
+    },
+    {
+      "concept": "Pipe blocking, EOF and SIGPIPE",
+      "key": "pipe-blocking-eof-and-sigpipe",
+      "misconception": "“An abandoned pipe simply buffers more data.”",
+      "questions": [
+        {
+          "prompt": "What happens by default on writing to a pipe with no readers?",
+          "answer": "SIGPIPE normally terminates the writer.",
+          "alternative": "An abandoned pipe simply buffers more data."
+        },
+        {
+          "prompt": "If SIGPIPE is ignored, what error is expected?",
+          "answer": "EPIPE."
+        },
+        {
+          "prompt": "Can a pipe with no writers still yield data?",
+          "answer": "Yes, until queued bytes drain."
+        }
+      ]
+    },
+    {
+      "concept": "File descriptor lifetime and cleanup",
+      "key": "file-descriptor-lifetime-and-cleanup",
+      "misconception": "“Only active writers matter to EOF.”",
+      "questions": [
+        {
+          "prompt": "How can the shell prevent EOF despite never writing?",
+          "answer": "By retaining a write descriptor.",
+          "alternative": "Only active writers matter to EOF."
+        },
+        {
+          "prompt": "When should the parent drop unused pipe ends?",
+          "answer": "Before blocking on child completion."
+        },
+        {
+          "prompt": "What can reveal accumulating descriptor leaks?",
+          "answer": "Compare the shell's open descriptors across repeated pipelines."
+        }
+      ]
+    },
+    {
+      "concept": "Optional · background job updates with SIGCHLD",
+      "key": "optional-background-job-updates-with-sigchld",
+      "misconception": "“One notification corresponds to exactly one child.”",
+      "questions": [
+        {
+          "prompt": "Can one pending SIGCHLD cover several exits?",
+          "answer": "Yes, standard signals can coalesce.",
+          "alternative": "One notification corresponds to exactly one child."
+        },
+        {
+          "prompt": "How can the shell collect all available changes?",
+          "answer": "Repeat nonblocking waitpid until no reports remain."
+        },
+        {
+          "prompt": "Why update the job table outside a handler?",
+          "answer": "Complex updates can use operations unsafe in signal context."
+        }
+      ]
+    },
+    {
+      "concept": "Shell command execution and system call tracing",
+      "key": "shell-command-execution-and-system-call-tracing",
+      "misconception": "“Tracing just the parent reveals every child's syscall.”",
+      "questions": [
+        {
+          "prompt": "Which trace option lets you follow child processes on Linux?",
+          "answer": "strace -f.",
+          "alternative": "Tracing just the parent reveals every child's syscall."
+        },
+        {
+          "prompt": "What distinguishes loading ls from reading a directory?",
+          "answer": "execve starts its image and directory enumeration occurs later."
+        },
+        {
+          "prompt": "What shows the parent collecting completion?",
+          "answer": "A wait-family syscall."
+        }
+      ]
+    }
+  ]
+}

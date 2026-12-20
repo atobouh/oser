@@ -20,5 +20,9 @@ const watchCurriculum = {
 export default defineConfig({
   devToolbar: { enabled: false },
   integrations: [svelte()],
-  vite: { plugins: [tailwind(), watchCurriculum] },
+  vite: {
+    plugins: [tailwind(), watchCurriculum],
+    // Prepare the icon module before the first page requests the Svelte app.
+    optimizeDeps: { include: ["@lucide/svelte"] },
+  },
 });

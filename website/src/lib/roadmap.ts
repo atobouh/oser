@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { marked } from "marked";
+import { marked, type Tokens } from "marked";
 
 // The public document is the only source for lessons, project groups and references.
 const raw = readFileSync(
@@ -71,6 +71,34 @@ export const references = new Map([
 export const bookNotes = render(
   editions.slice(editions.indexOf("**§"), editions.indexOf("### Systems")),
 );
+// The offline study guide and the Workspace paths must agree on study order.
+const tables = marked
+  .lexer(intro)
+  .filter((token): token is Tokens.Table => token.type === "table");
+const foundationTable = tables.find(
+  (table) => table.header[0]?.text === "Foundation stage",
+);
+const specializationTable = tables.find(
+  (table) => table.header[0]?.text === "Specialization",
+);
+if (!foundationTable || !specializationTable)
+  throw Error("Missing study path table");
+const projectIds = (text: string) =>
+  Array.from(text.matchAll(/\]\(#([^)]+)\)/g), (m) => resolve(m[1]));
+const specializations = new Map<
+  string,
+  { work: string; portfolio: string; ids: string[] }
+>();
+for (const [title, work, projects, portfolio] of specializationTable.rows) {
+  const ids = projectIds(projects.text);
+  if (!work.text || !portfolio.text || specializations.has(title.text))
+    throw Error("Invalid specialization: " + title.text);
+  specializations.set(title.text, {
+    work: work.text,
+    portfolio: portfolio.text,
+    ids,
+  });
+}
 const shortNames = new Map<string, string>();
 export const groups = contents
   .split(/^### /m)
@@ -78,26 +106,56 @@ export const groups = contents
   .map((section) => {
     const [header, ...lines] = section.trim().split("\n");
     const [kind, name] = header.split(" · ");
-    const ids = lines
-      .filter((l) => l.startsWith("- "))
-      .map((line) => {
-        const [, code, label, fragment] = line.match(
-          /^- \[(\w+) · (.+)\]\(#(.+)\)$/,
-        )!;
-        const id = resolve(fragment);
-        if (
-          meta.get(id)?.code !== code ||
-          !first.has(id) ||
-          (shortNames.has(id) && shortNames.get(id) !== label)
-        )
-          throw Error("Invalid catalog row " + line);
-        shortNames.set(id, label);
-        return id;
-      });
-    if (!ids.length || !name || !["Foundation", "Track"].includes(kind))
+    const ids: string[] = [];
+    const optionalIds: string[] = [];
+    for (const line of lines.filter((l) => l.startsWith("- "))) {
+      const match = line.match(
+        /^- \[(\w+) · (.+)\]\(#([^)]+)\)( · Optional)?$/,
+      );
+      if (!match) throw Error("Invalid catalog row " + line);
+      const [, code, label, fragment, optional] = match;
+      const id = resolve(fragment);
+      if (
+        meta.get(id)?.code !== code ||
+        !first.has(id) ||
+        (optional && kind !== "Specialization") ||
+        ids.includes(id) ||
+        optionalIds.includes(id) ||
+        (shortNames.has(id) && shortNames.get(id) !== label)
+      )
+        throw Error("Invalid catalog row " + line);
+      shortNames.set(id, label);
+      (optional ? optionalIds : ids).push(id);
+    }
+    if (
+      !ids.length ||
+      !name ||
+      !["Foundation", "Specialization"].includes(kind)
+    )
       throw Error("Empty or invalid group " + header);
-    return { name, ids, foundation: kind === "Foundation" };
+    const summary = specializations.get(name);
+    if (kind === "Specialization" && summary?.ids.join() !== ids.join())
+      throw Error("Study guide and catalog disagree for " + name);
+    return {
+      name,
+      ids,
+      optionalIds,
+      foundation: kind === "Foundation",
+      summary: summary && { work: summary.work, portfolio: summary.portfolio },
+    };
   });
+const stages = groups.filter((g) => g.foundation);
+if (stages.length !== foundationTable.rows.length)
+  throw Error("Study guide and catalog have different Foundation stage counts");
+for (const [i, [title, order]] of foundationTable.rows.entries()) {
+  if (
+    title.text !== stages[i].name ||
+    projectIds(order.text).join() !== stages[i].ids.join()
+  )
+    throw Error("Study guide and catalog disagree for " + title.text);
+}
+if (groups.filter((g) => !g.foundation).length !== specializations.size)
+  throw Error("Study guide and catalog have different track counts");
 export type Group = (typeof groups)[number];
 const citations = new Map<string, Set<string>>();
 export const lessons = new Map<string, string>();
@@ -119,6 +177,8 @@ export const projects = sections.map((section) => {
   );
   const notes = overview
     .slice(overview.indexOf("**Path**"), overview.indexOf("[Study paths]"))
+    // Keep path, platform and prerequisites together above the project brief.
+    .replace(/\n\n(?=\*\*(?:Environment|Builds on)\*\*)/g, "  \n")
     .replace(/^- (?:\*\*)?\[.*$/gm, "");
   if (
     !name ||

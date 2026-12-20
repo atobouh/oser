@@ -1,0 +1,654 @@
+{
+  "allocators-return-memory-at-an-aligned-address": [
+    {
+      "concept": "Allocation size and the pointer returned by malloc",
+      "key": "allocation-size-and-the-pointer-returned-by-malloc",
+      "misconception": "“Any pointer inside a malloc block may be freed.”",
+      "questions": [
+        {
+          "prompt": "Which pointer normally belongs in free after malloc?",
+          "answer": "The allocation's original returned pointer.",
+          "alternative": "Any pointer inside a malloc block may be freed."
+        },
+        {
+          "prompt": "How many bytes are available by contract after malloc(20) succeeds?",
+          "answer": "Twenty bytes."
+        },
+        {
+          "prompt": "Are those bytes initialized to zero?",
+          "answer": "No, initialize before reading."
+        }
+      ]
+    },
+    {
+      "concept": "Alignment constraints and posix_memalign",
+      "key": "alignment-constraints-and-posix-memalign",
+      "misconception": "“Every positive alignment is valid for posix_memalign.”",
+      "questions": [
+        {
+          "prompt": "Which alignment is valid for posix_memalign on a platform with 8-byte pointers?",
+          "answer": "16 bytes.",
+          "alternative": "Every positive alignment is valid for posix_memalign."
+        },
+        {
+          "prompt": "How is failure reported?",
+          "answer": "A nonzero return code."
+        },
+        {
+          "prompt": "Which deallocator releases successful POSIX aligned allocations?",
+          "answer": "free."
+        }
+      ]
+    },
+    {
+      "concept": "Padding and byte pointer arithmetic",
+      "key": "padding-and-byte-pointer-arithmetic",
+      "misconception": "“Alignment always adds a full alignment unit.”",
+      "questions": [
+        {
+          "prompt": "Offset 13 needs eight-byte alignment from an aligned base. What padding is needed?",
+          "answer": "Three bytes.",
+          "alternative": "Alignment always adds a full alignment unit."
+        },
+        {
+          "prompt": "Why use an unsigned char pointer for offsets?",
+          "answer": "Its arithmetic advances in single bytes."
+        },
+        {
+          "prompt": "What if the start is already aligned?",
+          "answer": "No alignment padding is necessary."
+        }
+      ]
+    },
+    {
+      "concept": "Saving the original pointer for aligned deallocation",
+      "key": "saving-the-original-pointer-for-aligned-deallocation",
+      "misconception": "“The adjusted payload can always go straight to free.”",
+      "questions": [
+        {
+          "prompt": "What must a manual aligned wrapper retain?",
+          "answer": "The original allocation address.",
+          "alternative": "The adjusted payload can always go straight to free."
+        },
+        {
+          "prompt": "Where might the wrapper store its metadata?",
+          "answer": "In reserved space before the aligned payload."
+        },
+        {
+          "prompt": "Which size costs must allocation include?",
+          "answer": "Payload, metadata and worst-case alignment padding."
+        }
+      ]
+    },
+    {
+      "concept": "Checked size arithmetic and overflow",
+      "key": "checked-size-arithmetic-and-overflow",
+      "misconception": "“A malloc failure will detect any earlier size wraparound.”",
+      "questions": [
+        {
+          "prompt": "How do you check count times size before multiplying positive values?",
+          "answer": "Compare count against SIZE_MAX divided by size.",
+          "alternative": "A malloc failure will detect any earlier size wraparound."
+        },
+        {
+          "prompt": "When can addition of overhead wrap?",
+          "answer": "When the request exceeds SIZE_MAX minus overhead."
+        },
+        {
+          "prompt": "Why is a small wrapped allocation dangerous?",
+          "answer": "Later writes may assume the larger original size."
+        }
+      ]
+    },
+    {
+      "concept": "Allocation ownership and matching deallocation",
+      "key": "allocation-ownership-and-matching-deallocation",
+      "misconception": "“All pointer-returning interfaces transfer ownership to free.”",
+      "questions": [
+        {
+          "prompt": "What determines the correct release function?",
+          "answer": "The allocator's documented ownership contract.",
+          "alternative": "All pointer-returning interfaces transfer ownership to free."
+        },
+        {
+          "prompt": "Who may release a borrowed slice?",
+          "answer": "Only the owner may release the backing allocation."
+        },
+        {
+          "prompt": "Can two owners independently release the same block?",
+          "answer": "No, that risks double deallocation."
+        }
+      ]
+    },
+    {
+      "concept": "Boundary tests for size and alignment",
+      "key": "boundary-tests-for-size-and-alignment",
+      "misconception": "“Testing a single large allocation proves all alignments work.”",
+      "questions": [
+        {
+          "prompt": "Which inputs best expose off-by-one alignment errors?",
+          "answer": "Sizes just below, at and above a boundary.",
+          "alternative": "Testing a single large allocation proves all alignments work."
+        },
+        {
+          "prompt": "How do you verify power-of-two alignment on a conventional uintptr_t target?",
+          "answer": "Check the low address bits against alignment minus one."
+        },
+        {
+          "prompt": "What should an impossible request leave unchanged?",
+          "answer": "Existing allocations and allocator state."
+        }
+      ]
+    },
+    {
+      "concept": "Struct layout, padding and alignment",
+      "key": "struct-layout-padding-and-alignment",
+      "misconception": "“All struct members are packed consecutively.”",
+      "questions": [
+        {
+          "prompt": "Why can sizeof a struct exceed its field sizes combined?",
+          "answer": "The implementation may insert internal and trailing padding.",
+          "alternative": "All struct members are packed consecutively."
+        },
+        {
+          "prompt": "What does trailing padding help maintain?",
+          "answer": "Alignment of successive array elements."
+        },
+        {
+          "prompt": "Why avoid memcmp for logical struct equality?",
+          "answer": "Padding bytes may differ despite equal fields."
+        }
+      ]
+    }
+  ],
+  "allocators-build-an-arena-allocator": [
+    {
+      "concept": "Arena storage and bump allocation",
+      "key": "arena-storage-and-bump-allocation",
+      "misconception": "“An arena searches a free list for every request.”",
+      "questions": [
+        {
+          "prompt": "What changes during a successful bump allocation?",
+          "answer": "The next available position advances.",
+          "alternative": "An arena searches a free list for every request."
+        },
+        {
+          "prompt": "How is one batch reclaimed cheaply?",
+          "answer": "Reset the cursor after all batch users finish."
+        },
+        {
+          "prompt": "What limits the number of successful requests?",
+          "answer": "Capacity consumed by payloads and padding."
+        }
+      ]
+    },
+    {
+      "concept": "Alignment and padding",
+      "key": "alignment-and-padding",
+      "misconception": "“An aligned base guarantees all following byte offsets are aligned.”",
+      "questions": [
+        {
+          "prompt": "Can aligning the arena base alone align every later object?",
+          "answer": "No, each allocation may need additional padding.",
+          "alternative": "An aligned base guarantees all following byte offsets are aligned."
+        },
+        {
+          "prompt": "A cursor at 17 needs alignment 8 from an aligned base. Where does it start?",
+          "answer": "Offset 24."
+        },
+        {
+          "prompt": "What happens to the skipped seven bytes?",
+          "answer": "They consume region capacity."
+        }
+      ]
+    },
+    {
+      "concept": "Shared object lifetimes and bulk release",
+      "key": "shared-object-lifetimes-and-bulk-release",
+      "misconception": "“A single surviving pointer keeps an arena allocation valid through reset.”",
+      "questions": [
+        {
+          "prompt": "When is bulk release appropriate?",
+          "answer": "When the whole group has reached the end of its useful lifetime.",
+          "alternative": "A single surviving pointer keeps an arena allocation valid through reset."
+        },
+        {
+          "prompt": "What data must move before reset?",
+          "answer": "Anything needed by longer-lived owners."
+        },
+        {
+          "prompt": "Does resetting storage close a file descriptor stored there?",
+          "answer": "No, handle resource cleanup separately."
+        }
+      ]
+    },
+    {
+      "concept": "Arena capacity and overflow checks",
+      "key": "arena-capacity-and-overflow-checks",
+      "misconception": "“Only payload bytes count against capacity.”",
+      "questions": [
+        {
+          "prompt": "An arena has ten bytes left and needs three padding bytes. Does an eight-byte request fit?",
+          "answer": "No, it needs eleven bytes.",
+          "alternative": "Only payload bytes count against capacity."
+        },
+        {
+          "prompt": "What should a failed reservation do to the cursor?",
+          "answer": "Leave it unchanged."
+        },
+        {
+          "prompt": "Why compare against remaining capacity before advancing?",
+          "answer": "To avoid wraparound and invalid pointer formation."
+        }
+      ]
+    },
+    {
+      "concept": "Arena checkpoints and rollback",
+      "key": "arena-checkpoints-and-rollback",
+      "misconception": "“A checkpoint restores every earlier byte value.”",
+      "questions": [
+        {
+          "prompt": "Which allocations does rollback to a mark discard?",
+          "answer": "Those made after that mark.",
+          "alternative": "A checkpoint restores every earlier byte value."
+        },
+        {
+          "prompt": "What can represent a simple checkpoint?",
+          "answer": "A validated cursor offset in the same arena."
+        },
+        {
+          "prompt": "Which references must be retired before rollback?",
+          "answer": "References to discarded allocations."
+        }
+      ]
+    }
+  ],
+  "allocators-reuse-fixed-size-objects-in-a-pool": [
+    {
+      "concept": "Pool storage and slot layout",
+      "key": "pool-storage-and-slot-layout",
+      "misconception": "“The payload alone always determines slot size.”",
+      "questions": [
+        {
+          "prompt": "What must a pool slot accommodate?",
+          "answer": "Both the live object and free-slot metadata at different times.",
+          "alternative": "The payload alone always determines slot size."
+        },
+        {
+          "prompt": "Why preallocate a slot array?",
+          "answer": "To serve repeated equal-size requests without general searches."
+        },
+        {
+          "prompt": "How should exhaustion be reported?",
+          "answer": "Return the documented failure without corrupting live slots."
+        }
+      ]
+    },
+    {
+      "concept": "Intrusive free lists in unused slots",
+      "key": "intrusive-free-lists-in-unused-slots",
+      "misconception": "“The link may overwrite a live object's fields.”",
+      "questions": [
+        {
+          "prompt": "When may a slot contain its intrusive free-list link?",
+          "answer": "While it is free.",
+          "alternative": "The link may overwrite a live object's fields."
+        },
+        {
+          "prompt": "How can allocation remove a slot in constant time?",
+          "answer": "Pop the free-list head."
+        },
+        {
+          "prompt": "Why reject a double return?",
+          "answer": "It can create cycles or issue a slot twice."
+        }
+      ]
+    },
+    {
+      "concept": "Pool slot size, stride and alignment",
+      "key": "pool-slot-size-stride-and-alignment",
+      "misconception": "“An aligned first slot makes any stride safe.”",
+      "questions": [
+        {
+          "prompt": "What ensures each slot shares the base alignment?",
+          "answer": "A stride that is a multiple of the required alignment.",
+          "alternative": "An aligned first slot makes any stride safe."
+        },
+        {
+          "prompt": "What is the smallest multiple of eight that holds 20 bytes?",
+          "answer": "24 bytes."
+        },
+        {
+          "prompt": "Which additional alignment may metadata need?",
+          "answer": "The alignment of its free-list link."
+        }
+      ]
+    },
+    {
+      "concept": "Free lists and internal fragmentation",
+      "key": "free-lists-and-internal-fragmentation",
+      "misconception": "“Unused bytes inside a live slot form a separate free block.”",
+      "questions": [
+        {
+          "prompt": "A 24-byte payload uses a 32-byte slot. What is the unused space?",
+          "answer": "Eight bytes of internal fragmentation.",
+          "alternative": "Unused bytes inside a live slot form a separate free block."
+        },
+        {
+          "prompt": "Can another object normally allocate that remainder?",
+          "answer": "No, the pool allocates entire slots."
+        },
+        {
+          "prompt": "How might you reduce that waste?",
+          "answer": "Offer a smaller suitable size class."
+        }
+      ]
+    },
+    {
+      "concept": "Arenas and size classes",
+      "key": "arenas-and-size-classes",
+      "misconception": "“All arena allocations can be individually returned to any pool.”",
+      "questions": [
+        {
+          "prompt": "How does a size-class allocator select a pool?",
+          "answer": "Choose a class satisfying size and alignment.",
+          "alternative": "All arena allocations can be individually returned to any pool."
+        },
+        {
+          "prompt": "Which class fits 25 bytes among 16,32,64 with adequate alignment?",
+          "answer": "32."
+        },
+        {
+          "prompt": "When is a single arena simpler?",
+          "answer": "When objects are discarded together."
+        }
+      ]
+    },
+    {
+      "concept": "Effective type, object lifetime and strict aliasing",
+      "key": "effective-type-object-lifetime-and-strict-aliasing",
+      "misconception": "“A cast removes strict-aliasing restrictions.”",
+      "questions": [
+        {
+          "prompt": "Does casting a pointer make any typed access valid?",
+          "answer": "No, lifetime, alignment and effective type still matter.",
+          "alternative": "A cast removes strict-aliasing restrictions."
+        },
+        {
+          "prompt": "Which C type can inspect object bytes?",
+          "answer": "unsigned char."
+        },
+        {
+          "prompt": "How can fresh malloc storage acquire an effective type for a stored value?",
+          "answer": "Store through an appropriate non-character typed lvalue."
+        }
+      ]
+    }
+  ],
+  "allocators-allocate-different-sizes-from-a-free-list": [
+    {
+      "concept": "Block headers and allocation metadata",
+      "key": "block-headers-and-allocation-metadata",
+      "misconception": "“The payload size can always be inferred from its pointer.”",
+      "questions": [
+        {
+          "prompt": "What does a block header typically record?",
+          "answer": "Size and allocation state.",
+          "alternative": "The payload size can always be inferred from its pointer."
+        },
+        {
+          "prompt": "Where must the returned pointer point?",
+          "answer": "At a suitably aligned payload after reserved metadata."
+        },
+        {
+          "prompt": "Why define whether size includes the header?",
+          "answer": "Traversal and splitting depend on the same convention."
+        }
+      ]
+    },
+    {
+      "concept": "Internal and external fragmentation",
+      "key": "internal-and-external-fragmentation",
+      "misconception": "“Sufficient total free bytes guarantee a contiguous allocation.”",
+      "questions": [
+        {
+          "prompt": "Free blocks total 100 bytes, but none fits 60. What may explain failure?",
+          "answer": "External fragmentation.",
+          "alternative": "Sufficient total free bytes guarantee a contiguous allocation."
+        },
+        {
+          "prompt": "Where does internal fragmentation occur?",
+          "answer": "Inside an allocated block."
+        },
+        {
+          "prompt": "What can merging adjacent free blocks reduce?",
+          "answer": "External fragmentation."
+        }
+      ]
+    },
+    {
+      "concept": "Block splitting and coalescing",
+      "key": "block-splitting-and-coalescing",
+      "misconception": "“Every spare byte should become its own free block.”",
+      "questions": [
+        {
+          "prompt": "When is splitting a block worthwhile?",
+          "answer": "When the remainder can form a usable free block.",
+          "alternative": "Every spare byte should become its own free block."
+        },
+        {
+          "prompt": "Which free blocks can be coalesced?",
+          "answer": "Physically adjacent compatible blocks."
+        },
+        {
+          "prompt": "Does adjacency in a free list prove physical adjacency?",
+          "answer": "No, verify addresses and extents."
+        }
+      ]
+    },
+    {
+      "concept": "Block boundaries and metadata corruption",
+      "key": "block-boundaries-and-metadata-corruption",
+      "misconception": "“A nonzero header size always identifies a valid successor.”",
+      "questions": [
+        {
+          "prompt": "What should be checked before following an untrusted block size?",
+          "answer": "Bounds, minimum size, alignment and forward progress.",
+          "alternative": "A nonzero header size always identifies a valid successor."
+        },
+        {
+          "prompt": "What can a one-byte payload overrun damage?",
+          "answer": "The next block's metadata."
+        },
+        {
+          "prompt": "How can a debug walk detect lost space?",
+          "answer": "Check that block extents cover the region exactly."
+        }
+      ]
+    },
+    {
+      "concept": "Metadata access and type punning",
+      "key": "metadata-access-and-type-punning",
+      "misconception": "“Casting a byte pointer guarantees integer alignment.”",
+      "questions": [
+        {
+          "prompt": "How can you read potentially unaligned integer metadata?",
+          "answer": "Copy bytes into an aligned integer with memcpy.",
+          "alternative": "Casting a byte pointer guarantees integer alignment."
+        },
+        {
+          "prompt": "Does copying bytes convert byte order?",
+          "answer": "No, encoding must be handled separately."
+        },
+        {
+          "prompt": "Why avoid reading a float through an int pointer?",
+          "answer": "It can violate aliasing requirements."
+        }
+      ]
+    }
+  ],
+  "allocators-polymorphic-allocator-interface": [
+    {
+      "concept": "Allocator callback signatures and adapters",
+      "key": "allocator-callback-signatures-and-adapters",
+      "misconception": "“A function pointer cast rewrites the arguments.”",
+      "questions": [
+        {
+          "prompt": "How should a differently shaped backend function enter an operation table?",
+          "answer": "Wrap it in an adapter with the exact callback signature.",
+          "alternative": "A function pointer cast rewrites the arguments."
+        },
+        {
+          "prompt": "What does an adapter do with the context?",
+          "answer": "Recover the expected allocator instance."
+        },
+        {
+          "prompt": "How should a fixed pool handle an oversized request?",
+          "answer": "Reject it before allocating."
+        }
+      ]
+    },
+    {
+      "concept": "C-style polymorphism with operation tables and context pointers",
+      "key": "c-style-polymorphism-with-operation-tables-and-context-pointers",
+      "misconception": "“A context pointer alone specifies which function to call.”",
+      "questions": [
+        {
+          "prompt": "Which part selects an allocator's behavior at runtime?",
+          "answer": "The operation table.",
+          "alternative": "A context pointer alone specifies which function to call."
+        },
+        {
+          "prompt": "Can two arenas share the same table?",
+          "answer": "Yes, each carries a different state pointer."
+        },
+        {
+          "prompt": "How can a vector change strategies without backend-specific branches?",
+          "answer": "Invoke the supplied operations through the common contract."
+        }
+      ]
+    },
+    {
+      "concept": "Allocator capabilities, ownership and lifetime",
+      "key": "allocator-capabilities-ownership-and-lifetime",
+      "misconception": "“Every allocator offers the same release operations.”",
+      "questions": [
+        {
+          "prompt": "Can a generic client assume individual deallocation?",
+          "answer": "Only when the supplied allocator supports it.",
+          "alternative": "Every allocator offers the same release operations."
+        },
+        {
+          "prompt": "Who resets an arena shared by several clients?",
+          "answer": "Its owner after coordinating their lifetimes."
+        },
+        {
+          "prompt": "How long must the context remain valid?",
+          "answer": "Through the last operation using it."
+        }
+      ]
+    },
+    {
+      "concept": "Array growth and allocation failure guarantees",
+      "key": "array-growth-and-allocation-failure-guarantees",
+      "misconception": "“The old allocation must be discarded before requesting a larger block.”",
+      "questions": [
+        {
+          "prompt": "What should happen when growing a dynamic array fails?",
+          "answer": "The original contents and valid length remain available.",
+          "alternative": "The old allocation must be discarded before requesting a larger block."
+        },
+        {
+          "prompt": "When can the new pointer be committed?",
+          "answer": "After successful allocation and copying."
+        },
+        {
+          "prompt": "Why might a fixed-size pool fail on the second growth?",
+          "answer": "The requested backing size exceeds its capabilities."
+        }
+      ]
+    }
+  ],
+  "allocators-final": [
+    {
+      "concept": "Allocator capability checks",
+      "key": "allocator-capability-checks",
+      "misconception": "“One fixed slot size can satisfy arbitrary string lengths.”",
+      "questions": [
+        {
+          "prompt": "Which backend suits uniform word records with individual reuse?",
+          "answer": "A pool sized and aligned for one record.",
+          "alternative": "One fixed slot size can satisfy arbitrary string lengths."
+        },
+        {
+          "prompt": "Where should temporary words go?",
+          "answer": "An arena reset after the line is processed."
+        },
+        {
+          "prompt": "Which backend can retain varying spelling lengths?",
+          "answer": "A variable-size free-list allocator."
+        }
+      ]
+    },
+    {
+      "concept": "Allocation contracts for alignment, size and failure",
+      "key": "allocation-contracts-for-alignment-size-and-failure",
+      "misconception": "“A slightly misaligned object is always safe if it fits.”",
+      "questions": [
+        {
+          "prompt": "What should the index do if a backend rejects alignment?",
+          "answer": "Report failure without publishing an invalid record.",
+          "alternative": "A slightly misaligned object is always safe if it fits."
+        },
+        {
+          "prompt": "What must the caller validate before computing array bytes?",
+          "answer": "That count times element size fits."
+        },
+        {
+          "prompt": "What should a failed insertion preserve?",
+          "answer": "Existing words, counts and valid ownership."
+        }
+      ]
+    },
+    {
+      "concept": "Arena reset and individual object lifetimes",
+      "key": "arena-reset-and-individual-object-lifetimes",
+      "misconception": "“Saving a pointer to an arena word preserves its bytes through reset.”",
+      "questions": [
+        {
+          "prompt": "Which text must survive the line arena reset?",
+          "answer": "Spellings referenced by the persistent index.",
+          "alternative": "Saving a pointer to an arena word preserves its bytes through reset."
+        },
+        {
+          "prompt": "What can happen on reading the next line?",
+          "answer": "Former scratch storage may be overwritten."
+        },
+        {
+          "prompt": "How do you test for accidental borrowing?",
+          "answer": "Reuse the arena aggressively and verify earlier indexed words."
+        }
+      ]
+    },
+    {
+      "concept": "Variable-size blocks and free-list coalescing",
+      "key": "variable-size-blocks-and-free-list-coalescing",
+      "misconception": "“Nonadjacent free regions can always be joined in place.”",
+      "questions": [
+        {
+          "prompt": "When can two released spelling blocks satisfy one larger request?",
+          "answer": "When contiguous space can be coalesced and fits the request.",
+          "alternative": "Nonadjacent free regions can always be joined in place."
+        },
+        {
+          "prompt": "How do you test merging beyond ordinary reuse?",
+          "answer": "Request more than either neighbor but no more than the merged payload."
+        },
+        {
+          "prompt": "What must remain untouched during merging?",
+          "answer": "Neighboring live blocks and their contents."
+        }
+      ]
+    }
+  ]
+}

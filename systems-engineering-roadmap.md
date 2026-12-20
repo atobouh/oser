@@ -17,54 +17,67 @@ Open a terminal. Use `pwd` to find your location, `mkdir ser-lab` to create a wo
 | Environment | Start here | Later work |
 | --- | --- | --- |
 | Linux | Install GCC or Clang, the C development headers, Make, Git and GDB through your distribution. On Ubuntu the packages include `build-essential`, `git` and `gdb`. | Add a C++20 compiler, QEMU and the toolchain for your target when the project calls for them. |
-| macOS | Install the [Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) with `xcode-select --install`. Use Clang, Make, Git and LLDB. | Use a Linux VM for Linux interfaces. Only the Darwin track needs macOS. The XPC service uses Xcode. |
+| macOS | Install the [Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) with `xcode-select --install`. Use Clang, Make, Git and LLDB. | Have a Linux VM ready for the shell in 04, the memory experiment in 06d, the broker in 07 and the TCP server in 12. Only the optional macOS monitor requires a Mac. The XPC service uses Xcode. |
 | Windows | Set up [WSL 2](https://learn.microsoft.com/en-us/windows/wsl/install) with a Linux distribution. Work in the Linux home directory and follow the Linux instructions. | Use a disposable Linux VM for booting a kernel, loading modules and experiments that depend on guest configuration. |
 
 Check `cc --version`, `make --version` and `git --version` in the same terminal you will use to build. If a command is missing, check installation and the shell search path. If a header is missing, check the platform and development packages. If a link fails, first check that every required object file is included. Keep warnings enabled and start with the first diagnostic.
 
 C17 and C++20 are language editions. POSIX specifies common Unix interfaces such as file descriptors. Use local manual pages for platform differences. The xv6 project uses a RISC-V guest in QEMU. Kernel changes belong in a disposable guest with a recoverable image. The Linux patch and release exercises use ARM64 guests. Native CPU optimization offers Apple silicon and x86-64 Linux routes. The cache simulator runs on any CPU.
 
-### How to read a build
+### How to work through a project
 
-The project overview names prerequisites, the first useful result and a real implementation to investigate. Each build has an observable goal, a small example, focused reading and a scope boundary. Try the example, change one input, save a failure and revise the program. The final build integrates the pieces.
+Each project starts with an overview of the prerequisites, the first useful result and a real implementation to investigate. Work through the **mini-projects** in order, then combine the pieces in the **final project**. Each exercise gives you a goal, an example, focused reading and a scope limit. Try the example, change one input, save a failure and revise the program.
 
 In examples, `$` marks a command, `./say` runs a local program, `|` sends output to another command and `>` redirects output to a file. Lines without a prompt show output. In a format string, `\n` produces a newline. In `read(2)`, 2 names a manual section. On Linux use `man 2 read`. A citation such as §9.6.2 identifies chapter, section and subsection. **Book background** explains the idea. **Also** points to an implementation, manual or specification. The Library lists editions. Use **Free to read** to restrict the list to freely readable texts. A plain book title is a citation. Linked books provide free text.
 
 ## Study paths
 
-**Foundation** is the default path. **Tracks** are independent specializations. Choose a track early if its prerequisites are familiar. **Browse** gives direct access to the complete catalog. The same project counts wherever it appears. The project code is a shortcut. The website uses permanent links independent of the numbers.
+**Foundation** teaches how programs use operating system resources, share data and handle failures. Start with small C programs, then follow data across process boundaries, threads and network connections. The three stages build on one another. Project numbers are shortcuts. Follow the arrows for study order. After 09, go to 12. Projects 10 and 11 explore scheduling and kernel internals in the specializations.
 
 | Foundation stage | Order | Evidence to keep |
 | --- | --- | --- |
-| C and Unix | [01](#01%20%C2%B7%20Unix%20command-line%20utilities%20in%20C) → [02](#02%20%C2%B7%20C%20library%20for%20byte%20buffers%20and%20text%20parsing) → [03](#03%20%C2%B7%20Least%20recently%20used%20%28LRU%29%20cache%20in%20C) → [04](#04%20%C2%B7%20Unix%20shell%20with%20pipelines%20and%20job%20control) → [05](#05%20%C2%B7%20Memory%20allocator%20library%20in%20C) | A tested utility, a pipeline that shuts down and an allocator with a failure contract |
-| Machine and OS | [06](#06%20%C2%B7%20Virtual%20memory%20and%20page%20replacement%20simulator) → [07](#07%20%C2%B7%20Local%20publish-subscribe%20message%20broker) → [08](#08%20%C2%B7%20C%2B%2B%20resource%20management%20and%20binary%20record%20library) → [09](#09%20%C2%B7%20Parallel%20file%20search%20engine%20in%20C%2B%2B) → [10](#10%20%C2%B7%20CPU%20scheduling%20policy%20simulator) → [11](#11%20%C2%B7%20Process%20monitoring%20and%20scheduling%20in%20xv6) | An address trace, a bounded parallel search and a real xv6 system call |
-| Network and performance | [12](#12%20%C2%B7%20Multi-client%20TCP%20echo%20server%20with%20message%20framing) → [13](#13%20%C2%B7%20Linux%20process%2C%20TCP%20and%20scheduler%20monitor) | A slow-reader test and a trace separating CPU delay from blocked I/O |
+| C and data structures | [01](#01%20%C2%B7%20Unix%20command-line%20utilities%20in%20C) → [02](#02%20%C2%B7%20C%20library%20for%20byte%20buffers%20and%20text%20parsing) → [03](#03%20%C2%B7%20Least%20recently%20used%20%28LRU%29%20cache%20in%20C) | A tested Unix command suite, a reusable byte buffer and a cache that evicts the right entry |
+| Processes, memory and IPC | [04](#04%20%C2%B7%20Unix%20shell%20with%20pipelines%20and%20job%20control) → [05](#05%20%C2%B7%20Memory%20allocator%20library%20in%20C) → [06](#06%20%C2%B7%20Virtual%20memory%20and%20page%20replacement%20simulator) → [07](#07%20%C2%B7%20Local%20publish-subscribe%20message%20broker) | A working shell pipeline, a word index using three allocators, a page fault trace and a broker that handles slow subscribers |
+| C++, concurrency and TCP | [08](#08%20%C2%B7%20C%2B%2B%20resource%20management%20and%20binary%20record%20library) → [09](#09%20%C2%B7%20Parallel%20file%20search%20engine%20in%20C%2B%2B) → [12](#12%20%C2%B7%20Multi-client%20TCP%20echo%20server%20with%20message%20framing) | A binary reader that releases resources on failure, a timed parallel search and a TCP server that keeps serving fast clients while a slow client stalls |
+
+In the second stage, use pipes, shared memory and local sockets for interprocess communication (IPC). Finish the shell with foreground pipelines. Save terminal job control, directory lookup tracing and syntax trees for a later visit.
+
+Start the third stage by learning how C++ objects manage resources in 08. For parallel search, use the mutex-protected queue from [09e](#09e%20%C2%B7%20Synchronize%20a%20bounded%20work%20queue%20with%20condition%20variables). Compare one worker with several on the same files. Finish Foundation by applying the queue limits from the broker to a TCP server. A slow reader should have a predictable effect on memory use.
 
 ### Choose a specialization
 
-| Track | Projects | Finish with |
-| --- | --- | --- |
-| Networking | [N01](#N01%20%C2%B7%20Reliable%20file%20transfer%20over%20UDP) → [N02](#N02%20%C2%B7%20Offline%20packet%20capture%20and%20flow%20analyzer) → [N03](#N03%20%C2%B7%20Event-driven%20HTTP%2F1.1%20file%20server) | A packet trace explaining a server behavior and a measured backpressure fix |
-| Linux kernel and drivers | [K01](#K01%20%C2%B7%20Buddy%20and%20slab%20allocator%20simulator) → [S01](#S01%20%C2%B7%20Block-based%20filesystem%20in%20a%20disk%20image) → [K02](#K02%20%C2%B7%20Linux%20character%20device%20for%20system%20status%20snapshots) → [K03](#K03%20%C2%B7%20Linux%20character%20driver%20with%20a%20shared%20byte%20queue) → [K04](#K04%20%C2%B7%20Linux%20kernel%20patch%20for%20per-CPU%20statistics) | A driver with tested teardown and a patch against existing code |
-| Architecture and optimization | [A01](#A01%20%C2%B7%20CPU%20and%20SIMD%20optimization%20of%20a%20word%20counter) | A verified scalar and SIMD word counter |
-| Storage and filesystems | [S01](#S01%20%C2%B7%20Block-based%20filesystem%20in%20a%20disk%20image) → [S02](#S02%20%C2%B7%20Journaled%20key-value%20store%20with%20crash%20recovery) | A filesystem image and a crash-tested key-value journal |
-| Distributed systems | [S02](#S02%20%C2%B7%20Journaled%20key-value%20store%20with%20crash%20recovery) → [D01](#D01%20%C2%B7%20Primary-backup%20key-value%20replication) → [D02](#D02%20%C2%B7%20Raft%20consensus%20for%20a%20replicated%20key-value%20store) → [D03](#D03%20%C2%B7%20Sharded%20key-value%20store%20with%20range%20migration) → [D04](#D04%20%C2%B7%20Deterministic%20distributed%20systems%20test%20harness) | A sharded service and a reproducible consistency failure |
-| Darwin and macOS | [M01](#M01%20%C2%B7%20macOS%20virtual%20memory%20monitor) | A macOS monitor and an annotated XNU call path |
-| Kernel testing and reliability | [K02](#K02%20%C2%B7%20Linux%20character%20device%20for%20system%20status%20snapshots) → [K04](#K04%20%C2%B7%20Linux%20kernel%20patch%20for%20per-CPU%20statistics) → [Q01](#Q01%20%C2%B7%20Linux%20kernel%20regression%20and%20rollback%20testing) | A release comparison and a recovery rehearsal |
+Choose the system you want to build next. You can start early if you already know a project’s prerequisites. Shared work counts in both specializations. For example, if you finish the scheduler simulator in [10](#10%20%C2%B7%20CPU%20scheduling%20policy%20simulator) under OS and Kernels, Systems Performance takes you straight to [A01](#A01%20%C2%B7%20CPU%20and%20SIMD%20optimization%20of%20a%20word%20counter). Networking and Systems Performance share the Linux monitor in [13](#13%20%C2%B7%20Linux%20process%2C%20TCP%20and%20scheduler%20monitor).
 
-Networking can begin after [12](#12%20%C2%B7%20Multi-client%20TCP%20echo%20server%20with%20message%20framing). Add [08](#08%20%C2%B7%20C%2B%2B%20resource%20management%20and%20binary%20record%20library) for packet analysis and [09](#09%20%C2%B7%20Parallel%20file%20search%20engine%20in%20C%2B%2B) for the HTTP server. Distributed systems starts with [S02](#S02%20%C2%B7%20Journaled%20key-value%20store%20with%20crash%20recovery), which requires [08](#08%20%C2%B7%20C%2B%2B%20resource%20management%20and%20binary%20record%20library) and [12](#12%20%C2%B7%20Multi-client%20TCP%20echo%20server%20with%20message%20framing). Both the journal and replication projects are prerequisites for consensus. Compare the native CPU track with Darwin if you use Apple silicon. The exception trace [K04b](#K04b%20%C2%B7%20Trace%20ARM64%20exceptions%20and%20interrupts%20in%20QEMU%20%C2%B7%20Optional) follows the Linux guest build [K04a](#K04a%20%C2%B7%20Build%20and%20boot%20an%20ARM64%20Linux%20kernel%20in%20QEMU).
+| Specialization | Work to practice | Projects | Portfolio example |
+| --- | --- | --- | --- |
+| OS and Kernels | Implement scheduling policies, trace xv6 system calls and build Linux device drivers. | [10](#10%20%C2%B7%20CPU%20scheduling%20policy%20simulator) → [11](#11%20%C2%B7%20Process%20monitoring%20and%20scheduling%20in%20xv6) → [K01](#K01%20%C2%B7%20Buddy%20and%20slab%20allocator%20simulator) → [S01](#S01%20%C2%B7%20Block-based%20filesystem%20in%20a%20disk%20image) → [K02](#K02%20%C2%B7%20Linux%20character%20device%20for%20system%20status%20snapshots) → [K03](#K03%20%C2%B7%20Linux%20character%20driver%20with%20a%20shared%20byte%20queue) → [K04](#K04%20%C2%B7%20Linux%20kernel%20patch%20for%20per-CPU%20statistics) | Demonstrate safe driver removal with work pending and submit a kernel patch for local review. |
+| Networking | Build network protocols and diagnose why traffic stalls. | [N01](#N01%20%C2%B7%20Reliable%20file%20transfer%20over%20UDP) → [N02](#N02%20%C2%B7%20Offline%20packet%20capture%20and%20flow%20analyzer) → [N03](#N03%20%C2%B7%20Event-driven%20HTTP%2F1.1%20file%20server) → [13](#13%20%C2%B7%20Linux%20process%2C%20TCP%20and%20scheduler%20monitor) | Use a packet trace and queue measurements to explain how your HTTP server handles a slow client. |
+| Distributed Systems | Replicate and partition data while preserving consistency across failures. | [S02](#S02%20%C2%B7%20Journaled%20key-value%20store%20with%20crash%20recovery) → [D01](#D01%20%C2%B7%20Primary-backup%20key-value%20replication) → [D02](#D02%20%C2%B7%20Raft%20consensus%20for%20a%20replicated%20key-value%20store) → [D03](#D03%20%C2%B7%20Sharded%20key-value%20store%20with%20range%20migration) → [D04](#D04%20%C2%B7%20Deterministic%20distributed%20systems%20test%20harness) | Replay a leader failure and check whether the observed reads and writes form a legal history. |
+| Systems Performance | Measure how memory access, instruction choice and CPU scheduling affect a workload. | [10](#10%20%C2%B7%20CPU%20scheduling%20policy%20simulator) → [A01](#A01%20%C2%B7%20CPU%20and%20SIMD%20optimization%20of%20a%20word%20counter) → [13](#13%20%C2%B7%20Linux%20process%2C%20TCP%20and%20scheduler%20monitor) | Compare scalar and SIMD code, then use a trace to distinguish CPU delay from a blocked server. |
+
+### Optional projects by specialization
+
+- **macOS systems work** — In OS and Kernels, follow [11](#11%20%C2%B7%20Process%20monitoring%20and%20scheduling%20in%20xv6) with [M01](#M01%20%C2%B7%20macOS%20virtual%20memory%20monitor) on a Mac. Build a memory monitor using Mach, Dispatch and XPC. Trace a file read through XNU.
+- **Kernel validation** — After [K04](#K04%20%C2%B7%20Linux%20kernel%20patch%20for%20per-CPU%20statistics), reuse the Foundation TCP service from [12](#12%20%C2%B7%20Multi-client%20TCP%20echo%20server%20with%20message%20framing). In [Q01](#Q01%20%C2%B7%20Linux%20kernel%20regression%20and%20rollback%20testing), compare two kernels under the same workload and demonstrate rollback. The ARM64 exception trace [K04b](#K04b%20%C2%B7%20Trace%20ARM64%20exceptions%20and%20interrupts%20in%20QEMU%20%C2%B7%20Optional) follows the kernel compilation and boot exercise in [K04a](#K04a%20%C2%B7%20Build%20and%20boot%20an%20ARM64%20Linux%20kernel%20in%20QEMU).
+- **Storage systems** — The OS track uses [S01](#S01%20%C2%B7%20Block-based%20filesystem%20in%20a%20disk%20image) to study inodes and blocks. Distributed systems learners can add it before [S02](#S02%20%C2%B7%20Journaled%20key-value%20store%20with%20crash%20recovery) for filesystem practice, or start the journal with the file owner from [08](#08%20%C2%B7%20C%2B%2B%20resource%20management%20and%20binary%20record%20library). For a storage-focused portfolio, show which writes survive a crash.
 
 ### Progress and shortcuts
 
-On the site, choose Foundation and a stage, or select a specialization. **Continue** follows that path. **Browse** lets you open any project directly. Use `open 05e` for the allocator interface, `/` to search and `help` for commands. Optional builds are always available in the project list. They do not hold up the next required build. For familiar work, demonstrate the expected behavior with your own code and mark it complete, or jump ahead and leave it unfinished. The latter stays visible as unfinished work. Use **Copy link** to share a build without sharing progress. Progress and bookmarks are stored in the current browser.
+On the site, choose Foundation or a specialization. **Continue** resumes the first unfinished required exercise. In a guided path, **Next** skips completed work and optional exercises. **Browse** lets you open any project directly. Use `open 05e` for the allocator interface, `/` to search and `help` for commands. Optional projects and exercises stay accessible and do not count toward the required sequence. For familiar work, demonstrate the expected behavior with your own code and mark it complete, or jump ahead and leave it unfinished. The latter stays visible as unfinished work. Use **Copy link** to share an exercise without sharing progress. Guest progress and bookmarks stay in this browser. Sign in to sync them across devices or to leave a public comment on an exercise. You can copy guest progress into your account.
+
+### Knowledge checks and daily review
+
+On the website, open **Knowledge check** under a Foundation concept. Answer before revealing the expected result. Read the explanation, compare it with the common misconception and revisit the linked reading if necessary. Choose **Missed it**, **Unsure** or **Got it** to tell the site how soon to ask again. These questions are optional.
+
+Select **Review** for one to five questions each day. Missed questions return after one day and uncertain ones after two. Successful recall increases the interval. Use **Needs practice** to revisit a difficult topic sooner. Your ratings guide review. Written answers stay on the page.
 
 ### Pacing a study session
 
-Pick one visible result, such as reading a split header without losing bytes. For a two-hour session, spend ten minutes reproducing the starting state, eighty building, twenty testing one failure and ten recording the result. Break a longer build across sessions. Save the build code, date, commit, observed behavior and next failing case. For example, “12d reads a split header. Two frames in one read lose the second payload. Resume with that fixture.”
+Pick one visible result, such as reading a split header without losing bytes. For a two-hour session, spend ten minutes reproducing the starting state, eighty building, twenty testing one failure and ten recording the result. Split a longer exercise across sessions. Save the exercise code, date, commit, observed behavior and next failing case. For example, “12d reads a split header. Two frames in one read lose the second payload. Resume with that fixture.”
 
 ### Portfolio and interview readiness
 
-After the allocator library, explain an ownership contract and diagnose a failed allocation. After the parallel search engine, demonstrate a shutdown bug with a one-slot queue and explain why the fix works. Start applying when you can build, debug and explain a substantial project relevant to the role. Keep learning while you apply.
+After the buffer library, explain an ownership contract and diagnose a failed allocation. After the parallel search engine, demonstrate a shutdown bug with a one-slot queue and explain why the fix works. Start applying when you can build, debug and explain a substantial project relevant to the role. Keep learning while you apply.
 
 Choose two projects to polish. Keep a clean build command, a design sketch, a regression test and one short write-up with measurements or an annotated trace. For networking, show a slow-reader investigation. For kernel work, bring an xv6 change and a tested Linux patch. Explain the evidence behind the fix and what it cannot guarantee.
 
@@ -82,68 +95,58 @@ Practice a small problem away from your project periodically. Start with array b
 
 ## Projects
 
-### Foundation · C and Unix
+### Foundation · C and data structures
 
 - [01 · Unix command-line utilities in C](#01%20%C2%B7%20Unix%20command-line%20utilities%20in%20C)
 - [02 · C byte buffers and text parsing](#02%20%C2%B7%20C%20library%20for%20byte%20buffers%20and%20text%20parsing)
 - [03 · Least recently used (LRU) cache](#03%20%C2%B7%20Least%20recently%20used%20%28LRU%29%20cache%20in%20C)
-- [04 · Unix shell and job control](#04%20%C2%B7%20Unix%20shell%20with%20pipelines%20and%20job%20control)
+
+### Foundation · Processes, memory and IPC
+
+- [04 · Unix shell and pipelines](#04%20%C2%B7%20Unix%20shell%20with%20pipelines%20and%20job%20control)
 - [05 · Memory allocators in C](#05%20%C2%B7%20Memory%20allocator%20library%20in%20C)
-
-### Foundation · Machine and OS
-
 - [06 · Virtual memory simulator](#06%20%C2%B7%20Virtual%20memory%20and%20page%20replacement%20simulator)
 - [07 · Publish-subscribe message broker](#07%20%C2%B7%20Local%20publish-subscribe%20message%20broker)
+
+### Foundation · C++, concurrency and TCP
+
 - [08 · C++ binary record library](#08%20%C2%B7%20C%2B%2B%20resource%20management%20and%20binary%20record%20library)
 - [09 · Parallel file search in C++](#09%20%C2%B7%20Parallel%20file%20search%20engine%20in%20C%2B%2B)
+- [12 · Multi-client TCP echo server](#12%20%C2%B7%20Multi-client%20TCP%20echo%20server%20with%20message%20framing)
+
+### Specialization · OS and Kernels
+
 - [10 · CPU scheduling simulator](#10%20%C2%B7%20CPU%20scheduling%20policy%20simulator)
 - [11 · xv6 process monitor](#11%20%C2%B7%20Process%20monitoring%20and%20scheduling%20in%20xv6)
-
-### Foundation · Network and performance
-
-- [12 · Multi-client TCP echo server](#12%20%C2%B7%20Multi-client%20TCP%20echo%20server%20with%20message%20framing)
-- [13 · Linux performance monitor](#13%20%C2%B7%20Linux%20process%2C%20TCP%20and%20scheduler%20monitor)
-
-### Track · Networking
-
-- [N01 · Reliable UDP file transfer](#N01%20%C2%B7%20Reliable%20file%20transfer%20over%20UDP)
-- [N02 · Offline packet and flow analyzer](#N02%20%C2%B7%20Offline%20packet%20capture%20and%20flow%20analyzer)
-- [N03 · Event-driven HTTP server](#N03%20%C2%B7%20Event-driven%20HTTP%2F1.1%20file%20server)
-
-### Track · Linux kernel and drivers
-
 - [K01 · Buddy and slab allocator simulator](#K01%20%C2%B7%20Buddy%20and%20slab%20allocator%20simulator)
 - [S01 · Disk image filesystem](#S01%20%C2%B7%20Block-based%20filesystem%20in%20a%20disk%20image)
 - [K02 · Linux status character device](#K02%20%C2%B7%20Linux%20character%20device%20for%20system%20status%20snapshots)
 - [K03 · Linux byte queue driver](#K03%20%C2%B7%20Linux%20character%20driver%20with%20a%20shared%20byte%20queue)
 - [K04 · Linux per-CPU statistics patch](#K04%20%C2%B7%20Linux%20kernel%20patch%20for%20per-CPU%20statistics)
+- [M01 · macOS virtual memory monitor](#M01%20%C2%B7%20macOS%20virtual%20memory%20monitor) · Optional
+- [Q01 · Linux kernel regression testing](#Q01%20%C2%B7%20Linux%20kernel%20regression%20and%20rollback%20testing) · Optional
 
-### Track · Architecture and optimization
+### Specialization · Networking
 
-- [A01 · SIMD word counter optimization](#A01%20%C2%B7%20CPU%20and%20SIMD%20optimization%20of%20a%20word%20counter)
+- [N01 · Reliable UDP file transfer](#N01%20%C2%B7%20Reliable%20file%20transfer%20over%20UDP)
+- [N02 · Offline packet and flow analyzer](#N02%20%C2%B7%20Offline%20packet%20capture%20and%20flow%20analyzer)
+- [N03 · Event-driven HTTP server](#N03%20%C2%B7%20Event-driven%20HTTP%2F1.1%20file%20server)
+- [13 · Linux performance monitor](#13%20%C2%B7%20Linux%20process%2C%20TCP%20and%20scheduler%20monitor)
 
-### Track · Storage and filesystems
-
-- [S01 · Disk image filesystem](#S01%20%C2%B7%20Block-based%20filesystem%20in%20a%20disk%20image)
-- [S02 · Journaled key-value store](#S02%20%C2%B7%20Journaled%20key-value%20store%20with%20crash%20recovery)
-
-### Track · Distributed systems
+### Specialization · Distributed Systems
 
 - [S02 · Journaled key-value store](#S02%20%C2%B7%20Journaled%20key-value%20store%20with%20crash%20recovery)
 - [D01 · Primary-backup replication](#D01%20%C2%B7%20Primary-backup%20key-value%20replication)
 - [D02 · Raft key-value store](#D02%20%C2%B7%20Raft%20consensus%20for%20a%20replicated%20key-value%20store)
 - [D03 · Sharding and range migration](#D03%20%C2%B7%20Sharded%20key-value%20store%20with%20range%20migration)
 - [D04 · Distributed fault simulation](#D04%20%C2%B7%20Deterministic%20distributed%20systems%20test%20harness)
+- [S01 · Disk image filesystem](#S01%20%C2%B7%20Block-based%20filesystem%20in%20a%20disk%20image) · Optional
 
-### Track · Darwin and macOS
+### Specialization · Systems Performance
 
-- [M01 · macOS virtual memory monitor](#M01%20%C2%B7%20macOS%20virtual%20memory%20monitor)
-
-### Track · Kernel testing and reliability
-
-- [K02 · Linux status character device](#K02%20%C2%B7%20Linux%20character%20device%20for%20system%20status%20snapshots)
-- [K04 · Linux per-CPU statistics patch](#K04%20%C2%B7%20Linux%20kernel%20patch%20for%20per-CPU%20statistics)
-- [Q01 · Linux kernel regression testing](#Q01%20%C2%B7%20Linux%20kernel%20regression%20and%20rollback%20testing)
+- [10 · CPU scheduling simulator](#10%20%C2%B7%20CPU%20scheduling%20policy%20simulator)
+- [A01 · SIMD word counter optimization](#A01%20%C2%B7%20CPU%20and%20SIMD%20optimization%20of%20a%20word%20counter)
+- [13 · Linux performance monitor](#13%20%C2%B7%20Linux%20process%2C%20TCP%20and%20scheduler%20monitor)
 
 ---
 
@@ -1296,22 +1299,25 @@ At capacity two, `put a 1`, `put b 2`, `get a`, `put c 3` evicts `b`. A later `g
 
 ## 04 · Unix shell with pipelines and job control
 
-**Path** — Foundation  
+**Path** — Foundation
+
+**Environment** — Linux
+
 **Builds on** — [01](#01%20%C2%B7%20Unix%20command-line%20utilities%20in%20C) · [02](#02%20%C2%B7%20C%20library%20for%20byte%20buffers%20and%20text%20parsing)
 
-Build a program that reads commands, launches other programs, connects them with pipes and manages running jobs. Finish by tracing what happens when someone types `ls`.
+Build a shell that starts programs, redirects input and output and connects processes with pipes. Trace what happens when someone types `ls | wc -l`.
 
-**First pass** — Reach foreground pipelines first. Save full terminal job control for an OS-focused pass.
+**First pass** — Follow 04a through 04e, inspect a process in 04g and finish the foreground shell. Return to 04f for terminal job control, 04h for filesystem tracing or 04i for syntax trees.
 
 - [04a · Launch and wait for a child process with `fork` and `exec`](#04a%20%C2%B7%20Launch%20and%20wait%20for%20a%20child%20process%20with%20fork%20and%20exec)
 - [04b · Redirect file descriptors with `dup2`](#04b%20%C2%B7%20Redirect%20file%20descriptors%20with%20dup2)
 - [04c · Connect two child processes with a Unix pipe](#04c%20%C2%B7%20Connect%20two%20child%20processes%20with%20a%20Unix%20pipe)
 - [04d · Parse shell commands, pipelines and redirections](#04d%20%C2%B7%20Parse%20shell%20commands%2C%20pipelines%20and%20redirections)
 - [04e · Implement shell built-ins for directories and environment variables](#04e%20%C2%B7%20Implement%20shell%20built-ins%20for%20directories%20and%20environment%20variables)
-- [04f · Implement foreground and background job control](#04f%20%C2%B7%20Implement%20foreground%20and%20background%20job%20control)
+- [04f · Implement foreground and background job control · Optional](#04f%20%C2%B7%20Implement%20foreground%20and%20background%20job%20control%20%C2%B7%20Optional)
 - [04g · Inspect ELF loading and process memory maps on Linux](#04g%20%C2%B7%20Inspect%20ELF%20loading%20and%20process%20memory%20maps%20on%20Linux)
-- [04h · Trace directory enumeration and path lookup in `ls`](#04h%20%C2%B7%20Trace%20directory%20enumeration%20and%20path%20lookup%20in%20ls)
-- [04i · Build a shell syntax tree from postfix tokens](#04i%20%C2%B7%20Build%20a%20shell%20syntax%20tree%20from%20postfix%20tokens)
+- [04h · Trace directory enumeration and path lookup in `ls` · Optional](#04h%20%C2%B7%20Trace%20directory%20enumeration%20and%20path%20lookup%20in%20ls%20%C2%B7%20Optional)
+- [04i · Build a shell syntax tree from postfix tokens · Optional](#04i%20%C2%B7%20Build%20a%20shell%20syntax%20tree%20from%20postfix%20tokens%20%C2%B7%20Optional)
 - **[04 final · Combine shell built-ins, redirection and pipelines in `msh`](#04%20final%20%C2%B7%20Combine%20shell%20built-ins%2C%20redirection%20and%20pipelines%20in%20msh)**
 
 **Read and investigate** — Trace a pipe in [dash · eval.c](https://git.kernel.org/pub/scm/utils/dash/dash.git/tree/src/eval.c). On a local copy of your shell, leave one writer open. Use `strace -f` and the descriptor list to identify which process prevents EOF. Save the repaired case as a timeout test.
@@ -1551,7 +1557,7 @@ Build a small prompt that recognizes `cd`, `pwd`, `set NAME VALUE`, `get NAME` a
 
 <a id="build-shell-manage-foreground-and-background-jobs" data-legacy="3f"></a>
 
-### 04f · Implement foreground and background job control
+### 04f · Implement foreground and background job control · Optional
 
 **Platform** — Linux · C17 and POSIX
 
@@ -1591,7 +1597,7 @@ Start `sleep 30`. Ctrl-Z stops the job. `bg` resumes it, `fg` brings it back and
 
 5. **Pseudoterminals and shell sessions**
 
-   A terminal emulator and a shell can communicate through a pair of devices called a pseudoterminal. The shell uses the side that behaves like a terminal. You can use an ordinary terminal window for this build.  
+   A terminal emulator and a shell can communicate through a pair of devices called a pseudoterminal. The shell uses the side that behaves like a terminal. You can use an ordinary terminal window for this exercise.\
    **Book** — *The Linux Programming Interface* · §§64.2–64.4, p. 1380  
    **Also** — [pty(7)](https://man7.org/linux/man-pages/man7/pty.7.html)
 
@@ -1621,7 +1627,7 @@ Add a small target program that prints the addresses of an initialized writable 
 
 #### Expected behavior
 
-Start `sleep 60` in the background. For a dynamically linked `sleep`, print its executable range and filename from `/proc/PID/maps`. Compare the permissions and file offset with a segment listed by `readelf -l`.
+Start `sleep 60` in the background using your usual terminal shell. For a dynamically linked `sleep`, print its executable range and filename from `/proc/PID/maps`. Compare the permissions and file offset with a segment listed by `readelf -l`.
 
 #### Concepts to learn
 
@@ -1657,7 +1663,7 @@ Start `sleep 60` in the background. For a dynamically linked `sleep`, print its 
 
 <a id="build-shell-list-a-directory-and-trace-ls" data-legacy="3h"></a>
 
-### 04h · Trace directory enumeration and path lookup in `ls`
+### 04h · Trace directory enumeration and path lookup in `ls` · Optional
 
 **Platform** — Linux · C17 and POSIX
 
@@ -1703,7 +1709,7 @@ In a directory containing `notes` and `src/`, report a file and a directory. Loc
 
 <a id="build-shell-turn-a-command-stream-into-a-syntax-tree" data-legacy="3i"></a>
 
-### 04i · Build a shell syntax tree from postfix tokens
+### 04i · Build a shell syntax tree from postfix tokens · Optional
 
 **Platform** — macOS or Linux · C17
 
@@ -1743,11 +1749,11 @@ The input `list filter | count &&` prints `((list | filter) && count)`. Reject `
 
 #### Description
 
-Build `msh`. Combine the prompt, parser, launcher, redirection and pipelines. First support `cd`, `pwd`, `set`, `get` and `exit` on foreground commands. For the job-control extension, add `jobs`, `bg` and `fg` after 04f. Add a trace mode showing the process IDs and pipe ends for each stage. Follow one run of `ls` from the command line through program loading, directory reads and output. Use 04g and 04h to interpret a system trace.
+Build `msh`. Combine the prompt, parser, launcher, redirection and pipelines. First support `cd`, `pwd`, `set`, `get` and `exit` on foreground commands. For the job-control extension, add `jobs`, `bg` and `fg` after 04f. Add a trace mode showing the process IDs and pipe ends for each stage. Trace a run of `ls | wc -l` and identify each child, the program it loads and the pipe ends it keeps. Use 04g to recognize the loader in the trace.
 
 Use the token tags to distinguish redirections from arguments and the callback table for built-ins. After a failed redirection, the next command should still use the terminal. Release temporary parsing storage even on this path.
 
-Check a three-command pipeline against the plan printed from the equivalent postfix input in 04i. Executing conditional lists is optional.
+If you completed 04h, locate the directory reads in the trace. If you completed 04i, compare a three-command pipeline with the plan printed from the equivalent postfix input.
 
 #### Expected behavior
 
@@ -1769,7 +1775,7 @@ In a directory containing three ordinary files with simple names, `ls | wc -l` p
 
 3. **Pipeline process and descriptor ownership**
 
-   Every stage of one interactive job belongs to the same process group. Only the foreground job should receive terminal input.  
+   Each child keeps the descriptors for its own input and output. For the job-control extension, put all stages of a pipeline in one process group and give terminal input to the foreground group.\
    **Book** — *The Linux Programming Interface* · §34.7.2, p. 717 · §44.4, p. 899  
    **Also** — [setpgid(2)](https://man7.org/linux/man-pages/man2/setpgid.2.html), [tcsetpgrp(3)](https://man7.org/linux/man-pages/man3/tcsetpgrp.3.html), [Kerrisk · pipe_ls_wc.c](https://man7.org/tlpi/code/online/dist/pipes/pipe_ls_wc.c.html)
 
@@ -1807,7 +1813,8 @@ In a directory containing three ordinary files with simple names, `ls | wc -l` p
 
 ## 05 · Memory allocator library in C
 
-**Path** — Foundation  
+**Path** — Foundation
+
 **Builds on** — [02](#02%20%C2%B7%20C%20library%20for%20byte%20buffers%20and%20text%20parsing) · [03](#03%20%C2%B7%20Least%20recently%20used%20%28LRU%29%20cache%20in%20C)
 
 Build three ways to hand out memory. Use an arena for data discarded together, a pool for equal-sized objects and a free list for different sizes. Start by controlling where an allocation begins.
@@ -2098,7 +2105,7 @@ Use regions large enough for both requests including padding. Also try the faile
 
 3. **Allocator capabilities, ownership and lifetime**
 
-   Use an absent release callback to mean that only the owner can reclaim storage in bulk. The array may release its own blocks through the originating instance when supported. It must never reset a shared arena. The table and state must outlive the array and any outstanding allocations. Count individual releases before destroying the array. Successful growth should produce one with the free list and zero with the arena. The pool in the next build needs an exact size and an alignment limit.  
+   Use an absent release callback to mean that only the owner can reclaim storage in bulk. The array may release its own blocks through the originating instance when supported. It must never reset a shared arena. The table and state must outlive the array and any outstanding allocations. Count individual releases before destroying the array. Successful growth should produce one with the free list and zero with the arena. The pool in the next mini-project needs an exact size and an alignment limit.\
    **Book** — *C Interfaces and Implementations* · §§5.1, 6.1  
    **Also** — [Hanson · arena interface](https://raw.githubusercontent.com/drh/cii/master/include/arena.h), [Pool allocation](https://www.gingerbill.org/article/2019/02/16/memory-allocation-strategies-004/)
 
@@ -2166,8 +2173,11 @@ After processing `red red` and resetting the temporary arena, the saved record s
 
 ## 06 · Virtual memory and page replacement simulator
 
-**Path** — Foundation  
-**Builds on** — [03](#03%20%C2%B7%20Least%20recently%20used%20%28LRU%29%20cache%20in%20C) · [05](#05%20%C2%B7%20Memory%20allocator%20library%20in%20C)
+**Path** — Foundation
+
+**Environment** — Linux for 06d
+
+**Builds on** — [03](#03%20%C2%B7%20Least%20recently%20used%20%28LRU%29%20cache%20in%20C) · [04](#04%20%C2%B7%20Unix%20shell%20with%20pipelines%20and%20job%20control) · [05](#05%20%C2%B7%20Memory%20allocator%20library%20in%20C)
 
 A program refers to memory using numbers called virtual addresses. The processor and operating system map them to physical memory. Build a simulator that explains where each access goes and why some accesses must wait or fail.
 
@@ -2343,6 +2353,8 @@ Read two bytes on page 1. The first lookup misses and the second hits. Remap pag
 #### Description
 
 Reserve memory on Linux and compare what the system reports before and after writing to each page. Create a child process, let it change alternate pages and inspect what the parent sees. Repeat with shared memory.
+
+Reuse the child process from [04a](#04a%20%C2%B7%20Launch%20and%20wait%20for%20a%20child%20process%20with%20fork%20and%20exec) and the pipe setup from [04c](#04c%20%C2%B7%20Connect%20two%20child%20processes%20with%20a%20Unix%20pipe). This time the child keeps running the same program. Create both pipes before the fork and close the unused ends in each process.
 
 Initialize one byte on each of four pages before `fork`. Use two pipes for a request and reply handshake before and after the child writes pages 0 and 2. While both processes are alive, compare byte values at the same virtual addresses and inspect the matching ranges in `maps` and `smaps`. Let the child exit and collect its status. Run again with a shared anonymous mapping.
 
@@ -2578,12 +2590,15 @@ Map pages 1 through 3 and leave page 4 unmapped. Access to page 4 must fail with
 
 ## 07 · Local publish-subscribe message broker
 
-**Path** — Foundation  
-**Builds on** — [02](#02%20%C2%B7%20C%20library%20for%20byte%20buffers%20and%20text%20parsing) · [04](#04%20%C2%B7%20Unix%20shell%20with%20pipelines%20and%20job%20control)
+**Path** — Foundation
+
+**Environment** — Linux
+
+**Builds on** — [02](#02%20%C2%B7%20C%20library%20for%20byte%20buffers%20and%20text%20parsing) · [04](#04%20%C2%B7%20Unix%20shell%20with%20pipelines%20and%20job%20control) · [06](#06%20%C2%B7%20Virtual%20memory%20and%20page%20replacement%20simulator)
 
 Build a program that receives messages and forwards each one to people listening to a named topic. Use several processes on one machine to explore interprocess communication (IPC).
 
-**First pass** — Use the same bounded buffer policy for the broker and later servers.
+**First pass** — Start the programs in separate terminals. Use local sockets for messages and the shared mapping idea from 06d for traffic counters. Limit each subscriber’s queue.
 
 - [07a · Control a worker process with POSIX signals](#07a%20%C2%B7%20Control%20a%20worker%20process%20with%20POSIX%20signals)
 - [07b · Exchange a record through POSIX shared memory](#07b%20%C2%B7%20Exchange%20a%20record%20through%20POSIX%20shared%20memory)
@@ -2731,11 +2746,11 @@ Send `red` and `blue` separately. The listener receives two distinct messages an
 
 #### Description
 
-Have a parent write numbered events into a shared array while a child reads them in order. Reuse the beginning when an index reaches the end. Make the writer wait for room and the reader wait for data.
+Have one process write numbered events into a shared array while a second process reads them in order. Start them separately using the shared memory object from 07b, or create a child process as in 04a. Reuse the beginning when an index reaches the end. Make the writer wait for room and the reader wait for data.
 
 #### Expected behavior
 
-With two slots, a third event must wait until the reader takes one. The child sees `1 2 3` in order.
+With two slots, a third event must wait until the reader takes one. The reader sees `1 2 3` in order.
 
 #### Concepts to learn
 
@@ -2825,11 +2840,11 @@ Two listeners follow `build` and one follows `music`. Publishing `build done` cr
 
 ## 08 · C++ resource management and binary record library
 
-**Path** — Foundation  
+**Path** — Foundation
 **Environment** — First C++20 project  
 **Builds on** — [01](#01%20%C2%B7%20Unix%20command-line%20utilities%20in%20C) · [02](#02%20%C2%B7%20C%20library%20for%20byte%20buffers%20and%20text%20parsing) · [05](#05%20%C2%B7%20Memory%20allocator%20library%20in%20C)
 
-Build a small library for inspecting binary records from files and memory. First wrap an operating system resource in an object. Then let the object manage cleanup so the parser can focus on data. Use a C++20 compiler and the standard library. This is the first C++ project. Start with the C resource contract you already know. Read about classes and destructors before writing the first owner. References, moves, views and templates follow in separate builds.
+Build a small library for inspecting binary records from files and memory. First wrap an operating system resource in an object. Then let the object manage cleanup so the parser can focus on data. Use a C++20 compiler and the standard library. This is the first C++ project. Start with the C resource contract you already know. Read about classes and destructors before writing the first owner. References, moves, views and templates follow in separate mini-projects.
 
 **First pass** — Keep the library small enough to reuse in the search engine. Allocation tuning is optional.
 
@@ -3028,7 +3043,7 @@ The same six bytes from 08d give two records and two payload bytes in both modes
    **Books** — *A Tour of C++* · §13.4 · *Effective Modern C++* · Items 31–32  
    **Also** — [Lambda expressions](https://en.cppreference.com/w/cpp/language/lambda.html)
 
-**Scope** — One abstract byte source with a read-only view and a virtual destructor. Use one exclusive owner. Compare with the allocator table from 05e.
+**Scope** — One abstract byte source with a read-only view and a virtual destructor. Use one exclusive owner. Compare virtual calls with the command table in 01 final and the allocator interface in 05e. Identify where each implementation stores its state.
 
 [Project 08](#08%20%C2%B7%20C%2B%2B%20resource%20management%20and%20binary%20record%20library) · [All projects](#Projects)
 
@@ -3149,20 +3164,20 @@ Both clients accept the same file and memory fixtures. A truncated final record 
 ## 09 · Parallel file search engine in C++
 
 **Path** — Foundation  
-**Builds on** — [07](#07%20%C2%B7%20Local%20publish-subscribe%20message%20broker) · [08](#08%20%C2%B7%20C%2B%2B%20resource%20management%20and%20binary%20record%20library)
+**Builds on** — [08](#08%20%C2%B7%20C%2B%2B%20resource%20management%20and%20binary%20record%20library)
 
 Start with a C++ program that searches one file. Then divide files among threads, independent paths of execution in the same process, and collect the results without losing matches.
 
-**First pass** — Use 09a and 09b as short integration exercises. Ship the locked queue version before trying 09g.
+**First pass** — Use 09a and 09b as short integration exercises. Complete the search with the locked queue from 09e. For the optional queue comparison in 09i, try 09g first.
 
 - [09a · Reverse input lines with `std::string` and `std::vector`](#09a%20%C2%B7%20Reverse%20input%20lines%20with%20std%3A%3Astring%20and%20std%3A%3Avector)
 - [09b · Search a text file with C++ streams and predicates](#09b%20%C2%B7%20Search%20a%20text%20file%20with%20C%2B%2B%20streams%20and%20predicates)
 - [09c · Implement a fixed-capacity circular queue with C++ templates](#09c%20%C2%B7%20Implement%20a%20fixed-capacity%20circular%20queue%20with%20C%2B%2B%20templates)
 - [09d · Compare mutexes and atomic counters across threads](#09d%20%C2%B7%20Compare%20mutexes%20and%20atomic%20counters%20across%20threads)
 - [09e · Synchronize a bounded work queue with condition variables](#09e%20%C2%B7%20Synchronize%20a%20bounded%20work%20queue%20with%20condition%20variables)
-- [09f · Compare mutexes and reader-writer locks on a shared index](#09f%20%C2%B7%20Compare%20mutexes%20and%20reader-writer%20locks%20on%20a%20shared%20index)
-- [09g · Implement a single-producer, single-consumer ring with atomics](#09g%20%C2%B7%20Implement%20a%20single-producer%2C%20single-consumer%20ring%20with%20atomics)
-- [09h · Find approximate word matches with edit distance](#09h%20%C2%B7%20Find%20approximate%20word%20matches%20with%20edit%20distance)
+- [09f · Compare mutexes and reader-writer locks on a shared index · Optional](#09f%20%C2%B7%20Compare%20mutexes%20and%20reader-writer%20locks%20on%20a%20shared%20index%20%C2%B7%20Optional)
+- [09g · Implement a single-producer, single-consumer ring with atomics · Optional](#09g%20%C2%B7%20Implement%20a%20single-producer%2C%20single-consumer%20ring%20with%20atomics%20%C2%B7%20Optional)
+- [09h · Find approximate word matches with edit distance · Optional](#09h%20%C2%B7%20Find%20approximate%20word%20matches%20with%20edit%20distance%20%C2%B7%20Optional)
 - [09i · Compare mutex and lock-free multi-producer queues · Optional](#09i%20%C2%B7%20Compare%20mutex%20and%20lock-free%20multi-producer%20queues%20%C2%B7%20Optional)
 - **[09 final · Search files in parallel with a worker pool and bounded queues](#09%20final%20%C2%B7%20Search%20files%20in%20parallel%20with%20a%20worker%20pool%20and%20bounded%20queues)**
 
@@ -3322,7 +3337,7 @@ Push A, B and C. Remove A and push D. The next three results are B, C and D even
 
 6. **Optional · static and dynamic dispatch in C, C++ and Zig**
 
-   Compare 05e with two ways to supply a queue’s storage. A C++ virtual call chooses an override through a base reference at run time. A template can take a storage type at compile time. In the linked Zig allocator, find `ptr` and `vtable` and match them to the C context and operations. Compare what each caller must keep alive. No Zig build is needed.  
+   Compare the C allocator interface from 05e with two ways to supply a C++ queue’s storage. A C++ virtual call chooses an override through a base reference at run time. A template can take a storage type at compile time. In the linked Zig allocator, find `ptr` and `vtable` and match them to the C context and operations. Compare what each caller must keep alive. No Zig build is needed.\
    **Book** — *A Tour of C++* · §§5.3–5.4, 7.2  
    **Also** — [Zig 0.14.1 · std.mem.Allocator](https://raw.githubusercontent.com/ziglang/zig/0.14.1/lib/std/mem/Allocator.zig), [C++ · virtual functions](https://en.cppreference.com/w/cpp/language/virtual.html)
 
@@ -3342,7 +3357,7 @@ Push A, B and C. Remove A and push D. The next three results are B, C and D even
 
 Start several threads and have each count events. Compare a shared counter protected by a lock, an atomic counter updated in one indivisible operation and separate counters combined at the end. Repeat just the atomic counter in a separate C program using POSIX threads and `<stdatomic.h>`. Compare its total after all threads finish.
 
-In the C version, compare two live threads with the two processes in 06d. Give each thread a local counter and a `_Thread_local` counter. Have each report their addresses and the address of the shared counter while both are alive. Compare changes only after synchronization.
+In the C version, start two threads in the same process. Give each thread a local counter and a `_Thread_local` counter. Have each report their addresses and the address of the shared counter while both are alive. Compare changes only after synchronization.
 
 Build a separate ThreadSanitizer version with `-fsanitize=thread -g` where supported. Compare the report with a synchronized version. Repeat the correct counter test with adjacent and separated per-thread counters. Keep total work fixed.
 
@@ -3408,15 +3423,15 @@ Four threads recording 1,000 events each must total 4,000. Optionally inspect a 
 
 10. **Linux tasks, threads and shared address spaces**
 
-   Linux schedules individual tasks. Threads in a process normally share an address space and descriptor table. Each thread has its own register state, stack and thread-local objects. Another thread can still access a live stack object through a valid pointer. Contrast this with the private pages in 06d. On Linux compare process IDs with thread IDs under `/proc/self/task`.  
-   **Books** — *The Linux Programming Interface* · §29.1 · *Linux Kernel Development* · Ch. 3, pp. 33–35  
-   **Also** — [pthreads(7)](https://man7.org/linux/man-pages/man7/pthreads.7.html), [clone(2)](https://man7.org/linux/man-pages/man2/clone.2.html), [gettid(2)](https://man7.org/linux/man-pages/man2/gettid.2.html)
+    Linux schedules individual tasks. Threads in a process normally share an address space and descriptor table. Each thread has its own register state, stack and thread-local objects. Another thread can still access a live stack object through a valid pointer. Separate processes normally have private address spaces. Compare this with the private and shared mappings you tested in 06d. On Linux compare process IDs with thread IDs under `/proc/self/task`.\
+    **Books** — *The Linux Programming Interface* · §29.1 · *Linux Kernel Development* · Ch. 3, pp. 33–35\
+    **Also** — [pthreads(7)](https://man7.org/linux/man-pages/man7/pthreads.7.html), [clone(2)](https://man7.org/linux/man-pages/man2/clone.2.html), [gettid(2)](https://man7.org/linux/man-pages/man2/gettid.2.html)
 
 11. **Coherence traffic and shared counter contention**
 
-   Cores can hold copies of a cache line. Writes to distinct counters in the same line can create coherence traffic even without a data race. Separate this cost from contention on one shared counter. Check your assumed line size and report measurements without assuming a speedup.  
-   **Book background** — *CS:APP* · §§6.4, 6.4.5  
-   **Also** — [Linux · false sharing](https://docs.kernel.org/kernel-hacking/false-sharing.html)
+    Cores can hold copies of a cache line. Writes to distinct counters in the same line can create coherence traffic even without a data race. Separate this cost from contention on one shared counter. Check your assumed line size and report measurements without assuming a speedup.\
+    **Book background** — *CS:APP* · §§6.4, 6.4.5\
+    **Also** — [Linux · false sharing](https://docs.kernel.org/kernel-hacking/false-sharing.html)
 
 **Scope** — Time only the safe versions. Compare per-thread counters placed next to each other with ones placed farther apart.
 
@@ -3478,7 +3493,7 @@ Close the queue with tickets 4 and 5 waiting. Each is processed exactly once. Ev
 
 <a id="build-search-compare-locks-for-a-shared-search-index"></a>
 
-### 09f · Compare mutexes and reader-writer locks on a shared index
+### 09f · Compare mutexes and reader-writer locks on a shared index · Optional
 
 **Platform** — Linux or macOS · C++20
 
@@ -3506,7 +3521,7 @@ Four readers and a writer observe only complete versions. A reader never sees a 
 
 <a id="build-search-pass-events-between-two-threads-without-a-mutex" data-legacy="8f"></a>
 
-### 09g · Implement a single-producer, single-consumer ring with atomics
+### 09g · Implement a single-producer, single-consumer ring with atomics · Optional
 
 **Platform** — macOS or Linux · C17 with POSIX threads and C++20
 
@@ -3558,7 +3573,7 @@ Pause the reader long enough to fill the ring. After it resumes, the received nu
 
 <a id="build-search-find-near-matches-with-edit-distance" data-legacy="8g"></a>
 
-### 09h · Find approximate word matches with edit distance
+### 09h · Find approximate word matches with edit distance · Optional
 
 **Platform** — macOS or Linux · C++20
 
@@ -3630,11 +3645,11 @@ Build `pfind needle file...`. Reuse the owners from 08 or the file class from 09
 
 Try 09h as an alternate matcher on short words. For the optional queue comparison in 09i, exchange work indexes into a stable list of filenames.
 
-Publish a consistent summary of counts at shutdown. If a live reader is useful, reuse your index and compare its results with a single-threaded run.
+Publish a consistent summary of counts at shutdown. Run the same files with one, two and four workers. Check that the matches agree regardless of output order. Repeat each run and report elapsed time and input bytes searched per second.
 
 #### Expected behavior
 
-If `a.txt` contains two matches and `b.txt` cannot be opened, print both matches, an error for `b.txt` and a total of 2.
+If `a.txt` contains two matches and `b.txt` cannot be opened, print both matches, an error for `b.txt` and a total of 2. Doubling the worker count must preserve that result. A speedup is optional.
 
 #### Concepts to learn
 
@@ -3662,6 +3677,12 @@ If `a.txt` contains two matches and `b.txt` cannot be opened, print both matches
    **Book** — *C++ Concurrency in Action* · §2.1.2 · §4.1.1  
    **Also** — [std::jthread](https://en.cppreference.com/w/cpp/thread/jthread), [OSTEP — Common concurrency problems](https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf)
 
+5. **Elapsed time and search throughput**
+
+   Measure the interval from the first queued file through the last reported result with a steady clock. Divide the bytes searched by that interval to get throughput. A worker waiting on an empty queue is blocked. A runnable worker is ready but may still be waiting for a CPU. Keep the output destination fixed and consider which stage limits the rate.\
+   **Book** — *Systems Performance* · §12.3.5, p. 662 · §12.3.9, p. 665\
+   **Also** — [C++ steady_clock](https://en.cppreference.com/w/cpp/chrono/steady_clock.html), [Benchmark guide](https://github.com/google/benchmark/blob/main/docs/user_guide.md)
+
 **Scope** — Use literal text and regular files. Start with a protected results queue from 09e. To use 09g instead, give each worker its own ring and the reporter sole responsibility for reading those rings. The memory limit must hold even when reporting is slow.
 
 [Project 09](#09%20%C2%B7%20Parallel%20file%20search%20engine%20in%20C%2B%2B) · [All projects](#Projects)
@@ -3672,7 +3693,8 @@ If `a.txt` contains two matches and `b.txt` cannot be opened, print both matches
 
 ## 10 · CPU scheduling policy simulator
 
-**Path** — Foundation  
+**Path** — OS and Kernels / Systems Performance
+
 **Builds on** — [09](#09%20%C2%B7%20Parallel%20file%20search%20engine%20in%20C%2B%2B)
 
 Build a simulator that decides which waiting task gets the processor next. Compare the effects of shorter turns, changing priorities and tasks waiting on locks.
@@ -3937,7 +3959,8 @@ A task wakes while another is running. Show whether it takes over immediately, c
 
 ## 11 · Process monitoring and scheduling in xv6
 
-**Path** — Foundation  
+**Path** — OS and Kernels
+
 **Environment** — QEMU · RISC-V  
 **Builds on** — [04](#04%20%C2%B7%20Unix%20shell%20with%20pipelines%20and%20job%20control) · [06](#06%20%C2%B7%20Virtual%20memory%20and%20page%20replacement%20simulator) · [10](#10%20%C2%B7%20CPU%20scheduling%20policy%20simulator)
 
@@ -4275,12 +4298,15 @@ A reader that starts before any data is available records a sleep. A task that s
 
 ## 12 · Multi-client TCP echo server with message framing
 
-**Path** — Foundation  
+**Path** — Foundation
+
+**Environment** — Linux · C17
+
 **Builds on** — [02](#02%20%C2%B7%20C%20library%20for%20byte%20buffers%20and%20text%20parsing) · [07](#07%20%C2%B7%20Local%20publish-subscribe%20message%20broker)
 
-Build two programs that talk over a network connection on one computer. A server listens for connections and a client initiates one. First send a greeting, then handle multiple clients without letting a slow one block the others.
+Move from the local sockets in 07c to a TCP connection on the same computer. Build a server that listens for connections and a client that initiates one. First send a greeting, then handle multiple clients without letting a slow one block the others.
 
-**First pass** — Make one framing and backpressure library. Save partial transfer tests for future servers.
+**First pass** — Reuse the buffer from 02 and the queue limits from 07. Practice backpressure by pausing reads when replies pile up. Save partial transfer tests for future servers.
 
 - [12a · Connect a TCP client and server over loopback](#12a%20%C2%B7%20Connect%20a%20TCP%20client%20and%20server%20over%20loopback)
 - [12b · Implement a single-client TCP echo server](#12b%20%C2%B7%20Implement%20a%20single-client%20TCP%20echo%20server)
@@ -4648,13 +4674,14 @@ While one client stalls, another still receives its `Hi` frame. When a sender cl
 
 ## 13 · Linux process, TCP and scheduler monitor
 
-**Path** — Foundation  
+**Path** — Networking / Systems Performance
+
 **Environment** — Linux  
-**Builds on** — [09](#09%20%C2%B7%20Parallel%20file%20search%20engine%20in%20C%2B%2B) · [10](#10%20%C2%B7%20CPU%20scheduling%20policy%20simulator) · [12](#12%20%C2%B7%20Multi-client%20TCP%20echo%20server%20with%20message%20framing)
+**Builds on** — [09](#09%20%C2%B7%20Parallel%20file%20search%20engine%20in%20C%2B%2B) · [12](#12%20%C2%B7%20Multi-client%20TCP%20echo%20server%20with%20message%20framing)
 
 Build a display for one network service. Compare a program that chooses to stop reading with a program that is ready but waiting for processor time.
 
-**First pass** — Use the TCP service and a saved trace if needed. Use 13d and 13e for networking or kernel work.
+**First pass** — A runnable thread is ready to execute but may be waiting for a CPU. Measure that wait with the TCP service and a saved trace if needed. Use 13d and 13e for networking or kernel work.
 
 - [13a · Sample Linux process CPU, memory and context switches](#13a%20%C2%B7%20Sample%20Linux%20process%20CPU%2C%20memory%20and%20context%20switches)
 - [13b · Measure TCP socket queues under receiver load](#13b%20%C2%B7%20Measure%20TCP%20socket%20queues%20under%20receiver%20load)
@@ -5025,7 +5052,8 @@ In a captured interval with unread bytes and long wake-to-run delays, show both 
 
 ## N01 · Reliable file transfer over UDP
 
-**Path** — Track · Networking  
+**Path** — Networking
+
 **Builds on** — [12](#12%20%C2%B7%20Multi-client%20TCP%20echo%20server%20with%20message%20framing)
 
 The User Datagram Protocol (UDP) sends individual messages called datagrams. They can go missing, arrive twice or arrive out of order. Build a file sender and receiver that recover from those events in a private test setup.
@@ -5301,7 +5329,8 @@ Drop chunk 2 and the final acknowledgement once each. Let a delayed reply from a
 
 ## N02 · Offline packet capture and flow analyzer
 
-**Path** — Track · Networking  
+**Path** — Networking
+
 **Builds on** — [08](#08%20%C2%B7%20C%2B%2B%20resource%20management%20and%20binary%20record%20library) · [12](#12%20%C2%B7%20Multi-client%20TCP%20echo%20server%20with%20message%20framing) · [N01](#N01%20%C2%B7%20Reliable%20file%20transfer%20over%20UDP)
 
 Read saved network traffic and reconstruct how a machine found an address and opened a TCP connection. Use your own small examples so you know what the capture should contain.
@@ -5661,7 +5690,8 @@ A saved exchange shows a name lookup, then the TCP opening messages `SYN`, `SYN-
 
 ## N03 · Event-driven HTTP/1.1 file server
 
-**Path** — Track · Networking  
+**Path** — Networking
+
 **Environment** — Linux · epoll  
 **Builds on** — [09](#09%20%C2%B7%20Parallel%20file%20search%20engine%20in%20C%2B%2B) · [12](#12%20%C2%B7%20Multi-client%20TCP%20echo%20server%20with%20message%20framing)
 
@@ -5785,7 +5815,7 @@ If `/` maps to a file containing five bytes, GET includes those bytes. HEAD repo
 
 #### Description
 
-Use Linux’s `epoll` interface to ask which pipes have data ready. Compare repeated notifications while data remains with notifications when a pipe changes from empty to readable. Close and reopen inputs during a batch of events.
+A pipe has a write descriptor and a read descriptor. Write bytes to one end and use Linux’s `epoll` interface to watch the read ends of several pipes for data. Compare repeated notifications while data remains with notifications when a pipe changes from empty to readable. Close and reopen inputs during a batch of events.
 
 #### Expected behavior
 
@@ -6025,12 +6055,13 @@ A slow file request is pending when a second client asks for a missing page. The
 
 ## K01 · Buddy and slab allocator simulator
 
-**Path** — Track · Linux kernel and drivers  
+**Path** — OS and Kernels
+
 **Builds on** — [05](#05%20%C2%B7%20Memory%20allocator%20library%20in%20C) · [06](#06%20%C2%B7%20Virtual%20memory%20and%20page%20replacement%20simulator)
 
 Model the other side of memory management. Start with a fixed supply of physical pages, give out groups of them and subdivide some groups into small reusable objects.
 
-**First pass** — Use two object sizes. Defer this simulator on the networking-first route.
+**First pass** — Use two object sizes. Track how many pages each object cache retains.
 
 - [K01a · Track physical page allocation with a bitmap](#K01a%20%C2%B7%20Track%20physical%20page%20allocation%20with%20a%20bitmap)
 - [K01b · Implement buddy allocation for contiguous pages](#K01b%20%C2%B7%20Implement%20buddy%20allocation%20for%20contiguous%20pages)
@@ -6219,12 +6250,13 @@ After returning an empty slab to the page allocator, a request for one page succ
 
 ## S01 · Block-based filesystem in a disk image
 
-**Path** — Track · Linux kernel and drivers / Storage and filesystems  
-**Builds on** — [03](#03%20%C2%B7%20Least%20recently%20used%20%28LRU%29%20cache%20in%20C) · [05](#05%20%C2%B7%20Memory%20allocator%20library%20in%20C)
+**Path** — OS and Kernels / Distributed Systems (optional)
+
+**Builds on** — [03](#03%20%C2%B7%20Least%20recently%20used%20%28LRU%29%20cache%20in%20C)
 
 Treat a regular file as a miniature disk. Store names, contents and information about free space so that the files can be found after your program exits.
 
-**First pass** — Use one image file. A writable B-tree and crash recovery can wait.
+**First pass** — Reuse the slot bitmap from 03c to mark free blocks in one image file. A writable B-tree and crash recovery can wait.
 
 - [S01a · Identify hard links by walking a directory tree](#S01a%20%C2%B7%20Identify%20hard%20links%20by%20walking%20a%20directory%20tree)
 - [S01b · Compare buffered file copying with memory-mapped copying](#S01b%20%C2%B7%20Compare%20buffered%20file%20copying%20with%20memory-mapped%20copying)
@@ -6460,7 +6492,8 @@ Store a file as `a`. Add name `b`, remove `a`, exit and retrieve `b`. Its bytes 
 
 ## K02 · Linux character device for system status snapshots
 
-**Path** — Track · Linux kernel and drivers / Kernel testing and reliability  
+**Path** — OS and Kernels
+
 **Environment** — Linux guest  
 **Builds on** — [11](#11%20%C2%B7%20Process%20monitoring%20and%20scheduling%20in%20xv6) · [09](#09%20%C2%B7%20Parallel%20file%20search%20engine%20in%20C%2B%2B)
 
@@ -6705,7 +6738,8 @@ Open A gets sequence 8 and B gets 9. Finishing A after opening B still returns t
 
 ## K03 · Linux character driver with a shared byte queue
 
-**Path** — Track · Linux kernel and drivers  
+**Path** — OS and Kernels
+
 **Environment** — Linux guest  
 **Builds on** — [K02](#K02%20%C2%B7%20Linux%20character%20device%20for%20system%20status%20snapshots)
 
@@ -6958,7 +6992,8 @@ With four slots holding `abcd`, a fifth byte must wait for room. Reading `ab` pe
 
 ## K04 · Linux kernel patch for per-CPU statistics
 
-**Path** — Track · Linux kernel and drivers / Kernel testing and reliability  
+**Path** — OS and Kernels
+
 **Environment** — ARM64 Linux guest  
 **Builds on** — [K02](#K02%20%C2%B7%20Linux%20character%20device%20for%20system%20status%20snapshots) · [11](#11%20%C2%B7%20Process%20monitoring%20and%20scheduling%20in%20xv6)
 
@@ -7261,7 +7296,8 @@ The enabled kernel exposes the report. The disabled one has no new file. Applyin
 
 ## A01 · CPU and SIMD optimization of a word counter
 
-**Path** — Track · Architecture and optimization  
+**Path** — Systems Performance
+
 **Environment** — Apple silicon or x86-64 Linux  
 **Builds on** — [01](#01%20%C2%B7%20Unix%20command-line%20utilities%20in%20C) · [05](#05%20%C2%B7%20Memory%20allocator%20library%20in%20C)
 
@@ -7562,13 +7598,14 @@ $ printf 'one two\n' | ./vwc
 
 ## M01 · macOS virtual memory monitor
 
-**Path** — Track · Darwin and macOS  
+**Path** — OS and Kernels (optional)
+
 **Environment** — macOS · Xcode  
-**Builds on** — [07](#07%20%C2%B7%20Local%20publish-subscribe%20message%20broker) · [09](#09%20%C2%B7%20Parallel%20file%20search%20engine%20in%20C%2B%2B) · [12](#12%20%C2%B7%20Multi-client%20TCP%20echo%20server%20with%20message%20framing) · [11](#11%20%C2%B7%20Process%20monitoring%20and%20scheduling%20in%20xv6)
+**Builds on** — [07](#07%20%C2%B7%20Local%20publish-subscribe%20message%20broker) · [09](#09%20%C2%B7%20Parallel%20file%20search%20engine%20in%20C%2B%2B) · [11](#11%20%C2%B7%20Process%20monitoring%20and%20scheduling%20in%20xv6)
 
 Investigate Darwin through a program you own. XNU combines Mach facilities for tasks, threads and memory with BSD interfaces for processes and files. Build a macOS app that reports its own activity and sends small summaries to a helper.
 
-**First pass** — Use a Mac for this track. Project N03 gives an optional comparison for event handling.
+**First pass** — Use a Mac for this optional project. Project N03 gives an optional comparison for event handling.
 
 - [M01a · Inspect Mach-O segments and load commands](#M01a%20%C2%B7%20Inspect%20Mach-O%20segments%20and%20load%20commands)
 - [M01b · Exchange Mach messages between threads](#M01b%20%C2%B7%20Exchange%20Mach%20messages%20between%20threads)
@@ -7779,7 +7816,7 @@ The app and service print different process IDs. Each request finishes once with
 
 2. **XPC service lifetime and interruption handling**
 
-   The system manages the helper’s lifetime. Distinguish interruption from permanent invalidation. Associate each completion with its connection and sample number and clear pending work on teardown. Singh describes older service concepts. Use Apple’s XPC API for this build.  
+   The system manages the helper’s lifetime. Distinguish interruption from permanent invalidation. Associate each completion with its connection and sample number and clear pending work on teardown. Singh describes older service concepts. Use Apple’s XPC API for this exercise.\
    **Book** — *Mac OS X Internals* · §§9.2, 9.4  
    **Also** — [Apple · XPC](https://developer.apple.com/documentation/xpc), [Apple · NSXPCConnection](https://developer.apple.com/documentation/foundation/nsxpcconnection)
 
@@ -7861,7 +7898,8 @@ Create and touch a temporary mapping, then release it. Compare the time series w
 
 ## S02 · Journaled key-value store with crash recovery
 
-**Path** — Track · Storage and filesystems / Distributed systems  
+**Path** — Distributed Systems
+
 **Builds on** — [08](#08%20%C2%B7%20C%2B%2B%20resource%20management%20and%20binary%20record%20library) · [12](#12%20%C2%B7%20Multi-client%20TCP%20echo%20server%20with%20message%20framing)
 
 Save values under names, rebuild the lookup table after a restart and shrink the data file without losing the newest values.
@@ -8123,7 +8161,8 @@ Run `kv put color red`, then `kv put color blue`. After compaction and restart, 
 
 ## D01 · Primary-backup key-value replication
 
-**Path** — Track · Distributed systems  
+**Path** — Distributed Systems
+
 **Builds on** — [S02](#S02%20%C2%B7%20Journaled%20key-value%20store%20with%20crash%20recovery)
 
 Keep two copies of a service’s data. Give the copies an order for applying updates, recover after a disconnection and avoid applying a client’s retry twice.
@@ -8289,7 +8328,7 @@ Delay a reply beyond the timeout. Count how many requests the client sends befor
 
 #### Description
 
-Reuse the framing, timeout and reconnect tests from the networking builds. Run two copies of the key-value store. Let the primary accept updates, give them increasing positions in the journal and send them to the follower. Reconnect after a failure, report how far behind the follower is and serve current reads from the primary.
+Reuse the framing, timeout and reconnect tests from the networking exercises. Run two copies of the key-value store. Let the primary accept updates, give them increasing positions in the journal and send them to the follower. Reconnect after a failure, report how far behind the follower is and serve current reads from the primary.
 
 #### Expected behavior
 
@@ -8337,7 +8376,8 @@ Drop a reply after a stored update. A retry returns the saved answer. Reconnect 
 
 ## D02 · Raft consensus for a replicated key-value store
 
-**Path** — Track · Distributed systems  
+**Path** — Distributed Systems
+
 **Builds on** — [D01](#D01%20%C2%B7%20Primary-backup%20key-value%20replication)
 
 Replace the fixed primary from Project D01 with a group that agrees on a log even when leadership changes. Use three local Raft nodes and a transport that can deliver, delay or drop messages on command. Keep the storage operations from S02.
@@ -8419,7 +8459,7 @@ Disconnect C. A and B commit `put red 1`. Reconnect C and resend the last append
    **Book** — *DDIA* · Ch. 9 · Total Order Broadcast  
    **Also** — [Raft paper · §5.4.2 and Figure 8](https://raft.github.io/raft.pdf)
 
-**Scope** — Keep the leader fixed in this build. Include a conflicting uncommitted suffix. Never truncate a committed entry. Include the leader’s commit position in heartbeats so an idle follower can catch up.
+**Scope** — Keep the leader fixed in this exercise. Include a conflicting uncommitted suffix. Never truncate a committed entry. Include the leader’s commit position in heartbeats so an idle follower can catch up.
 
 [Project D02](#D02%20%C2%B7%20Raft%20consensus%20for%20a%20replicated%20key-value%20store) · [All projects](#Projects)
 
@@ -8449,7 +8489,7 @@ An acknowledged earlier write survives. A write seen only by the old leader can 
 
 2. **Leader completeness and log freshness**
 
-   Compare last log terms first and indexes only on a tie. A higher election term alone does not imply a more complete log. Apply this rule on every vote request after combining the earlier builds.  
+   Compare last log terms first and indexes only on a tie. A higher election term alone does not imply a more complete log. Apply this rule on every vote request after combining the earlier mini-projects.\
    **Book** — *DDIA* · Ch. 9 · Fault-Tolerant Consensus  
    **Also** — [Raft paper · §§5.4.1–5.4.3](https://raft.github.io/raft.pdf)
 
@@ -8505,7 +8545,8 @@ Drop a successful reply, change leaders and repeat the request. The client gets 
 
 ## D03 · Sharded key-value store with range migration
 
-**Path** — Track · Distributed systems  
+**Path** — Distributed Systems
+
 **Builds on** — [D02](#D02%20%C2%B7%20Raft%20consensus%20for%20a%20replicated%20key-value%20store)
 
 A shard holds part of a dataset. A replica holds another copy of that part. Route keys across several independently replicated groups and observe how changing placement affects traffic.
@@ -8665,7 +8706,8 @@ After a move, every acknowledged key still reads back from its new owner. Adding
 
 ## D04 · Deterministic distributed systems test harness
 
-**Path** — Track · Distributed systems  
+**Path** — Distributed Systems
+
 **Builds on** — [D02](#D02%20%C2%B7%20Raft%20consensus%20for%20a%20replicated%20key-value%20store) · [D03](#D03%20%C2%B7%20Sharded%20key-value%20store%20with%20range%20migration)
 
 Turn the relay from D01c and the state machines from D02 into a controlled experiment. Preserve a short input that reproduces a failure even when running the experiment on another day.
@@ -8813,13 +8855,14 @@ Use a local test double that returns one stale read. Find and replay the violati
 
 ## Q01 · Linux kernel regression and rollback testing
 
-**Path** — Track · Kernel testing and reliability  
+**Path** — OS and Kernels (optional)
+
 **Environment** — ARM64 Linux guests  
 **Builds on** — [12](#12%20%C2%B7%20Multi-client%20TCP%20echo%20server%20with%20message%20framing) · [K04](#K04%20%C2%B7%20Linux%20kernel%20patch%20for%20per-CPU%20statistics)
 
 Use the same service and workload to compare a known working kernel with a candidate. Decide whether the evidence supports switching and show that the baseline can be restored.
 
-**First pass** — Use this for release engineering or kernel quality roles.
+**First pass** — Keep the workload fixed and write a release recommendation that another engineer can reproduce.
 
 - [Q01a · Automate Linux guest boot and kernel version checks](#Q01a%20%C2%B7%20Automate%20Linux%20guest%20boot%20and%20kernel%20version%20checks)
 - [Q01b · Generate a repeatable TCP service workload](#Q01b%20%C2%B7%20Generate%20a%20repeatable%20TCP%20service%20workload)
@@ -9088,9 +9131,9 @@ Further reading for the distributed path includes [van Steen and Tanenbaum · Di
 
 ### Technique and source index
 
-Each row links to builds that use the technique. A code followed by “final” opens the integrated project.
+Each row links to exercises that use the technique. A code ending in a lowercase letter opens a mini-project. A code ending in “final” opens the final project.
 
-| Technique | Builds | Source or reference |
+| Technique | Exercises | Source or reference |
 | --- | --- | --- |
 | Command dispatch and public interfaces | [01 final](#01%20final%20%C2%B7%20Combine%20seven%20Unix%20commands%20with%20a%20function%20pointer%20table) · [02 final](#02%20final%20%C2%B7%20Package%20libbytes%20and%20link%20a%20text-processing%20client) · [03b](#03b%20%C2%B7%20Count%20word%20frequencies%20with%20a%20hash%20table) · [04e](#04e%20%C2%B7%20Implement%20shell%20built-ins%20for%20directories%20and%20environment%20variables) | [Hanson · table callbacks](https://raw.githubusercontent.com/drh/cii/master/include/table.h) |
 | Embedded links and record lifetime | [03a](#03a%20%C2%B7%20Reorder%20a%20playlist%20with%20an%20intrusive%20linked%20list) · [03 final](#03%20final%20%C2%B7%20Combine%20a%20hash%20table%20and%20a%20recency%20list%20for%20LRU%20eviction) · [K02b](#K02b%20%C2%B7%20Manage%20dynamically%20allocated%20records%20in%20a%20Linux%20kernel%20list) · [K03c](#K03c%20%C2%B7%20Cancel%20delayed%20kernel%20work%20during%20module%20removal) | [Linux · lists](https://docs.kernel.org/core-api/list.html) · [Linux · kref](https://docs.kernel.org/core-api/kref.html) |
@@ -9098,7 +9141,7 @@ Each row links to builds that use the technique. A code followed by “final” 
 | Layout, effective type and aliasing | [05a](#05a%20%C2%B7%20Implement%20aligned%20allocation%20and%20deallocation) · [05c](#05c%20%C2%B7%20Implement%20a%20fixed-size%20object%20pool%20with%20a%20free%20list) · [05d](#05d%20%C2%B7%20Implement%20a%20first-fit%20allocator%20with%20block%20coalescing) · [A01b](#A01b%20%C2%B7%20Benchmark%20array%20access%20patterns%20and%20compiler%20optimizations) | *Modern C* · §§12.1–12.7 · [Clang · aliasing](https://clang.llvm.org/docs/UsersManual.html) |
 | Runtime polymorphism and templates | [05e](#05e%20%C2%B7%20Build%20a%20polymorphic%20allocator%20interface%20with%20function%20pointers) · [05 final](#05%20final%20%C2%B7%20Build%20a%20word%20index%20with%20arena%2C%20pool%20and%20free-list%20allocators) · [06e](#06e%20%C2%B7%20Compare%20FIFO%20and%20Clock%20page%20replacement) · [09c](#09c%20%C2%B7%20Implement%20a%20fixed-capacity%20circular%20queue%20with%20C%2B%2B%20templates) · [S01c](#S01c%20%C2%B7%20Implement%20block%20I%2FO%20on%20a%20disk%20image) | [Zig 0.14.1 · std.mem.Allocator](https://raw.githubusercontent.com/ziglang/zig/0.14.1/lib/std/mem/Allocator.zig) |
 | Flags and binary representation | [03c](#03c%20%C2%B7%20Allocate%20and%20reuse%20record%20slots%20with%20a%20bitmap) · [06b](#06b%20%C2%B7%20Implement%20two-level%20page%20table%20translation) · [12c](#12c%20%C2%B7%20Encode%20length-prefixed%20messages%20in%20network%20byte%20order) · [12d](#12d%20%C2%B7%20Decode%20partial%20and%20consecutive%20length-prefixed%20frames) | [Linux · include/linux/bitfield.h](https://raw.githubusercontent.com/torvalds/linux/master/include/linux/bitfield.h) |
-| Signals, atomics and memory barriers | [07a](#07a%20%C2%B7%20Control%20a%20worker%20process%20with%20POSIX%20signals) · [09d](#09d%20%C2%B7%20Compare%20mutexes%20and%20atomic%20counters%20across%20threads) · [09g](#09g%20%C2%B7%20Implement%20a%20single-producer%2C%20single-consumer%20ring%20with%20atomics) · [K03b](#K03b%20%C2%B7%20Implement%20blocking%20reads%20and%20polling%20with%20kernel%20wait%20queues) · [13d](#13d%20%C2%B7%20Simulate%20network%20receive%20interrupts%20and%20NAPI%20polling%20%C2%B7%20Optional) | [C11 draft · §§5.1.2.4, 7.17](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf) · [Linux · memory barriers](https://docs.kernel.org/core-api/wrappers/memory-barriers.html) |
+| Signals, atomics and memory barriers | [07a](#07a%20%C2%B7%20Control%20a%20worker%20process%20with%20POSIX%20signals) · [09d](#09d%20%C2%B7%20Compare%20mutexes%20and%20atomic%20counters%20across%20threads) · [09g](#09g%20%C2%B7%20Implement%20a%20single-producer%2C%20single-consumer%20ring%20with%20atomics%20%C2%B7%20Optional) · [K03b](#K03b%20%C2%B7%20Implement%20blocking%20reads%20and%20polling%20with%20kernel%20wait%20queues) · [13d](#13d%20%C2%B7%20Simulate%20network%20receive%20interrupts%20and%20NAPI%20polling%20%C2%B7%20Optional) | [C11 draft · §§5.1.2.4, 7.17](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf) · [Linux · memory barriers](https://docs.kernel.org/core-api/wrappers/memory-barriers.html) |
 | Calling conventions and optimization | [A01a](#A01a%20%C2%B7%20Call%20an%20ARM64%20or%20x86-64%20assembly%20routine%20from%20C) · [A01b](#A01b%20%C2%B7%20Benchmark%20array%20access%20patterns%20and%20compiler%20optimizations) · [A01c](#A01c%20%C2%B7%20Count%20matching%20bytes%20with%20Neon%20or%20SSE2%20intrinsics) | [Apple ARM64 ABI](https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms) · [LLVM vectorizers](https://llvm.org/docs/Vectorizers.html) |
 | Macros, inline functions and attributes | [01 final](#01%20final%20%C2%B7%20Combine%20seven%20Unix%20commands%20with%20a%20function%20pointer%20table) · [K01c](#K01c%20%C2%B7%20Implement%20a%20slab%20cache%20for%20fixed-size%20objects) · [K02a](#K02a%20%C2%B7%20Build%2C%20load%20and%20unload%20a%20Linux%20kernel%20module) · [K02b](#K02b%20%C2%B7%20Manage%20dynamically%20allocated%20records%20in%20a%20Linux%20kernel%20list) · [K04 final](#K04%20final%20%C2%B7%20Add%20a%20per-CPU%20procfs%20report%20to%20Linux%20and%20prepare%20a%20patch%20series) | [Linux · compiler dialect](https://docs.kernel.org/process/programming-language.html) · [Clang · attributes](https://clang.llvm.org/docs/AttributeReference.html) |
 | Kernel operation tables and callbacks | [K02c](#K02c%20%C2%B7%20Implement%20a%20read-only%20Linux%20character%20device) · [K03b](#K03b%20%C2%B7%20Implement%20blocking%20reads%20and%20polling%20with%20kernel%20wait%20queues) · [11b](#11b%20%C2%B7%20Add%20a%20per-process%20system%20call%20counter%20to%20xv6) · [K04d](#K04d%20%C2%B7%20Generate%20a%20procfs%20report%20with%20seq_file) | [Linux · VFS](https://docs.kernel.org/filesystems/vfs.html) · [Linux · seq_file](https://docs.kernel.org/filesystems/seq_file.html) |
@@ -9106,12 +9149,13 @@ Each row links to builds that use the technique. A code followed by “final” 
 | Linkage, pointer lifetime and recursion | [01 final](#01%20final%20%C2%B7%20Combine%20seven%20Unix%20commands%20with%20a%20function%20pointer%20table) · [02c](#02c%20%C2%B7%20Split%20delimited%20text%20into%20zero-copy%20field%20views) · [06f](#06f%20%C2%B7%20Implement%20virtual%20memory%20range%20lookup%20and%20updates) | *CS:APP* · §7.6 |
 | Process maps, fork and threads | [04g](#04g%20%C2%B7%20Inspect%20ELF%20loading%20and%20process%20memory%20maps%20on%20Linux) · [06d](#06d%20%C2%B7%20Measure%20page%20faults%20and%20copy-on-write%20after%20fork) · [09d](#09d%20%C2%B7%20Compare%20mutexes%20and%20atomic%20counters%20across%20threads) | *The Linux Programming Interface* · §24.2.2 |
 | ARM64 entry and protection faults | [A01a](#A01a%20%C2%B7%20Call%20an%20ARM64%20or%20x86-64%20assembly%20routine%20from%20C) · [K04b](#K04b%20%C2%B7%20Trace%20ARM64%20exceptions%20and%20interrupts%20in%20QEMU%20%C2%B7%20Optional) · [11c](#11c%20%C2%B7%20Map%20a%20read-only%20process%20ID%20page%20into%20xv6%20user%20space) | [Linux · ARM64 memory layout](https://docs.kernel.org/arch/arm64/memory.html) |
+| Throughput and elapsed time | [09 final](#09%20final%20%C2%B7%20Search%20files%20in%20parallel%20with%20a%20worker%20pool%20and%20bounded%20queues) · [13a](#13a%20%C2%B7%20Sample%20Linux%20process%20CPU%2C%20memory%20and%20context%20switches) · [A01 final](#A01%20final%20%C2%B7%20Implement%20and%20benchmark%20scalar%20and%20SIMD%20word%20counting) | *Systems Performance* · §12.3.5 · [C++ steady_clock](https://en.cppreference.com/w/cpp/chrono/steady_clock.html) |
 | Scheduling policy and lock ownership | [10b](#10b%20%C2%B7%20Simulate%20multilevel%20feedback%20queue%20scheduling) · [10c](#10c%20%C2%B7%20Measure%20Linux%20scheduler%20wakeup%20latency%20under%20CPU%20contention) · [10d](#10d%20%C2%B7%20Simulate%20priority%20inversion%20and%20priority%20inheritance) · [K03a](#K03a%20%C2%B7%20Implement%20device%20reads%20and%20writes%20for%20a%20single%20message) · [13c](#13c%20%C2%B7%20Trace%20scheduler%20wakeups%20and%20build%20a%20latency%20histogram) | [Linux · lock types](https://docs.kernel.org/locking/locktypes.html) |
 | Driver lifecycle and deferred execution | [K02c](#K02c%20%C2%B7%20Implement%20a%20read-only%20Linux%20character%20device) · [K03b](#K03b%20%C2%B7%20Implement%20blocking%20reads%20and%20polling%20with%20kernel%20wait%20queues) · [K03c](#K03c%20%C2%B7%20Cancel%20delayed%20kernel%20work%20during%20module%20removal) · [13e](#13e%20%C2%B7%20Trace%20Linux%20network%20interrupts%2C%20softirqs%20and%20NAPI%20%C2%B7%20Optional) | [Linux · generic IRQ handling](https://docs.kernel.org/core-api/genericirq.html) · [Linux · workqueues](https://docs.kernel.org/core-api/workqueue.html) |
 | DMA and receive bursts | [13d](#13d%20%C2%B7%20Simulate%20network%20receive%20interrupts%20and%20NAPI%20polling%20%C2%B7%20Optional) · [13e](#13e%20%C2%B7%20Trace%20Linux%20network%20interrupts%2C%20softirqs%20and%20NAPI%20%C2%B7%20Optional) · [13 final](#13%20final%20%C2%B7%20Correlate%20process%20samples%2C%20TCP%20queues%20and%20scheduler%20latency) | [Linux · DMA API guide](https://docs.kernel.org/core-api/dma-api-howto.html) · [Linux · NAPI](https://docs.kernel.org/networking/napi.html) |
 | C++ ownership, moves and resource cleanup | [08a](#08a%20%C2%B7%20Manage%20a%20file%20descriptor%20with%20a%20C%2B%2B%20RAII%20wrapper) · [08b](#08b%20%C2%B7%20Transfer%20byte%20buffer%20ownership%20with%20C%2B%2B%20move%20semantics) · [08c](#08c%20%C2%B7%20Read%20a%20memory-mapped%20file%20through%20a%20bounded%20view) · [N03e](#N03e%20%C2%B7%20Deliver%20worker%20results%20to%20an%20event%20loop%20with%20eventfd) | *Effective Modern C++* · Items 17–20 |
 | Generic readers and C interoperability | [08d](#08d%20%C2%B7%20Parse%20length-prefixed%20binary%20records%20with%20C%2B%2B%20templates) · [08e](#08e%20%C2%B7%20Switch%20between%20file%20and%20memory%20sources%20with%20virtual%20dispatch) · [08 final](#08%20final%20%C2%B7%20Package%20librecords%20and%20call%20C%20code%20from%20C%2B%2B) | *A Tour of C++* · §§3.2, 8.2, 15.4 |
-| Trees, sorting and graph traversal | [04i](#04i%20%C2%B7%20Build%20a%20shell%20syntax%20tree%20from%20postfix%20tokens) · [06f](#06f%20%C2%B7%20Implement%20virtual%20memory%20range%20lookup%20and%20updates) · [06g](#06g%20%C2%B7%20Index%20virtual%20memory%20regions%20with%20a%20red-black%20tree%20%C2%B7%20Optional) · [N02b](#N02b%20%C2%B7%20Validate%20IPv4%20headers%20and%20select%20routes%20by%20longest%20prefix) · [N02e](#N02e%20%C2%B7%20Find%20reachable%20hosts%20and%20shortest%20paths%20with%20DFS%20and%20BFS) · [N02f](#N02f%20%C2%B7%20Compute%20least-cost%20routes%20with%20Dijkstra%E2%80%99s%20algorithm) · [N02g](#N02g%20%C2%B7%20Track%20host%20connectivity%20with%20union-find%20%C2%B7%20Optional) · [S01d](#S01d%20%C2%B7%20Map%20directory%20entries%20to%20inodes%20and%20data%20blocks) · [13c](#13c%20%C2%B7%20Trace%20scheduler%20wakeups%20and%20build%20a%20latency%20histogram) · [13f](#13f%20%C2%B7%20Compare%20insertion%20sort%2C%20merge%20sort%20and%20quicksort%20on%20scheduler%20traces) · [K04e](#K04e%20%C2%B7%20Compute%20a%20rebuild%20order%20from%20a%20dependency%20graph) · [K04 final](#K04%20final%20%C2%B7%20Add%20a%20per-CPU%20procfs%20report%20to%20Linux%20and%20prepare%20a%20patch%20series) · [D04c](#D04c%20%C2%B7%20Check%20single-key%20histories%20for%20linearizability) | *Open Data Structures* · Chs. 6, 9, 11, 12, 14 |
+| Trees, sorting and graph traversal | [04i](#04i%20%C2%B7%20Build%20a%20shell%20syntax%20tree%20from%20postfix%20tokens%20%C2%B7%20Optional) · [06f](#06f%20%C2%B7%20Implement%20virtual%20memory%20range%20lookup%20and%20updates) · [06g](#06g%20%C2%B7%20Index%20virtual%20memory%20regions%20with%20a%20red-black%20tree%20%C2%B7%20Optional) · [N02b](#N02b%20%C2%B7%20Validate%20IPv4%20headers%20and%20select%20routes%20by%20longest%20prefix) · [N02e](#N02e%20%C2%B7%20Find%20reachable%20hosts%20and%20shortest%20paths%20with%20DFS%20and%20BFS) · [N02f](#N02f%20%C2%B7%20Compute%20least-cost%20routes%20with%20Dijkstra%E2%80%99s%20algorithm) · [N02g](#N02g%20%C2%B7%20Track%20host%20connectivity%20with%20union-find%20%C2%B7%20Optional) · [S01d](#S01d%20%C2%B7%20Map%20directory%20entries%20to%20inodes%20and%20data%20blocks) · [13c](#13c%20%C2%B7%20Trace%20scheduler%20wakeups%20and%20build%20a%20latency%20histogram) · [13f](#13f%20%C2%B7%20Compare%20insertion%20sort%2C%20merge%20sort%20and%20quicksort%20on%20scheduler%20traces) · [K04e](#K04e%20%C2%B7%20Compute%20a%20rebuild%20order%20from%20a%20dependency%20graph) · [K04 final](#K04%20final%20%C2%B7%20Add%20a%20per-CPU%20procfs%20report%20to%20Linux%20and%20prepare%20a%20patch%20series) · [D04c](#D04c%20%C2%B7%20Check%20single-key%20histories%20for%20linearizability) | *Open Data Structures* · Chs. 6, 9, 11, 12, 14 |
 | Cache behavior and exception entry | [A01b](#A01b%20%C2%B7%20Benchmark%20array%20access%20patterns%20and%20compiler%20optimizations) · [A01d](#A01d%20%C2%B7%20Simulate%20cache%20hits%2C%20misses%20and%20LRU%20eviction) · [K04b](#K04b%20%C2%B7%20Trace%20ARM64%20exceptions%20and%20interrupts%20in%20QEMU%20%C2%B7%20Optional) · [11b](#11b%20%C2%B7%20Add%20a%20per-process%20system%20call%20counter%20to%20xv6) · [K04a](#K04a%20%C2%B7%20Build%20and%20boot%20an%20ARM64%20Linux%20kernel%20in%20QEMU) | *Computer Organization and Design ARM Edition* · Chs. 4–5 |
 | Darwin and Mach | [M01a](#M01a%20%C2%B7%20Inspect%20Mach-O%20segments%20and%20load%20commands) · [M01b](#M01b%20%C2%B7%20Exchange%20Mach%20messages%20between%20threads) · [M01c](#M01c%20%C2%B7%20Inspect%20Mach%20virtual%20memory%20regions%20and%20page%20residency) · [M01g](#M01g%20%C2%B7%20Trace%20a%20file%20read%20through%20the%20XNU%20kernel) | [XNU source](https://github.com/apple-oss-distributions/xnu) |
 | Event loops and asynchronous services | [N03c](#N03c%20%C2%B7%20Compare%20level-triggered%20and%20edge-triggered%20epoll) · [N03 final](#N03%20final%20%C2%B7%20Serve%20HTTP%20files%20with%20an%20event%20loop%20and%20worker%20threads) · [M01d](#M01d%20%C2%B7%20Monitor%20pipe%20input%20and%20timers%20with%20kqueue) · [M01e](#M01e%20%C2%B7%20Bound%20concurrent%20sample%20processing%20with%20Grand%20Central%20Dispatch) · [M01f](#M01f%20%C2%B7%20Format%20samples%20in%20a%20macOS%20XPC%20service) | [Apple · Dispatch](https://developer.apple.com/documentation/dispatch) · [Apple · XPC](https://developer.apple.com/documentation/xpc) |
@@ -9122,7 +9166,7 @@ Each row links to builds that use the technique. A code followed by “final” 
 | ELF, dynamic linking and visibility | [02e](#02e%20%C2%B7%20Load%20a%20shared%20library%20at%20runtime%20with%20dlopen%20%C2%B7%20Optional) · [02 final](#02%20final%20%C2%B7%20Package%20libbytes%20and%20link%20a%20text-processing%20client) · [04g](#04g%20%C2%B7%20Inspect%20ELF%20loading%20and%20process%20memory%20maps%20on%20Linux) | [dlopen(3)](https://man7.org/linux/man-pages/man3/dlopen.3.html) |
 | CPU execution, cache lines and SIMD | [06a](#06a%20%C2%B7%20Trace%20CPU%20loads%20and%20memory%20access%20patterns) · [09d](#09d%20%C2%B7%20Compare%20mutexes%20and%20atomic%20counters%20across%20threads) · [A01a](#A01a%20%C2%B7%20Call%20an%20ARM64%20or%20x86-64%20assembly%20routine%20from%20C) · [A01b](#A01b%20%C2%B7%20Benchmark%20array%20access%20patterns%20and%20compiler%20optimizations) · [A01c](#A01c%20%C2%B7%20Count%20matching%20bytes%20with%20Neon%20or%20SSE2%20intrinsics) · [A01 final](#A01%20final%20%C2%B7%20Implement%20and%20benchmark%20scalar%20and%20SIMD%20word%20counting) | [System V AMD64 ABI](https://gitlab.com/x86-psABIs/x86-64-ABI) · [Intel intrinsics guide](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html) |
 | C++ views, exception guarantees and type erasure | [08d](#08d%20%C2%B7%20Parse%20length-prefixed%20binary%20records%20with%20C%2B%2B%20templates) · [08f](#08f%20%C2%B7%20Replace%20a%20record%20source%20with%20strong%20exception%20safety) · [08g](#08g%20%C2%B7%20Compare%20C%2B%2B%20templates%20and%20std%3A%3Afunction%20for%20record%20visitors%20%C2%B7%20Optional) · [08 final](#08%20final%20%C2%B7%20Package%20librecords%20and%20call%20C%20code%20from%20C%2B%2B) | [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) |
-| Lock selection and read-heavy data | [09d](#09d%20%C2%B7%20Compare%20mutexes%20and%20atomic%20counters%20across%20threads) · [09f](#09f%20%C2%B7%20Compare%20mutexes%20and%20reader-writer%20locks%20on%20a%20shared%20index) · [09e](#09e%20%C2%B7%20Synchronize%20a%20bounded%20work%20queue%20with%20condition%20variables) · [09g](#09g%20%C2%B7%20Implement%20a%20single-producer%2C%20single-consumer%20ring%20with%20atomics) | [pthread_rwlock_rdlock(3p)](https://man7.org/linux/man-pages/man3/pthread_rwlock_rdlock.3p.html) |
+| Lock selection and read-heavy data | [09d](#09d%20%C2%B7%20Compare%20mutexes%20and%20atomic%20counters%20across%20threads) · [09f](#09f%20%C2%B7%20Compare%20mutexes%20and%20reader-writer%20locks%20on%20a%20shared%20index%20%C2%B7%20Optional) · [09e](#09e%20%C2%B7%20Synchronize%20a%20bounded%20work%20queue%20with%20condition%20variables) · [09g](#09g%20%C2%B7%20Implement%20a%20single-producer%2C%20single-consumer%20ring%20with%20atomics%20%C2%B7%20Optional) | [pthread_rwlock_rdlock(3p)](https://man7.org/linux/man-pages/man3/pthread_rwlock_rdlock.3p.html) |
 | Isolation, credentials and resource limits | [04a](#04a%20%C2%B7%20Launch%20and%20wait%20for%20a%20child%20process%20with%20fork%20and%20exec) · [11f](#11f%20%C2%B7%20Inspect%20Linux%20namespaces%20and%20cgroup%20resource%20limits%20%C2%B7%20Optional) · [N01c](#N01c%20%C2%B7%20Simulate%20UDP%20loss%2C%20delay%20and%20reordering%20with%20a%20relay) · [N03b](#N03b%20%C2%B7%20Generate%20HTTP%20responses%20for%20file%20requests) | [Linux · cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html) |
 | HTTPS and TLS | [N03f](#N03f%20%C2%B7%20Verify%20an%20HTTPS%20server%20certificate%20and%20hostname%20%C2%B7%20Optional) · [N03 final](#N03%20final%20%C2%B7%20Serve%20HTTP%20files%20with%20an%20event%20loop%20and%20worker%20threads) | [OpenSSL · blocking TLS client](https://docs.openssl.org/3.5/man7/ossl-guide-tls-client-block/) |
 | Readiness, completion and tracing | [N03c](#N03c%20%C2%B7%20Compare%20level-triggered%20and%20edge-triggered%20epoll) · [13c](#13c%20%C2%B7%20Trace%20scheduler%20wakeups%20and%20build%20a%20latency%20histogram) | [io_uring(7)](https://man7.org/linux/man-pages/man7/io_uring.7.html) · [Linux · BPF documentation](https://docs.kernel.org/bpf/) |
@@ -9133,9 +9177,9 @@ Each row links to builds that use the technique. A code followed by “final” 
 
 ### Data structures and algorithms index
 
-Find a topic here as you work through the projects. The prefix identifies the project and the final lowercase letter identifies the exercise. For example, N02e is the reachability exercise in Project N02. A final build combines earlier work.
+Find a topic here as you work through the projects. The prefix identifies the project and the final lowercase letter identifies the exercise. For example, N02e is the reachability exercise in Project N02. The final project combines earlier work.
 
-| Topic | Category | Focus | Builds |
+| Topic | Category | Focus | Exercises |
 | --- | --- | --- | --- |
 | Amortized analysis | Analysis | Spread the cost of occasional buffer growth over a sequence of appends. | [02a](#02a%20%C2%B7%20Implement%20a%20resizable%20byte%20array%20in%20C) |
 | Append-only logs | Data structure | Record ordered changes and replay them to recover state. | [S02a](#S02a%20%C2%B7%20Encode%20and%20append%20binary%20journal%20records) · [S02b](#S02b%20%C2%B7%20Recover%20a%20journal%20after%20an%20interrupted%20write) · [D01b](#D01b%20%C2%B7%20Replicate%20a%20journal%20from%20a%20primary%20to%20a%20follower) · [D02b](#D02b%20%C2%B7%20Replicate%20and%20commit%20Raft%20log%20entries) |
@@ -9146,7 +9190,7 @@ Find a topic here as you work through the projects. The prefix identifies the pr
 | Binary prefix tries | Data structure | Follow address bits and remember the most specific matching route. | [N02b](#N02b%20%C2%B7%20Validate%20IPv4%20headers%20and%20select%20routes%20by%20longest%20prefix) |
 | Binary search | Algorithm | Halve a search range to locate a neighboring key or bisect a regression. | [06f](#06f%20%C2%B7%20Implement%20virtual%20memory%20range%20lookup%20and%20updates) · [K04 final](#K04%20final%20%C2%B7%20Add%20a%20per-CPU%20procfs%20report%20to%20Linux%20and%20prepare%20a%20patch%20series) · [D03a](#D03a%20%C2%B7%20Assign%20keys%20to%20shards%20with%20consistent%20hashing) |
 | Binary search trees (BST) | Data structure | Order regions by start address and find a predecessor. | [06f](#06f%20%C2%B7%20Implement%20virtual%20memory%20range%20lookup%20and%20updates) · [06g](#06g%20%C2%B7%20Index%20virtual%20memory%20regions%20with%20a%20red-black%20tree%20%C2%B7%20Optional) |
-| Binary syntax trees | Data structure | Represent operators as parents and commands as leaves. | [04i](#04i%20%C2%B7%20Build%20a%20shell%20syntax%20tree%20from%20postfix%20tokens) · [04 final](#04%20final%20%C2%B7%20Combine%20shell%20built-ins%2C%20redirection%20and%20pipelines%20in%20msh) |
+| Binary syntax trees | Data structure | Represent operators as parents and commands as leaves. | [04i](#04i%20%C2%B7%20Build%20a%20shell%20syntax%20tree%20from%20postfix%20tokens%20%C2%B7%20Optional) · [04 final](#04%20final%20%C2%B7%20Combine%20shell%20built-ins%2C%20redirection%20and%20pipelines%20in%20msh) |
 | Bitmaps and bitsets | Data structure | Pack membership or allocation state into individual bits. | [03c](#03c%20%C2%B7%20Allocate%20and%20reuse%20record%20slots%20with%20a%20bitmap) · [03 final](#03%20final%20%C2%B7%20Combine%20a%20hash%20table%20and%20a%20recency%20list%20for%20LRU%20eviction) · [K01a](#K01a%20%C2%B7%20Track%20physical%20page%20allocation%20with%20a%20bitmap) · [S01c](#S01c%20%C2%B7%20Implement%20block%20I%2FO%20on%20a%20disk%20image) · [S01 final](#S01%20final%20%C2%B7%20Implement%20file%20storage%20and%20hard%20links%20in%20a%20disk%20image) · [S02e](#S02e%20%C2%B7%20Filter%20key%20lookups%20with%20a%20Bloom%20filter) |
 | Bloom filters | Data structure | Rule out absent keys cheaply and verify possible matches exactly. | [S02e](#S02e%20%C2%B7%20Filter%20key%20lookups%20with%20a%20Bloom%20filter) · [S02 final](#S02%20final%20%C2%B7%20Build%20a%20key-value%20store%20with%20journal%20replay%20and%20compaction) |
 | Bounded output queues | Data structure | Pause reads when pending bytes reach a limit and resume as the queue drains. | [12f](#12f%20%C2%B7%20Implement%20a%20nonblocking%20TCP%20relay%20with%20poll%20and%20backpressure) · [12 final](#12%20final%20%C2%B7%20Multiplex%20framed%20TCP%20echo%20clients%20with%20poll) · [N03 final](#N03%20final%20%C2%B7%20Serve%20HTTP%20files%20with%20an%20event%20loop%20and%20worker%20threads) |
@@ -9164,7 +9208,7 @@ Find a topic here as you work through the projects. The prefix identifies the pr
 | Doubly linked lists | Data structure | Detach and move a known node using links in both directions. | [03a](#03a%20%C2%B7%20Reorder%20a%20playlist%20with%20an%20intrusive%20linked%20list) · [03 final](#03%20final%20%C2%B7%20Combine%20a%20hash%20table%20and%20a%20recency%20list%20for%20LRU%20eviction) · [K02b](#K02b%20%C2%B7%20Manage%20dynamically%20allocated%20records%20in%20a%20Linux%20kernel%20list) |
 | Duplicate suppression | Algorithm | Match a request ID to a saved result so retries apply a change only once. | [D01a](#D01a%20%C2%B7%20Deduplicate%20retried%20counter%20updates%20with%20request%20IDs) |
 | Dynamic arrays and byte buffers | Data structure | Grow storage while preserving the live bytes and their order. | [02a](#02a%20%C2%B7%20Implement%20a%20resizable%20byte%20array%20in%20C) · [02b](#02b%20%C2%B7%20Read%20arbitrary-length%20lines%20with%20a%20growable%20buffer) · [02 final](#02%20final%20%C2%B7%20Package%20libbytes%20and%20link%20a%20text-processing%20client) · [08b](#08b%20%C2%B7%20Transfer%20byte%20buffer%20ownership%20with%20C%2B%2B%20move%20semantics) · [09a](#09a%20%C2%B7%20Reverse%20input%20lines%20with%20std%3A%3Astring%20and%20std%3A%3Avector) |
-| Dynamic programming (DP) | Algorithm | Compute Levenshtein edit distance by reusing results for shorter prefixes. | [09h](#09h%20%C2%B7%20Find%20approximate%20word%20matches%20with%20edit%20distance) |
+| Dynamic programming (DP) | Algorithm | Compute Levenshtein edit distance by reusing results for shorter prefixes. | [09h](#09h%20%C2%B7%20Find%20approximate%20word%20matches%20with%20edit%20distance%20%C2%B7%20Optional) |
 | FIFO and clock replacement | Algorithm | Compare page age with a second chance based on a reference bit. | [06e](#06e%20%C2%B7%20Compare%20FIFO%20and%20Clock%20page%20replacement) · [06 final](#06%20final%20%C2%B7%20Simulate%20address%20translation%2C%20page%20faults%20and%20eviction) |
 | FIFO queues | Data structure | Process messages or runnable tasks in arrival order. | [07d](#07d%20%C2%B7%20Synchronize%20a%20shared%20ring%20buffer%20with%20semaphores) · [09c](#09c%20%C2%B7%20Implement%20a%20fixed-capacity%20circular%20queue%20with%20C%2B%2B%20templates) · [10a](#10a%20%C2%B7%20Simulate%20first-come%2C%20first-served%20and%20round-robin%20scheduling) · [N02e](#N02e%20%C2%B7%20Find%20reachable%20hosts%20and%20shortest%20paths%20with%20DFS%20and%20BFS) · [K03 final](#K03%20final%20%C2%B7%20Integrate%20blocking%20I%2FO%2C%20polling%20and%20a%20kernel%20byte%20queue) |
 | Free lists | Data structure | Track reusable slots or variable-size blocks and merge adjacent space. | [05c](#05c%20%C2%B7%20Implement%20a%20fixed-size%20object%20pool%20with%20a%20free%20list) · [05d](#05d%20%C2%B7%20Implement%20a%20first-fit%20allocator%20with%20block%20coalescing) · [K01b](#K01b%20%C2%B7%20Implement%20buddy%20allocation%20for%20contiguous%20pages) |
@@ -9177,7 +9221,7 @@ Find a topic here as you work through the projects. The prefix identifies the pr
 | Interval overlap and gaps | Algorithm | Track which TCP byte ranges have appeared and which are missing. | [N02d](#N02d%20%C2%B7%20Reconstruct%20TCP%20byte%20ranges%20and%20retransmissions) |
 | Interval trees | Data structure | Read about augmented search trees for overlapping ranges. | [06f](#06f%20%C2%B7%20Implement%20virtual%20memory%20range%20lookup%20and%20updates) |
 | Intrusive lists | Data structure | Embed the links inside the record and recover the enclosing object. | [03a](#03a%20%C2%B7%20Reorder%20a%20playlist%20with%20an%20intrusive%20linked%20list) · [03 final](#03%20final%20%C2%B7%20Combine%20a%20hash%20table%20and%20a%20recency%20list%20for%20LRU%20eviction) · [K02b](#K02b%20%C2%B7%20Manage%20dynamically%20allocated%20records%20in%20a%20Linux%20kernel%20list) |
-| Invariants | Analysis | Check the properties that must survive each update to a cache, tree, queue or heap. | [03 final](#03%20final%20%C2%B7%20Combine%20a%20hash%20table%20and%20a%20recency%20list%20for%20LRU%20eviction) · [06g](#06g%20%C2%B7%20Index%20virtual%20memory%20regions%20with%20a%20red-black%20tree%20%C2%B7%20Optional) · [09c](#09c%20%C2%B7%20Implement%20a%20fixed-capacity%20circular%20queue%20with%20C%2B%2B%20templates) · [09f](#09f%20%C2%B7%20Compare%20mutexes%20and%20reader-writer%20locks%20on%20a%20shared%20index) · [10a](#10a%20%C2%B7%20Simulate%20first-come%2C%20first-served%20and%20round-robin%20scheduling) |
+| Invariants | Analysis | Check the properties that must survive each update to a cache, tree, queue or heap. | [03 final](#03%20final%20%C2%B7%20Combine%20a%20hash%20table%20and%20a%20recency%20list%20for%20LRU%20eviction) · [06g](#06g%20%C2%B7%20Index%20virtual%20memory%20regions%20with%20a%20red-black%20tree%20%C2%B7%20Optional) · [09c](#09c%20%C2%B7%20Implement%20a%20fixed-capacity%20circular%20queue%20with%20C%2B%2B%20templates) · [09f](#09f%20%C2%B7%20Compare%20mutexes%20and%20reader-writer%20locks%20on%20a%20shared%20index%20%C2%B7%20Optional) · [10a](#10a%20%C2%B7%20Simulate%20first-come%2C%20first-served%20and%20round-robin%20scheduling) |
 | Lazy deletion | Algorithm | Ignore stale deadlines when they reach the head of a timer heap. | [N03d](#N03d%20%C2%B7%20Schedule%20connection%20deadlines%20with%20a%20min-heap%20and%20timerfd) · [N03 final](#N03%20final%20%C2%B7%20Serve%20HTTP%20files%20with%20an%20event%20loop%20and%20worker%20threads) |
 | Leader election and log replication | Algorithm | Use votes and matching log prefixes to reach consensus across replicas. | [D02a](#D02a%20%C2%B7%20Simulate%20Raft%20leader%20elections) · [D02b](#D02b%20%C2%B7%20Replicate%20and%20commit%20Raft%20log%20entries) · [D02c](#D02c%20%C2%B7%20Recover%20Raft%20state%20across%20crashes%20and%20leadership%20changes) |
 | Log compaction | Algorithm | Keep the latest surviving value for each key in a snapshot. | [S02c](#S02c%20%C2%B7%20Compact%20a%20journal%20into%20an%20atomic%20snapshot) · [S02 final](#S02%20final%20%C2%B7%20Build%20a%20key-value%20store%20with%20journal%20replay%20and%20compaction) |
@@ -9195,20 +9239,20 @@ Find a topic here as you work through the projects. The prefix identifies the pr
 | Radix trees | Data structure | Use successive groups of address bits to navigate sparse page tables. | [06b](#06b%20%C2%B7%20Implement%20two-level%20page%20table%20translation) |
 | Recursion | Algorithm | Reduce a problem to smaller instances and account for call stack depth. | [06f](#06f%20%C2%B7%20Implement%20virtual%20memory%20range%20lookup%20and%20updates) · [13f](#13f%20%C2%B7%20Compare%20insertion%20sort%2C%20merge%20sort%20and%20quicksort%20on%20scheduler%20traces) |
 | Red-black trees | Data structure | Use rotations and recoloring to limit tree height on the kernel path. | [06g](#06g%20%C2%B7%20Index%20virtual%20memory%20regions%20with%20a%20red-black%20tree%20%C2%B7%20Optional) · [06 final](#06%20final%20%C2%B7%20Simulate%20address%20translation%2C%20page%20faults%20and%20eviction) |
-| Ring buffers and circular queues | Data structure | Wrap head and tail positions in fixed storage. | [07d](#07d%20%C2%B7%20Synchronize%20a%20shared%20ring%20buffer%20with%20semaphores) · [09c](#09c%20%C2%B7%20Implement%20a%20fixed-capacity%20circular%20queue%20with%20C%2B%2B%20templates) · [09g](#09g%20%C2%B7%20Implement%20a%20single-producer%2C%20single-consumer%20ring%20with%20atomics) · [13d](#13d%20%C2%B7%20Simulate%20network%20receive%20interrupts%20and%20NAPI%20polling%20%C2%B7%20Optional) |
+| Ring buffers and circular queues | Data structure | Wrap head and tail positions in fixed storage. | [07d](#07d%20%C2%B7%20Synchronize%20a%20shared%20ring%20buffer%20with%20semaphores) · [09c](#09c%20%C2%B7%20Implement%20a%20fixed-capacity%20circular%20queue%20with%20C%2B%2B%20templates) · [09g](#09g%20%C2%B7%20Implement%20a%20single-producer%2C%20single-consumer%20ring%20with%20atomics%20%C2%B7%20Optional) · [13d](#13d%20%C2%B7%20Simulate%20network%20receive%20interrupts%20and%20NAPI%20polling%20%C2%B7%20Optional) |
 | Round-robin scheduling | Algorithm | Rotate ready tasks through fixed time slices. | [10a](#10a%20%C2%B7%20Simulate%20first-come%2C%20first-served%20and%20round-robin%20scheduling) · [10 final](#10%20final%20%C2%B7%20Compare%20round-robin%20and%20feedback%20queue%20scheduling%20on%20task%20traces) |
 | Singly linked lists | Data structure | Use one forward link per node and handle removal at the head. | [03a](#03a%20%C2%B7%20Reorder%20a%20playlist%20with%20an%20intrusive%20linked%20list) · [05c](#05c%20%C2%B7%20Implement%20a%20fixed-size%20object%20pool%20with%20a%20free%20list) |
 | Skip lists | Data structure | Use sparse upper levels to accelerate ordered lookups and range scans. | [S02d](#S02d%20%C2%B7%20Index%20journal%20offsets%20with%20a%20skip%20list) · [S02 final](#S02%20final%20%C2%B7%20Build%20a%20key-value%20store%20with%20journal%20replay%20and%20compaction) |
 | Slices and views | Data structure | Refer to part of a buffer without copying its contents. | [02c](#02c%20%C2%B7%20Split%20delimited%20text%20into%20zero-copy%20field%20views) · [08c](#08c%20%C2%B7%20Read%20a%20memory-mapped%20file%20through%20a%20bounded%20view) · [08d](#08d%20%C2%B7%20Parse%20length-prefixed%20binary%20records%20with%20C%2B%2B%20templates) · [09b](#09b%20%C2%B7%20Search%20a%20text%20file%20with%20C%2B%2B%20streams%20and%20predicates) · [N02a](#N02a%20%C2%B7%20Decode%20Ethernet%20and%20ARP%20records%20from%20a%20packet%20capture) |
 | Sliding window retransmission | Algorithm | Track outstanding messages and retry missing ones as acknowledgements arrive. | [N01e](#N01e%20%C2%B7%20Simulate%20a%20sliding%20window%20with%20selective%20retransmission) · [N01 final](#N01%20final%20%C2%B7%20Transfer%20files%20over%20UDP%20with%20a%20sliding%20window%20and%20retransmissions) |
-| SPSC queues | Data structure | Publish items between a single producer and a single consumer. | [09g](#09g%20%C2%B7%20Implement%20a%20single-producer%2C%20single-consumer%20ring%20with%20atomics) |
+| SPSC queues | Data structure | Publish items between a single producer and a single consumer. | [09g](#09g%20%C2%B7%20Implement%20a%20single-producer%2C%20single-consumer%20ring%20with%20atomics%20%C2%B7%20Optional) |
 | Stable merging | Algorithm | Combine ordered trace streams while preserving the chosen order of ties. | [13c](#13c%20%C2%B7%20Trace%20scheduler%20wakeups%20and%20build%20a%20latency%20histogram) · [13f](#13f%20%C2%B7%20Compare%20insertion%20sort%2C%20merge%20sort%20and%20quicksort%20on%20scheduler%20traces) |
-| Stacks (LIFO) | Data structure | Work on the most recent pending item first, including nested interrupts. | [04i](#04i%20%C2%B7%20Build%20a%20shell%20syntax%20tree%20from%20postfix%20tokens) · [N02e](#N02e%20%C2%B7%20Find%20reachable%20hosts%20and%20shortest%20paths%20with%20DFS%20and%20BFS) · [13e](#13e%20%C2%B7%20Trace%20Linux%20network%20interrupts%2C%20softirqs%20and%20NAPI%20%C2%B7%20Optional) |
+| Stacks (LIFO) | Data structure | Work on the most recent pending item first, including nested interrupts. | [04i](#04i%20%C2%B7%20Build%20a%20shell%20syntax%20tree%20from%20postfix%20tokens%20%C2%B7%20Optional) · [N02e](#N02e%20%C2%B7%20Find%20reachable%20hosts%20and%20shortest%20paths%20with%20DFS%20and%20BFS) · [13e](#13e%20%C2%B7%20Trace%20Linux%20network%20interrupts%2C%20softirqs%20and%20NAPI%20%C2%B7%20Optional) |
 | Streaming parsers and state machines | Algorithm | Track partial words, headers or records across input chunks. | [01d](#01d%20%C2%B7%20Implement%20wc%20with%20a%20word-counting%20state%20machine) · [12d](#12d%20%C2%B7%20Decode%20partial%20and%20consecutive%20length-prefixed%20frames) · [N03a](#N03a%20%C2%B7%20Parse%20incremental%20HTTP%2F1.1%20requests) · [S02a](#S02a%20%C2%B7%20Encode%20and%20append%20binary%20journal%20records) |
 | Substring search | Algorithm | Find lines containing a byte sequence. | [01h](#01h%20%C2%B7%20Implement%20literal%20substring%20matching%20for%20grep) · [09b](#09b%20%C2%B7%20Search%20a%20text%20file%20with%20C%2B%2B%20streams%20and%20predicates) · [09 final](#09%20final%20%C2%B7%20Search%20files%20in%20parallel%20with%20a%20worker%20pool%20and%20bounded%20queues) |
 | Topological sorting and cycle detection | Algorithm | Order a directed acyclic graph (DAG) of affected targets or report a cycle. | [K04e](#K04e%20%C2%B7%20Compute%20a%20rebuild%20order%20from%20a%20dependency%20graph) · [K04 final](#K04%20final%20%C2%B7%20Add%20a%20per-CPU%20procfs%20report%20to%20Linux%20and%20prepare%20a%20patch%20series) |
 | Translation lookaside buffers (TLB) | Data structure | Cache virtual-to-physical page translations. | [06c](#06c%20%C2%B7%20Cache%20address%20translations%20in%20a%20simulated%20TLB) · [06 final](#06%20final%20%C2%B7%20Simulate%20address%20translation%2C%20page%20faults%20and%20eviction) |
-| Tree traversal | Algorithm | Compare inorder and postorder walks, check sorted regions or visit directory entries. | [04i](#04i%20%C2%B7%20Build%20a%20shell%20syntax%20tree%20from%20postfix%20tokens) · [06g](#06g%20%C2%B7%20Index%20virtual%20memory%20regions%20with%20a%20red-black%20tree%20%C2%B7%20Optional) · [S01a](#S01a%20%C2%B7%20Identify%20hard%20links%20by%20walking%20a%20directory%20tree) |
+| Tree traversal | Algorithm | Compare inorder and postorder walks, check sorted regions or visit directory entries. | [04i](#04i%20%C2%B7%20Build%20a%20shell%20syntax%20tree%20from%20postfix%20tokens%20%C2%B7%20Optional) · [06g](#06g%20%C2%B7%20Index%20virtual%20memory%20regions%20with%20a%20red-black%20tree%20%C2%B7%20Optional) · [S01a](#S01a%20%C2%B7%20Identify%20hard%20links%20by%20walking%20a%20directory%20tree) |
 | Two pointers and sliding windows | Algorithm | Move both boundaries of a span while updating a running count. | [02d](#02d%20%C2%B7%20Find%20the%20most%20delimiters%20in%20a%20fixed-size%20sliding%20window) |
 | Wait queues | Data structure | Track sleeping tasks and recheck the wakeup condition before consuming data. | [K03b](#K03b%20%C2%B7%20Implement%20blocking%20reads%20and%20polling%20with%20kernel%20wait%20queues) · [K03 final](#K03%20final%20%C2%B7%20Integrate%20blocking%20I%2FO%2C%20polling%20and%20a%20kernel%20byte%20queue) |
 | Weighted scheduling | Algorithm | Measure how task weights change the share of CPU time in xv6. | [11d](#11d%20%C2%B7%20Implement%20weighted%20CPU%20scheduling%20in%20xv6) |

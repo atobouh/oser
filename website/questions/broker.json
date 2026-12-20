@@ -1,0 +1,392 @@
+{
+  "broker-control-a-running-program-with-signals": [
+    {
+      "concept": "Signal delivery and pending signals",
+      "key": "signal-delivery-and-pending-signals",
+      "misconception": "“Every standard signal is queued separately.”",
+      "questions": [
+        {
+          "prompt": "What can happen when a blocked standard signal arrives repeatedly?",
+          "answer": "Several instances can collapse into one pending signal.",
+          "alternative": "Every standard signal is queued separately."
+        },
+        {
+          "prompt": "What happens when an eligible pending signal becomes unblocked?",
+          "answer": "It can be delivered according to its disposition."
+        },
+        {
+          "prompt": "Why use a queue for counted events?",
+          "answer": "Signal notifications may coalesce."
+        }
+      ]
+    },
+    {
+      "concept": "Signal handler registration",
+      "key": "signal-handler-registration",
+      "misconception": "“Installing a handler immediately sends the signal.”",
+      "questions": [
+        {
+          "prompt": "What does sigaction install?",
+          "answer": "A signal disposition with flags and a mask.",
+          "alternative": "Installing a handler immediately sends the signal."
+        },
+        {
+          "prompt": "What does sa_mask specify?",
+          "answer": "Additional signals blocked during the handler."
+        },
+        {
+          "prompt": "How do you detect installation failure?",
+          "answer": "Check for a return of minus one."
+        }
+      ]
+    },
+    {
+      "concept": "Async-signal safety and volatile sig_atomic_t",
+      "key": "async-signal-safety-and-volatile-sig-atomic-t",
+      "misconception": "“printf is safe inside every signal handler.”",
+      "questions": [
+        {
+          "prompt": "How should a simple shutdown handler notify the main loop?",
+          "answer": "Set a volatile sig_atomic_t flag.",
+          "alternative": "printf is safe inside every signal handler."
+        },
+        {
+          "prompt": "Where should cleanup happen?",
+          "answer": "In ordinary execution after observing the flag."
+        },
+        {
+          "prompt": "Does volatile alone synchronize worker threads?",
+          "answer": "No, use thread synchronization."
+        }
+      ]
+    }
+  ],
+  "broker-share-a-notice-between-two-programs": [
+    {
+      "concept": "Named shared memory objects",
+      "key": "named-shared-memory-objects",
+      "misconception": "“shm_open directly returns a mapped address.”",
+      "questions": [
+        {
+          "prompt": "What does shm_open return on success?",
+          "answer": "A descriptor for a shared memory object.",
+          "alternative": "shm_open directly returns a mapped address."
+        },
+        {
+          "prompt": "How is a new object's extent established?",
+          "answer": "Set its size with ftruncate before access."
+        },
+        {
+          "prompt": "What does shm_unlink remove?",
+          "answer": "The name, with existing references able to survive."
+        }
+      ]
+    },
+    {
+      "concept": "Shared mappings and visibility",
+      "key": "shared-mappings-and-visibility",
+      "misconception": "“MAP_PRIVATE publishes every write to other mappers.”",
+      "questions": [
+        {
+          "prompt": "Which mapping permits processes to publish writes to common storage?",
+          "answer": "MAP_SHARED with suitable access rights.",
+          "alternative": "MAP_PRIVATE publishes every write to other mappers."
+        },
+        {
+          "prompt": "Can a mapping remain valid after closing its descriptor?",
+          "answer": "Yes, until it is unmapped or the process ends."
+        },
+        {
+          "prompt": "How should a reader know a record is ready?",
+          "answer": "Use a shared synchronization mechanism."
+        }
+      ]
+    },
+    {
+      "concept": "Portable binary record layout",
+      "key": "portable-binary-record-layout",
+      "misconception": "“Raw virtual pointers are portable between processes.”",
+      "questions": [
+        {
+          "prompt": "What can identify data within differently based mappings?",
+          "answer": "A checked offset from the mapping base.",
+          "alternative": "Raw virtual pointers are portable between processes."
+        },
+        {
+          "prompt": "Why specify field widths and byte order?",
+          "answer": "Participants may represent numbers differently."
+        },
+        {
+          "prompt": "What should a reader validate before using an offset and length?",
+          "answer": "That the complete range lies inside the mapping."
+        }
+      ]
+    }
+  ],
+  "broker-exchange-messages-over-a-local-socket": [
+    {
+      "concept": "Listening and connected sockets",
+      "key": "listening-and-connected-sockets",
+      "misconception": "“accept turns the listener into a single connected socket.”",
+      "questions": [
+        {
+          "prompt": "Where does a server read a particular client's data?",
+          "answer": "On the connected descriptor returned by accept.",
+          "alternative": "accept turns the listener into a single connected socket."
+        },
+        {
+          "prompt": "What does the listener remain available for?",
+          "answer": "Accepting more clients."
+        },
+        {
+          "prompt": "What should close on one client's disconnect?",
+          "answer": "That connection and its associated resources."
+        }
+      ]
+    },
+    {
+      "concept": "Unix socket addresses",
+      "key": "unix-socket-addresses",
+      "misconception": "“Local socket addresses always require an IP and port.”",
+      "questions": [
+        {
+          "prompt": "What identifies a filesystem Unix domain socket?",
+          "answer": "A local pathname.",
+          "alternative": "Local socket addresses always require an IP and port."
+        },
+        {
+          "prompt": "What must fit in sun_path?",
+          "answer": "The encoded path and any required terminator."
+        },
+        {
+          "prompt": "What should the owner remove after shutdown?",
+          "answer": "Its own socket pathname."
+        }
+      ]
+    },
+    {
+      "concept": "Message boundaries with SOCK_SEQPACKET",
+      "key": "message-boundaries-with-sock-seqpacket",
+      "misconception": "“A receiver may always read the remainder of a truncated record later.”",
+      "questions": [
+        {
+          "prompt": "What does SOCK_SEQPACKET preserve?",
+          "answer": "Ordered message boundaries.",
+          "alternative": "A receiver may always read the remainder of a truncated record later."
+        },
+        {
+          "prompt": "What risk comes with an undersized receive buffer?",
+          "answer": "The remainder of a message can be discarded."
+        },
+        {
+          "prompt": "How does a stream differ?",
+          "answer": "It supplies bytes without preserving write boundaries."
+        }
+      ]
+    },
+    {
+      "concept": "Socket multiplexing with poll",
+      "key": "socket-multiplexing-with-poll",
+      "misconception": "“Readiness promises a complete application message.”",
+      "questions": [
+        {
+          "prompt": "What does poll readiness tell the broker?",
+          "answer": "An operation may make progress or report a condition.",
+          "alternative": "Readiness promises a complete application message."
+        },
+        {
+          "prompt": "Where are observed events returned?",
+          "answer": "In each pollfd's revents."
+        },
+        {
+          "prompt": "Why track writable interest selectively?",
+          "answer": "Always-writable sockets can cause needless wakeups."
+        }
+      ]
+    }
+  ],
+  "broker-pass-messages-through-a-shared-queue": [
+    {
+      "concept": "Blocking waits for shared resources",
+      "key": "blocking-waits-for-shared-resources",
+      "misconception": "“Busy polling is required for shared memory.”",
+      "questions": [
+        {
+          "prompt": "How can an empty queue avoid spinning?",
+          "answer": "Block on a signal of available work.",
+          "alternative": "Busy polling is required for shared memory."
+        },
+        {
+          "prompt": "When must a producer wait?",
+          "answer": "When no free slot is available."
+        },
+        {
+          "prompt": "Why avoid waiting while holding a needed lock?",
+          "answer": "The peer might be unable to release the resource."
+        }
+      ]
+    },
+    {
+      "concept": "Circular buffer indices and wraparound",
+      "key": "circular-buffer-indices-and-wraparound",
+      "misconception": "“Reaching the array end requires moving every item.”",
+      "questions": [
+        {
+          "prompt": "Where does index 7 advance in an eight-slot ring?",
+          "answer": "Index zero.",
+          "alternative": "Reaching the array end requires moving every item."
+        },
+        {
+          "prompt": "Why can equal head and tail be ambiguous?",
+          "answer": "They can represent empty or full without another invariant."
+        },
+        {
+          "prompt": "What verifies FIFO behavior across wraps?",
+          "answer": "Read numbered events and compare their order."
+        }
+      ]
+    },
+    {
+      "concept": "Counting semaphores for free and occupied slots",
+      "key": "counting-semaphores-for-free-and-occupied-slots",
+      "misconception": "“Free and occupied semaphores should both start at N.”",
+      "questions": [
+        {
+          "prompt": "How should an empty ring of size N initialize its counters?",
+          "answer": "N free and zero occupied.",
+          "alternative": "Free and occupied semaphores should both start at N."
+        },
+        {
+          "prompt": "When should a producer post an occupied slot?",
+          "answer": "After writing the item."
+        },
+        {
+          "prompt": "When should a consumer return a free slot?",
+          "answer": "After finishing its read."
+        }
+      ]
+    },
+    {
+      "concept": "Signal interruption of blocking waits",
+      "key": "signal-interruption-of-blocking-waits",
+      "misconception": "“An interrupted wait grants access to the resource.”",
+      "questions": [
+        {
+          "prompt": "What can happen if sem_wait is interrupted by a signal?",
+          "answer": "It can fail with EINTR without acquiring a slot.",
+          "alternative": "An interrupted wait grants access to the resource."
+        },
+        {
+          "prompt": "When is retry appropriate?",
+          "answer": "When interruption occurred and shutdown is not requested."
+        },
+        {
+          "prompt": "Why avoid posting after a failed wait?",
+          "answer": "It would invent capacity or data."
+        }
+      ]
+    }
+  ],
+  "broker-final": [
+    {
+      "concept": "Subscription lifetime and disconnect cleanup",
+      "key": "subscription-lifetime-and-disconnect-cleanup",
+      "misconception": "“Closing a descriptor automatically removes application subscriptions.”",
+      "questions": [
+        {
+          "prompt": "A subscriber disconnects. Which references must be removed?",
+          "answer": "All subscriptions and pending deliveries for that connection.",
+          "alternative": "Closing a descriptor automatically removes application subscriptions."
+        },
+        {
+          "prompt": "What can happen if its number is reused?",
+          "answer": "A stale subscriber entry could deliver to another client."
+        },
+        {
+          "prompt": "Who releases queued message ownership?",
+          "answer": "The queue or message owner according to its contract."
+        }
+      ]
+    },
+    {
+      "concept": "Topic indexing and subscriber iteration",
+      "key": "topic-indexing-and-subscriber-iteration",
+      "misconception": "“A topic hash uniquely determines the exact topic.”",
+      "questions": [
+        {
+          "prompt": "How can the broker avoid scanning unrelated subscribers?",
+          "answer": "Index subscribers by topic.",
+          "alternative": "A topic hash uniquely determines the exact topic."
+        },
+        {
+          "prompt": "How many deliveries for three matching subscribers?",
+          "answer": "Three if all accept the message."
+        },
+        {
+          "prompt": "Why save the next member before removing the current one?",
+          "answer": "Removal can invalidate the traversal position."
+        }
+      ]
+    },
+    {
+      "concept": "Synchronized snapshots of shared counters",
+      "key": "synchronized-snapshots-of-shared-counters",
+      "misconception": "“Two independent atomic loads always form a consistent snapshot.”",
+      "questions": [
+        {
+          "prompt": "What ensures two related counters describe the same instant?",
+          "answer": "Take a coordinated snapshot under shared synchronization.",
+          "alternative": "Two independent atomic loads always form a consistent snapshot."
+        },
+        {
+          "prompt": "Where must an interprocess mutex be accessible?",
+          "answer": "In shared storage with process-shared configuration."
+        },
+        {
+          "prompt": "Why copy before formatting output?",
+          "answer": "To release synchronization before slow I/O."
+        }
+      ]
+    },
+    {
+      "concept": "Broker shutdown and resource cleanup",
+      "key": "broker-shutdown-and-resource-cleanup",
+      "misconception": "“A signal handler should tear down every queue.”",
+      "questions": [
+        {
+          "prompt": "How should shutdown begin after a termination signal?",
+          "answer": "Stop accepting work in the normal event loop.",
+          "alternative": "A signal handler should tear down every queue."
+        },
+        {
+          "prompt": "What decision is needed for pending messages?",
+          "answer": "Drain or discard them according to policy."
+        },
+        {
+          "prompt": "Which named resources may require unlinking?",
+          "answer": "Owned socket paths and shared memory names."
+        }
+      ]
+    },
+    {
+      "concept": "Slow subscribers and nonblocking backpressure",
+      "key": "slow-subscribers-and-nonblocking-backpressure",
+      "misconception": "“Nonblocking writes alone bound application memory.”",
+      "questions": [
+        {
+          "prompt": "What protects other subscribers from a stalled reader?",
+          "answer": "Bound each queue and enforce an overflow policy.",
+          "alternative": "Nonblocking writes alone bound application memory."
+        },
+        {
+          "prompt": "What does the exercise count on a full queue?",
+          "answer": "Drops for that subscriber."
+        },
+        {
+          "prompt": "How do you prove fairness?",
+          "answer": "Keep one subscriber stalled and verify another receives timely messages."
+        }
+      ]
+    }
+  ]
+}

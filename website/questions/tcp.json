@@ -1,0 +1,656 @@
+{
+  "tcp-send-a-greeting-over-tcp": [
+    {
+      "concept": "IP addresses, ports and loopback",
+      "key": "ip-addresses-ports-and-loopback",
+      "misconception": "“Loopback traffic must reach a physical network adapter.”",
+      "questions": [
+        {
+          "prompt": "Where does a loopback connection go?",
+          "answer": "Back to the local network stack.",
+          "alternative": "Loopback traffic must reach a physical network adapter."
+        },
+        {
+          "prompt": "What distinguishes two TCP services on one local address?",
+          "answer": "Their listening ports."
+        },
+        {
+          "prompt": "Which IPv6 address represents loopback?",
+          "answer": "::1."
+        }
+      ]
+    },
+    {
+      "concept": "TCP stream sockets",
+      "key": "tcp-stream-sockets",
+      "misconception": "“TCP preserves a separate record for every send.”",
+      "questions": [
+        {
+          "prompt": "Which service does TCP provide to the application?",
+          "answer": "An ordered byte stream.",
+          "alternative": "TCP preserves a separate record for every send."
+        },
+        {
+          "prompt": "What must distinguish multiple requests on a stream?",
+          "answer": "Application framing or an equivalent protocol rule."
+        },
+        {
+          "prompt": "Does a successful send prove the peer processed the bytes?",
+          "answer": "No, it indicates local acceptance."
+        }
+      ]
+    },
+    {
+      "concept": "Listening, accepting and connecting",
+      "key": "listening-accepting-and-connecting",
+      "misconception": "“accept consumes the listening descriptor.”",
+      "questions": [
+        {
+          "prompt": "What does accept return on success?",
+          "answer": "A new connected descriptor.",
+          "alternative": "accept consumes the listening descriptor."
+        },
+        {
+          "prompt": "Which endpoint normally initiates the connection?",
+          "answer": "The client via connect."
+        },
+        {
+          "prompt": "What prepares the bound server socket for incoming connections?",
+          "answer": "listen."
+        }
+      ]
+    },
+    {
+      "concept": "Stream transmission and shutdown",
+      "key": "stream-transmission-and-shutdown",
+      "misconception": "“Closing the only socket descriptor leaves it usable for reads.”",
+      "questions": [
+        {
+          "prompt": "How can a client finish sending but keep reading?",
+          "answer": "Call shutdown with SHUT_WR.",
+          "alternative": "Closing the only socket descriptor leaves it usable for reads."
+        },
+        {
+          "prompt": "What must happen before shutting down writes?",
+          "answer": "Submit all intended request bytes."
+        },
+        {
+          "prompt": "What indicates orderly peer EOF on a positive-length stream read?",
+          "answer": "A return of zero."
+        }
+      ]
+    }
+  ],
+  "tcp-echo-bytes-back-to-one-client": [
+    {
+      "concept": "Partial socket reads and writes",
+      "key": "partial-socket-reads-and-writes",
+      "misconception": "“Retrying all 100 bytes cannot duplicate data.”",
+      "questions": [
+        {
+          "prompt": "A send of 100 bytes returns 40. What remains?",
+          "answer": "The suffix starting at offset 40.",
+          "alternative": "Retrying all 100 bytes cannot duplicate data."
+        },
+        {
+          "prompt": "How much of a receive buffer is valid after recv returns 7?",
+          "answer": "The first seven bytes."
+        },
+        {
+          "prompt": "Why loop for a fixed-length greeting?",
+          "answer": "It can arrive in several reads."
+        }
+      ]
+    },
+    {
+      "concept": "TCP byte streams and message boundaries",
+      "key": "tcp-byte-streams-and-message-boundaries",
+      "misconception": "“One recv corresponds to exactly one send.”",
+      "questions": [
+        {
+          "prompt": "A client sends two messages. What may one recv return?",
+          "answer": "Part of one message or bytes from both.",
+          "alternative": "One recv corresponds to exactly one send."
+        },
+        {
+          "prompt": "How can the server separate messages?",
+          "answer": "Decode lengths or use another framing rule."
+        },
+        {
+          "prompt": "What should it do with bytes after a complete message?",
+          "answer": "Retain or immediately parse them as subsequent input."
+        }
+      ]
+    },
+    {
+      "concept": "Connection lifetime and disconnects",
+      "key": "connection-lifetime-and-disconnects",
+      "misconception": "“A read of zero always means both directions are unusable.”",
+      "questions": [
+        {
+          "prompt": "A peer closes its write side cleanly. What may still be possible?",
+          "answer": "Sending remaining replies.",
+          "alternative": "A read of zero always means both directions are unusable."
+        },
+        {
+          "prompt": "What if the peer resets the connection?",
+          "answer": "Handle the error and release connection state."
+        },
+        {
+          "prompt": "Why remove a closed descriptor from poll?",
+          "answer": "Its number can be reused for another connection."
+        }
+      ]
+    }
+  ],
+  "tcp-add-a-length-to-each-message": [
+    {
+      "concept": "Network byte order and integer serialization",
+      "key": "network-byte-order-and-integer-serialization",
+      "misconception": "“Network order always matches the sending host.”",
+      "questions": [
+        {
+          "prompt": "How is 0x01020304 encoded in network byte order?",
+          "answer": "01 02 03 04 in hex.",
+          "alternative": "Network order always matches the sending host."
+        },
+        {
+          "prompt": "Which function converts a 32-bit host integer for transmission?",
+          "answer": "htonl."
+        },
+        {
+          "prompt": "How does the receiver reverse that conversion?",
+          "answer": "ntohl."
+        }
+      ]
+    },
+    {
+      "concept": "Structure padding and wire format",
+      "key": "structure-padding-and-wire-format",
+      "misconception": "“Sending sizeof(struct) bytes guarantees a portable wire format.”",
+      "questions": [
+        {
+          "prompt": "Why encode fields explicitly?",
+          "answer": "To fix widths, offsets and byte order.",
+          "alternative": "Sending sizeof(struct) bytes guarantees a portable wire format."
+        },
+        {
+          "prompt": "What can padding accidentally transmit?",
+          "answer": "Uninitialized or unrelated bytes."
+        },
+        {
+          "prompt": "Does packing a struct fix endianness?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "concept": "Length prefixes for TCP byte streams",
+      "key": "length-prefixes-for-tcp-byte-streams",
+      "misconception": "“A length prefix guarantees the payload arrives in one read.”",
+      "questions": [
+        {
+          "prompt": "What does a payload length of five mean in a payload-only prefix scheme?",
+          "answer": "Consume five bytes after the header.",
+          "alternative": "A length prefix guarantees the payload arrives in one read."
+        },
+        {
+          "prompt": "What total size uses a four-byte prefix and five payload bytes?",
+          "answer": "Nine bytes."
+        },
+        {
+          "prompt": "What policy must both endpoints share for empty messages?",
+          "answer": "Whether zero-length payloads are allowed."
+        }
+      ]
+    }
+  ],
+  "tcp-read-messages-that-arrive-in-pieces": [
+    {
+      "concept": "Partial headers and frame boundaries",
+      "key": "partial-headers-and-frame-boundaries",
+      "misconception": "“A short header read is automatically malformed.”",
+      "questions": [
+        {
+          "prompt": "Only two bytes of a four-byte header arrive. What should the decoder do?",
+          "answer": "Save them and wait for the remaining bytes.",
+          "alternative": "A short header read is automatically malformed."
+        },
+        {
+          "prompt": "What follows a complete frame plus half the next header?",
+          "answer": "Deliver the frame and preserve the partial header."
+        },
+        {
+          "prompt": "How can you test all header splits?",
+          "answer": "Replay the same stream split at each byte boundary."
+        }
+      ]
+    },
+    {
+      "concept": "Frame length validation and arithmetic overflow",
+      "key": "frame-length-validation-and-arithmetic-overflow",
+      "misconception": "“Allocation failure is sufficient length validation.”",
+      "questions": [
+        {
+          "prompt": "When should a decoder reject an excessive length?",
+          "answer": "Before allocating or adding unchecked sizes.",
+          "alternative": "Allocation failure is sufficient length validation."
+        },
+        {
+          "prompt": "How can you check header plus payload for overflow?",
+          "answer": "Compare payload to the maximum size minus header length."
+        },
+        {
+          "prompt": "Which values should boundary tests include?",
+          "answer": "Zero, the limit, one above it and very large encodings."
+        }
+      ]
+    },
+    {
+      "concept": "Payload buffer ownership",
+      "key": "payload-buffer-ownership",
+      "misconception": "“A callback argument always transfers the payload to its recipient.”",
+      "questions": [
+        {
+          "prompt": "A callback retains payload data. What must it establish?",
+          "answer": "Ownership or a borrow valid until its final use.",
+          "alternative": "A callback argument always transfers the payload to its recipient."
+        },
+        {
+          "prompt": "What can break a queued view?",
+          "answer": "Reusing or growing the decoder buffer."
+        },
+        {
+          "prompt": "Who releases an owned pending reply on disconnect?",
+          "answer": "The connection's output queue owner."
+        }
+      ]
+    },
+    {
+      "concept": "Malformed inputs and parser fuzzing",
+      "key": "malformed-inputs-and-parser-fuzzing",
+      "misconception": "“Only well-formed network messages should reach parser tests.”",
+      "questions": [
+        {
+          "prompt": "What makes a useful parser fuzz target?",
+          "answer": "A bounded deterministic decoder that accepts arbitrary byte input.",
+          "alternative": "Only well-formed network messages should reach parser tests."
+        },
+        {
+          "prompt": "What property should hold across different chunkings?",
+          "answer": "The same valid byte sequence produces the same frames."
+        },
+        {
+          "prompt": "What should be kept after fixing a failure?",
+          "answer": "A small reproducible regression input."
+        }
+      ]
+    },
+    {
+      "concept": "Flexible array members for variable-size payloads",
+      "key": "flexible-array-members-for-variable-size-payloads",
+      "misconception": "“sizeof the struct includes the runtime payload length.”",
+      "questions": [
+        {
+          "prompt": "Where does a C flexible array member belong?",
+          "answer": "Last in a struct with another named member.",
+          "alternative": "sizeof the struct includes the runtime payload length."
+        },
+        {
+          "prompt": "What must be checked before allocating the record?",
+          "answer": "The size calculation including payload must fit."
+        },
+        {
+          "prompt": "Does ordinary struct assignment copy the variable payload?",
+          "answer": "No, copy its bytes explicitly."
+        }
+      ]
+    },
+    {
+      "concept": "Unaligned header reads and safe integer decoding",
+      "key": "unaligned-header-reads-and-safe-integer-decoding",
+      "misconception": "“A cast to uint32_t pointer fixes alignment and aliasing.”",
+      "questions": [
+        {
+          "prompt": "How should a potentially unaligned length field be decoded?",
+          "answer": "Copy into a correctly aligned integer then convert byte order.",
+          "alternative": "A cast to uint32_t pointer fixes alignment and aliasing."
+        },
+        {
+          "prompt": "What must precede the copy?",
+          "answer": "Verify that the full field is available."
+        },
+        {
+          "prompt": "Can alignment alone justify the typed cast?",
+          "answer": "No, object type and lifetime rules still apply."
+        }
+      ]
+    }
+  ],
+  "tcp-transfer-a-file-and-receive-a-receipt": [
+    {
+      "concept": "Hostname resolution with getaddrinfo",
+      "key": "hostname-resolution-with-getaddrinfo",
+      "misconception": "“The first resolved address must accept connections.”",
+      "questions": [
+        {
+          "prompt": "What can getaddrinfo return for a hostname?",
+          "answer": "A list of candidate addresses.",
+          "alternative": "The first resolved address must accept connections."
+        },
+        {
+          "prompt": "How should a client handle a failed candidate?",
+          "answer": "Close its socket and try another suitable result."
+        },
+        {
+          "prompt": "How is the returned list released?",
+          "answer": "freeaddrinfo."
+        }
+      ]
+    },
+    {
+      "concept": "Short socket writes and retry offsets",
+      "key": "short-socket-writes-and-retry-offsets",
+      "misconception": "“Advancing by the requested size always preserves the file.”",
+      "questions": [
+        {
+          "prompt": "After a partial file send, which position matters?",
+          "answer": "The number of bytes actually accepted.",
+          "alternative": "Advancing by the requested size always preserves the file."
+        },
+        {
+          "prompt": "What should EAGAIN do to the offset?",
+          "answer": "Leave it unchanged until writing can resume."
+        },
+        {
+          "prompt": "When may you refill the source buffer?",
+          "answer": "After its pending bytes are safely consumed or copied."
+        }
+      ]
+    },
+    {
+      "concept": "Stream EOF and error detection",
+      "key": "stream-eof-and-error-detection",
+      "misconception": "“Any negative result means clean EOF.”",
+      "questions": [
+        {
+          "prompt": "How does recv report orderly stream EOF with a nonempty buffer request?",
+          "answer": "It returns zero.",
+          "alternative": "Any negative result means clean EOF."
+        },
+        {
+          "prompt": "What if EOF occurs halfway through an announced payload?",
+          "answer": "Report a truncated frame."
+        },
+        {
+          "prompt": "How should a transient would-block differ from EOF?",
+          "answer": "Retain the connection and retry on readiness."
+        }
+      ]
+    },
+    {
+      "concept": "TCP half-close for request and reply",
+      "key": "tcp-half-close-for-request-and-reply",
+      "misconception": "“SHUT_WR prevents reading the response.”",
+      "questions": [
+        {
+          "prompt": "Why half-close a file upload?",
+          "answer": "To signal request EOF while awaiting the server reply.",
+          "alternative": "SHUT_WR prevents reading the response."
+        },
+        {
+          "prompt": "What deadlock can happen without framing or half-close?",
+          "answer": "The server waits for more input while the client waits for a reply."
+        },
+        {
+          "prompt": "What must the server finish before releasing the connection?",
+          "answer": "Its response, unless a failure prevents delivery."
+        }
+      ]
+    },
+    {
+      "concept": "Listening and accepted socket lifetimes",
+      "key": "listening-and-accepted-socket-lifetimes",
+      "misconception": "“Finishing one upload requires closing the listening socket.”",
+      "questions": [
+        {
+          "prompt": "Which descriptor should a server close after one upload?",
+          "answer": "That client's connected descriptor.",
+          "alternative": "Finishing one upload requires closing the listening socket."
+        },
+        {
+          "prompt": "Can the server accept while another connection is active?",
+          "answer": "Yes, the listener is independent."
+        },
+        {
+          "prompt": "What resources should per-client cleanup release?",
+          "answer": "The connection and owned buffers, files and registrations."
+        }
+      ]
+    },
+    {
+      "concept": "TCP segments and application I/O boundaries",
+      "key": "tcp-segments-and-application-i-o-boundaries",
+      "misconception": "“TCP segment boundaries delimit application messages.”",
+      "questions": [
+        {
+          "prompt": "Can one application write span several TCP segments?",
+          "answer": "Yes, segmentation is independent of application writes.",
+          "alternative": "TCP segment boundaries delimit application messages."
+        },
+        {
+          "prompt": "Can one receive combine data from several segments?",
+          "answer": "Yes."
+        },
+        {
+          "prompt": "What should drive file completion?",
+          "answer": "The protocol's length or agreed stream EOF."
+        }
+      ]
+    }
+  ],
+  "tcp-keep-several-connections-moving": [
+    {
+      "concept": "Accept loops and socket flags",
+      "key": "accept-loops-and-socket-flags",
+      "misconception": "“One readiness event guarantees exactly one queued client.”",
+      "questions": [
+        {
+          "prompt": "When should a nonblocking accept loop normally stop draining pending clients?",
+          "answer": "At EAGAIN or EWOULDBLOCK, or a fairness budget.",
+          "alternative": "One readiness event guarantees exactly one queued client."
+        },
+        {
+          "prompt": "Does Linux accept automatically inherit O_NONBLOCK?",
+          "answer": "No, explicitly configure the new socket or use accept4 flags."
+        },
+        {
+          "prompt": "Why set close-on-exec on accepted sockets?",
+          "answer": "To prevent accidental inheritance across execution."
+        }
+      ]
+    },
+    {
+      "concept": "I/O readiness and poll timeouts",
+      "key": "i-o-readiness-and-poll-timeouts",
+      "misconception": "“A poll timeout means the peer closed its connection.”",
+      "questions": [
+        {
+          "prompt": "What does a poll return of zero indicate?",
+          "answer": "The timeout elapsed without reported readiness.",
+          "alternative": "A poll timeout means the peer closed its connection."
+        },
+        {
+          "prompt": "What should determine the next timeout?",
+          "answer": "The nearest outstanding deadline."
+        },
+        {
+          "prompt": "Where can a hangup be reported?",
+          "answer": "In revents, possibly alongside readable data."
+        }
+      ]
+    },
+    {
+      "concept": "Nonblocking socket operations",
+      "key": "nonblocking-socket-operations",
+      "misconception": "“EAGAIN permanently ends the byte stream.”",
+      "questions": [
+        {
+          "prompt": "What if a nonblocking recv returns EAGAIN?",
+          "answer": "Keep state and wait for another opportunity.",
+          "alternative": "EAGAIN permanently ends the byte stream."
+        },
+        {
+          "prompt": "Why can readiness and a later operation disagree?",
+          "answer": "Conditions may change between them."
+        },
+        {
+          "prompt": "Why avoid immediately retrying in a tight loop?",
+          "answer": "It wastes CPU while no progress is possible."
+        }
+      ]
+    },
+    {
+      "concept": "Output buffering and partial write offsets",
+      "key": "output-buffering-and-partial-write-offsets",
+      "misconception": "“All sockets need continuous writable monitoring.”",
+      "questions": [
+        {
+          "prompt": "When should writable interest normally be enabled?",
+          "answer": "When the connection has unsent output.",
+          "alternative": "All sockets need continuous writable monitoring."
+        },
+        {
+          "prompt": "What happens to a queue entry after a short write?",
+          "answer": "Advance its offset and retain the unsent suffix."
+        },
+        {
+          "prompt": "When is the entry releasable?",
+          "answer": "When fully accepted or explicitly discarded during cleanup."
+        }
+      ]
+    },
+    {
+      "concept": "Socket buffers and TCP flow control",
+      "key": "socket-buffers-and-tcp-flow-control",
+      "misconception": "“TCP automatically limits every application-level output queue.”",
+      "questions": [
+        {
+          "prompt": "What can happen when a peer stops reading?",
+          "answer": "TCP flow control can eventually stall the sender.",
+          "alternative": "TCP automatically limits every application-level output queue."
+        },
+        {
+          "prompt": "What should the relay do near its output limit?",
+          "answer": "Pause upstream reads or enforce a documented limit."
+        },
+        {
+          "prompt": "When can upstream reads resume?",
+          "answer": "After sufficient buffer space becomes available."
+        }
+      ]
+    },
+    {
+      "concept": "Idle connection deadlines",
+      "key": "idle-connection-deadlines",
+      "misconception": "“Changing the calendar clock should extend idle timeouts.”",
+      "questions": [
+        {
+          "prompt": "Which clock should drive idle deadlines?",
+          "answer": "A monotonic clock.",
+          "alternative": "Changing the calendar clock should extend idle timeouts."
+        },
+        {
+          "prompt": "What activity should refresh an idle deadline?",
+          "answer": "Actual progress as defined by the protocol."
+        },
+        {
+          "prompt": "What should happen after an interrupted poll?",
+          "answer": "Recompute the remaining time from the original deadline."
+        }
+      ]
+    }
+  ],
+  "tcp-final": [
+    {
+      "concept": "Per-connection frame decoder state",
+      "key": "per-connection-frame-decoder-state",
+      "misconception": "“A single shared header cursor works for interleaved clients.”",
+      "questions": [
+        {
+          "prompt": "Where does partial frame state belong?",
+          "answer": "In the individual connection's decoder.",
+          "alternative": "A single shared header cursor works for interleaved clients."
+        },
+        {
+          "prompt": "How do you expose accidental state sharing?",
+          "answer": "Interleave partial headers from different clients."
+        },
+        {
+          "prompt": "What must reset when a descriptor is reused?",
+          "answer": "All parser state from its previous connection."
+        }
+      ]
+    },
+    {
+      "concept": "Partial writes and output queue progress",
+      "key": "partial-writes-and-output-queue-progress",
+      "misconception": "“Successful readiness notification means the queue is empty.”",
+      "questions": [
+        {
+          "prompt": "What should happen after sending the last byte of a queued reply?",
+          "answer": "Release it and advance to the next pending reply.",
+          "alternative": "Successful readiness notification means the queue is empty."
+        },
+        {
+          "prompt": "How do you preserve reply order?",
+          "answer": "Finish the current frame before sending the next."
+        },
+        {
+          "prompt": "What should a failed send do to retained buffers?",
+          "answer": "Clean them up if the error terminates the connection."
+        }
+      ]
+    },
+    {
+      "concept": "Client fairness and backpressure",
+      "key": "client-fairness-and-backpressure",
+      "misconception": "“Nonblocking mode alone guarantees fairness.”",
+      "questions": [
+        {
+          "prompt": "How can a fast sender monopolize a single event loop?",
+          "answer": "By consuming unlimited work per readiness turn.",
+          "alternative": "Nonblocking mode alone guarantees fairness."
+        },
+        {
+          "prompt": "What bounds service per turn?",
+          "answer": "A byte, frame or operation budget."
+        },
+        {
+          "prompt": "How do you test slow-reader isolation?",
+          "answer": "Stall one reader while measuring another client's replies and queue sizes."
+        }
+      ]
+    },
+    {
+      "concept": "Connection shutdown and pending output",
+      "key": "connection-shutdown-and-pending-output",
+      "misconception": "“Input EOF always requires immediate destruction of pending replies.”",
+      "questions": [
+        {
+          "prompt": "What should a server do after input EOF with valid replies pending?",
+          "answer": "Drain permitted replies before closing if the connection remains writable.",
+          "alternative": "Input EOF always requires immediate destruction of pending replies."
+        },
+        {
+          "prompt": "How should an incomplete final request be treated?",
+          "answer": "As truncation according to the protocol."
+        },
+        {
+          "prompt": "What prevents an indefinitely stalled shutdown?",
+          "answer": "A bounded drain deadline and explicit cleanup policy."
+        }
+      ]
+    }
+  ]
+}
