@@ -1,0 +1,52 @@
+---
+import Directory from "../components/Directory.svelte";
+
+interface Props {
+  title: string;
+  file?: string;
+  route?: string;
+}
+
+const { title, file, route } = Astro.props;
+const github = "https://github.com/sampsn/oser";
+const discord = "https://discord.gg/T8PPGwX8hq";
+const issue = github + "/issues/new?template=content.yml&title=" + encodeURIComponent(title + " — ");
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title} · OSER</title>
+    <meta name="description" content="Learn C, C++, operating systems, networking and distributed systems through practical projects in the Open Systems Engineering Roadmap." />
+    <link rel="canonical" href={new URL(route ?? "/", Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href="/oser.svg" />
+    <script is:inline src="/mode.js"></script>
+    {route === "/" && <script is:inline src="/legacy.js" defer></script>}
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/" aria-label="OSER home">~oser/</a>
+      <nav aria-label="Community">
+        <a href={github}>GitHub</a> <a href={discord}>Discord</a>
+      </nav>
+      <button type="button" id="mode" hidden>Light mode</button>
+      <details class="mobile">
+        <summary>Menu</summary>
+        <Directory current={route} />
+      </details>
+    </header>
+    <aside><Directory current={route} /></aside>
+    <main><slot /></main>
+    <footer>
+      {file && (
+        <Fragment>
+          <a href={github + "/edit/main/curriculum/" + file}>Edit this page</a> · <a href={issue}>Suggest a change</a>
+        </Fragment>
+      )}
+      <p>Download <a href="/systems-engineering-roadmap.md" download>Markdown</a> · <a href="/systems-engineering-roadmap.zip" download>Obsidian ZIP</a></p>
+      <p>OSER · Gabriel Sampson and contributors · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href={github + "/blob/main/PRIVACY.md"}>Privacy</a></p>
+    </footer>
+  </body>
+</html>

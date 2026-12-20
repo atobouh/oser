@@ -1,5 +1,9 @@
 # Changes
 
+## Astro and Svelte
+
+- Astro builds the static pages and offline downloads. Svelte renders the project lists and navigation at build time. The Directory keeps its layout, URLs and Markdown curriculum.
+
 ## Static Directory
 
 - Lessons, review questions and references now live together in [curriculum](curriculum/README.md). Edit any page on GitHub directly from the site.

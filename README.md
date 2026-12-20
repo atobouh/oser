@@ -24,7 +24,7 @@ Download the [single Markdown file](https://oser.cc/systems-engineering-roadmap.
 
 ## Website
 
-The [site generator](site/) turns the Markdown into static HTML for Cloudflare Pages. Reading and navigation work without JavaScript. A small script remembers the color mode and another handles old exercise links. Accounts, progress sync and comments are paused. See [privacy and retained records](PRIVACY.md).
+[Astro and Svelte](site/README.md) build the Directory from Markdown and publish static HTML on Cloudflare Pages. Reading and navigation work without JavaScript. A small script remembers the color mode and another handles old exercise links. Accounts, progress sync and comments are paused. See [privacy and retained records](PRIVACY.md).
 
 ## Licensing
 

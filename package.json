@@ -3,9 +3,25 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node site/build.mjs",
-    "test": "npm run build && node --test site/test.mjs",
-    "preview": "npm run build && python3 -m http.server 4326 --bind 127.0.0.1 --directory dist"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1 --port 4328",
+    "check": "astro check && svelte-check --tsconfig ./tsconfig.json",
+    "test": "npm run build && node --test site/test.mjs"
   },
-  "dependencies": { "marked": "18.4.2" }
+  "dependencies": {
+    "@astrojs/svelte": "9.1.7",
+    "astro": "7.5.2",
+    "marked": "18.4.2",
+    "svelte": "5.61.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/node": "26.6.12",
+    "svelte-check": "4.8.1",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
+  }
 }

@@ -1,0 +1,22 @@
+---
+import Layout from "../layouts/Directory.astro";
+import ExerciseNav from "../components/ExerciseNav.svelte";
+import { index, ordered, neighbors, type Page } from "../lib/curriculum";
+import { html } from "../lib/markdown";
+
+export function getStaticPaths() {
+  return ordered.filter(page => page !== index).map(page => ({
+    params: { code: page.route.slice(1, -1) },
+    props: { page },
+  }));
+}
+
+interface Props { page: Page }
+const { page } = Astro.props;
+const nav = neighbors.get(page.file);
+---
+<Layout {...page}>
+  {nav && <ExerciseNav {...nav} />}
+  <Fragment set:html={html(page.file, page.source)} />
+  {nav && <Fragment><hr /><ExerciseNav {...nav} /></Fragment>}
+</Layout>

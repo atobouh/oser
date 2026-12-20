@@ -1,15 +1,21 @@
 # Building the Directory
 
-Use Node.js 22 or newer and Python 3. Python supplies the local server and ZIP utility. From the repository root run the following commands.
+Use Node 24 and Python 3. From the repository root run the following commands.
 
 ```sh
 npm ci
+npm run check
 npm test
 npm run preview
 ```
 
-Open [the local site](http://127.0.0.1:4326/). Regenerate with `npm run build` after edits. Only the generated `dist/` directory is published. No account credentials, environment files, Worker functions or database are needed.
+Open [the roadmap](http://127.0.0.1:4328/) or [the first exercise](http://127.0.0.1:4328/01a/). The preview serves the last static build from `dist/`. Run `npm run build` after edits or use `npm run dev` for live changes.
 
-The generator reads Markdown from [curriculum](../curriculum/README.md), checks relative links, creates exercise navigation and writes the downloads. The site defaults to dark mode. The small mode script stores only the appearance preference. The home page also recognizes previous hash URLs using [legacy.json](legacy.json).
+## How it works
 
-Cloudflare Pages uses the repository root, the build command `npm run build` and the output folder `dist`. Pull requests run the checks in GitHub Actions.
+- [curriculum](../curriculum/README.md) holds the editable Markdown. [The curriculum module](../src/lib/curriculum.ts) reads it during the build and derives page paths, project order and previous and next links. [The renderer](../src/lib/markdown.ts) resolves internal links and formats the tables and reviews.
+- [Astro pages](../src/pages/) generate the home page, project, exercise and reference routes, the 404 page, both downloads and redirects for old hash links. [The layout](../src/layouts/Directory.astro) supplies the shared header and footer.
+- [Svelte components](../src/components/) render the roadmap, both copies of the Directory menu and exercise navigation to HTML at build time. Native links and disclosures work without JavaScript. [The stylesheet](../public/style.css) controls layout and colors. [The appearance script](../public/mode.js) remembers the selected mode.
+- [Tests](test.mjs) check the static files. Python generates the ZIP during the build. No server-side application, account credentials or database are needed to serve the output.
+
+Cloudflare Pages builds from the repository root on pushes to `main` using `npm run build` and publishes `dist/`.

@@ -148,10 +148,11 @@ test("every page has a home link, community links and matching mobile and deskto
     );
     assert.equal(text.match(/id="mode"/g)?.length, 1, file);
     assert.doesNotMatch(sidebar, /Elsewhere|GitHub|Discord|id="mode"/, file);
-    assert.ok(
-      header.includes(`<summary>Menu</summary>${sidebar}</details>`),
-      file,
-    );
+    const mobile = header.match(
+      /<details class="mobile">\s*<summary>Menu<\/summary>(.*?)<\/details>/s,
+    )?.[1];
+    assert.ok(mobile?.includes('aria-label="Directory"'), file);
+    assert.equal(mobile.trim(), sidebar.trim(), file);
   }
   const home = html.get("dist/index.html");
   for (const [, stage] of read("curriculum/README.md").matchAll(/^### (.+)$/gm))
@@ -216,4 +217,32 @@ test("review questions keep the original question and answer in separate element
     }
   }
   assert.ok(count > 0);
+});
+
+test("Astro emits one static page per source with native navigation", () => {
+  const sources = files("curriculum").filter((f) => f.endsWith(".md"));
+  const rendered = [];
+  for (const [file, text] of html) {
+    if (file === "dist/404.html") continue;
+    const source = text.match(
+      /href="https:\/\/github.com\/sampsn\/oser\/edit\/main\/([^"]+)"/,
+    )?.[1];
+    rendered.push(source);
+    const exercise = /^curriculum\/[^/]+\/(?!README)/.test(source);
+    assert.equal(
+      text.match(/aria-label="Exercise navigation"/g)?.length ?? 0,
+      exercise ? 2 : 0,
+      file,
+    );
+    assert.doesNotMatch(
+      text,
+      /<astro-island\b|<script(?! src="\/(?:mode|legacy)\.js")/,
+      file,
+    );
+  }
+  assert.deepEqual(rendered.sort(), sources.sort());
+  assert.equal(
+    html.get("dist/index.html").match(/<details open\b/g)?.length,
+    1,
+  );
 });
