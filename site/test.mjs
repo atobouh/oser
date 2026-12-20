@@ -241,14 +241,17 @@ test("every page has a home link, community links and matching mobile and deskto
       /<a class="brand" href="\/" aria-label="OSER home">~oser\/<\/a>/,
       file,
     );
-    assert.ok(
-      header.includes('href="https://github.com/sampsn/oser">GitHub</a>'),
-      file,
-    );
-    assert.ok(
-      header.includes('href="https://discord.gg/T8PPGwX8hq">Discord</a>'),
-      file,
-    );
+    for (const [label, url] of [
+      ["GitHub", "https://github.com/sampsn/oser"],
+      ["Discord", "https://discord.gg/T8PPGwX8hq"],
+    ]) {
+      assert.ok(
+        header.includes(
+          `href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`,
+        ),
+        `${file} should open ${label} in a new tab`,
+      );
+    }
     assert.equal(text.match(/id="mode"/g)?.length, 1, file);
     assert.doesNotMatch(sidebar, /Elsewhere|GitHub|Discord|id="mode"/, file);
     const mobile = header.match(
