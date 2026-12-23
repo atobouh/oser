@@ -18,6 +18,10 @@ PDFs you add to the reader, page adjustments and reading positions stay in this 
 
 The staging preview uses a separate test database. Accounts and work on staging do not transfer to oser.cc.
 
+## Site analytics
+
+On oser.cc, [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/data-metrics/dimensions/) helps us see which pages people visit, which sites send visitors here and how quickly pages load. The browser reports the page path, available referrer and performance measurements. We do not send your username, code, notes or PDFs as analytics events. If your browser blocks the analytics script, you can still use the Workshop.
+
 ## Public comments
 
 Anyone can read your comments, username and posting time. Leave out private information and credentials. You can delete your own comments. Use **Report** to flag a comment for review. Reports stay private and include the reporting account, comment ID and time. Moderators can remove comments.

@@ -40,4 +40,10 @@ Static reading pages, scripts and images are served from Cloudflare assets. Prog
 
 Review firewall, bot and crawler controls separately in the zone dashboard. Keep the scope on `oser.cc`. Check that API calls and WASM downloads receive their expected content types. A challenge page in those responses breaks the app. The [crawler policy](../public/robots.txt) signals preferences to compliant bots. It cannot enforce request limits.
 
+## Referral traffic
+
+In Cloudflare Web Analytics, open **oser.cc → Visits**. Set **Host** to **equals** `oser.cc` to leave out the standalone compiler. Keep **Exclude bots** on and choose a time range. Under **Visits by source**, look at **Referers**. To see Hacker News alone, add a **Referer** filter for `news.ycombinator.com`. Browsers can omit the referrer or block analytics, so these figures only cover recorded visits. Server requests include assets and automated traffic.
+
+Cloudflare injects its [analytics beacon](https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/) into production HTML. Keep the production-only script allowance in [the release script](../lab/stage.mjs). After a release, follow a link from the GitHub README in a fresh browser session. Check that one beacon script loads and a POST to `/cdn-cgi/rum` succeeds on the same host. Check Web Analytics for the GitHub referral after processing. Avoid adding a second script to the app.
+
 [Moderation](../site/README.md#moderation) covers report handling. Keep reports and account identifiers private. For a service incident, record the time, release version and affected feature, then verify recovery with a synthetic account.

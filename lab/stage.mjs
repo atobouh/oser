@@ -87,8 +87,15 @@ const hashes = new Set(
     ),
 );
 const headers = read("dist/_headers").trimEnd();
+// Cloudflare injects the beacon at the edge, sometimes with a version suffix.
+// Reports go to /cdn-cgi/rum on the same origin. Keep staging analytics-free.
+const scripts = ["'self'", "'wasm-unsafe-eval'", ...hashes];
+if (production) {
+  const beacon = "https://static.cloudflareinsights.com/beacon.min.js";
+  scripts.push(beacon, beacon + "/");
+}
 const policy = [
-  "script-src 'self' 'wasm-unsafe-eval' " + [...hashes].join(" "),
+  "script-src " + scripts.join(" "),
   "style-src 'self' 'unsafe-inline'",
   "worker-src 'self' blob:",
   "img-src 'self' data: blob:",
