@@ -14,11 +14,11 @@ Both clients accept the same file and memory fixtures. A truncated final record 
 
 ## Concepts to learn
 
-1. **C language linkage and ownership across APIs**
+1. **C language linkage and ownership across APIs** <!-- use c-language-linkage-and-ownership-across | linkage lifetime -->
 
    A C++ declaration with C language linkage lets the linker match the C symbol. Use a header both compilers can read. Agree on byte ownership and length. Catch exceptions in C++ before returning control through a C interface.\
    **Book** — *A Tour of C++* · §§3.2, 4.2\
-   **Also** — [Language linkage](https://en.cppreference.com/w/cpp/language/language_linkage.html)
+   **Also** — [Language linkage][@en-language-linkage]
 
    <details><summary>Review questions</summary>
    <details><summary>What does extern "C" specify for a function declaration in C++?</summary>C language linkage.</details>
@@ -27,11 +27,11 @@ Both clients accept the same file and memory fixtures. A truncated final record 
    <p><strong>Common misconception</strong> “C linkage makes arbitrary C++ objects portable to C.”</p>
    </details>
 
-2. **Compile-time templates and virtual call overhead**
+2. **Compile-time templates and virtual call overhead** <!-- use compile-time-templates-and-virtual-call | templates dispatch -->
 
    Choose a template where the integer width is known at compilation and a virtual call where the input choice arrives at run time. Count source selections and bytes processed. Avoid a virtual call for each byte.\
    **Book** — *A Tour of C++* · §§5.4, 7.2–7.3\
-   **Also** — [Virtual calls](https://en.cppreference.com/w/cpp/language/virtual.html)
+   **Also** — [Virtual calls][@en-virtual]
 
    <details><summary>Review questions</summary>
    <details><summary>Which design readily permits different source implementations at runtime?</summary>Virtual dispatch through an interface.</details>
@@ -40,11 +40,11 @@ Both clients accept the same file and memory fixtures. A truncated final record 
    <p><strong>Common misconception</strong> “Every virtual call is necessarily slower than every template call.”</p>
    </details>
 
-3. **Optional · batch allocation with `std::pmr`**
+3. **Optional · batch allocation with `std::pmr`** <!-- use batch-allocation-with-std-pmr | arena cpp -->
 
    Use a `std::pmr` container for a batch of record offsets and a monotonic resource that reclaims space together. Destroy containers before the resource. Compare a growing vector, a vector with reserved capacity and a PMR vector on the same workload. Count upstream allocations and retained bytes. A memory resource chooses the allocation strategy at runtime.\
    **Book background** — *A Tour of C++* · §12.7 · *C++ High Performance* · Ch. 7 · Memory Management\
-   **Also** — [Monotonic resource](https://en.cppreference.com/w/cpp/memory/monotonic_buffer_resource.html)
+   **Also** — [Monotonic resource][@en-monotonic-buffer-resource]
 
    <details><summary>Review questions</summary>
    <details><summary>What must outlive a pmr container's resource use?</summary>Its memory resource.</details>
@@ -54,3 +54,11 @@ Both clients accept the same file and memory fixtures. A truncated final record 
    </details>
 
 **Scope** — One library with two small clients. Keep the C boundary limited to a pointer, length and status. Leave asynchronous work to [parallel search](../09-search/README.md).
+
+**Boundary check** — Feed the same truncated record through the memory and file sources. Match the failure position, verify no partial payload reaches the C client and count each handle release.
+
+<!-- Generated source links · npm run knowledge:sync -->
+
+[@en-language-linkage]: https://en.cppreference.com/w/cpp/language/language_linkage.html
+[@en-virtual]: https://en.cppreference.com/w/cpp/language/virtual.html
+[@en-monotonic-buffer-resource]: https://en.cppreference.com/w/cpp/memory/monotonic_buffer_resource.html

@@ -24,3 +24,7 @@ node_modules/
 dist/
 .astro/
 worker/catalog.json
+
+worker/wrangler.ide.json
+worker/wrangler.ide.production.json
+/.study/

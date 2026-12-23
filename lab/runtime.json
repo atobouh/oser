@@ -1,0 +1,12 @@
+{
+  "_astro/oser-man-6-21-r3.js": "ee344f1ef3da0267767e22d7b4667f095d67a339f8b2de0affed923770af9c31",
+  "rust/rustc-v7.wasm": "4b963d22ed8984c63814e38a2abc986396ffde91abda295d7128d6219d398e03",
+  "rust/sysroot-v7.bundle": "425ca5d7efcecb756d689c42b9765608e348e9e0811572a37513b89e134f53fd",
+  "rust/analyzer-v1/LICENSE-APACHE.txt": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+  "rust/analyzer-v1/LICENSE-MIT.txt": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+  "rust/analyzer-v1/alloc.bin": "223fab4007d9f84dd5be96155eb8f4337ecd9c6dce1a25215fa0b19a26faa772",
+  "rust/analyzer-v1/analyzer.js": "27093c50014d63fd409067f8b435c41ae5393920b7b35512e3856e44b7625df2",
+  "rust/analyzer-v1/core.bin": "74a30303aa8773de1f6a0295941297ddaee9b63b0caf7c3992f6910c0d1afc6e",
+  "rust/analyzer-v1/engine.bin": "7cab96a04458e51857bca01dbc952e093e7397f2d7aed4d35ba1b191cbb8c991",
+  "rust/analyzer-v1/std.bin": "35b1815891cbab655e857795c3f954f7737e30e9d5eebdef882e6b9cf67831b3"
+}

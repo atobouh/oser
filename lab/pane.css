@@ -1,0 +1,1243 @@
+/* Split's column remains in the IDE even while navigating the rest of OSER. */
+#siteHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#lab:not([data-mode="split"])
+  :is(
+    #roadmapToggle,
+    #account,
+    #siteTabs,
+    #siteBack,
+    .splitPage,
+    .siteFooter,
+    .joinDiscussion
+  ),
+#lab[data-mode="split"] :is(.readerbar, .readerExtras),
+#lab[data-mode="split"]
+  #reader:not([data-screen="lesson"])
+  :is(#reading, #lessonNav) {
+  display: none;
+}
+#lab[data-mode="split"] {
+  --reader-width: clamp(310px, var(--lesson-size), 100vw - 495px);
+  --divider-size: 3px;
+  --pane-header-height: 56px;
+}
+#lab[data-mode="split"] .labbar {
+  gap: 0;
+  padding-left: 0;
+}
+#lab[data-mode="split"] #siteHead {
+  width: calc(var(--reader-width) + var(--divider-size));
+  height: 100%;
+  flex: none;
+  padding: 0 11px 0 18px;
+  container: siteheader / inline-size;
+  gap: 16px;
+}
+#lab[data-mode="split"] #brand {
+  flex: none;
+  font-size: 21px;
+}
+#siteSections {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#browse[aria-expanded="true"] {
+  background: var(--warm);
+  border-color: var(--accent-track);
+  color: var(--accent-text);
+}
+#browse[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+#lab #openDocs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--soft);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 550;
+  padding: 5px 2px;
+}
+#lab #openDocs:hover {
+  color: var(--strong);
+}
+#lab .roadTree a:not(:hover, [aria-current], .startPath, .creditLink) {
+  color: var(--subtle);
+}
+#lab .roadTree a.startPath {
+  color: var(--accent-text);
+}
+#siteBack strong {
+  color: var(--subtle);
+  font-weight: 600;
+  padding-left: 6px;
+}
+#reader .orientation {
+  margin: 0 0 18px;
+}
+#reader .orientation summary {
+  margin: 0;
+  padding: 0;
+  color: var(--link);
+  font-size: 13px;
+}
+#reader .topicPages {
+  margin: 20px 0;
+  border-block: 1px solid var(--line);
+  padding: 10px 0;
+}
+#reader .topicPages p {
+  font-size: 13px;
+  margin: 6px 0;
+}
+@container siteheader (max-width:345px) {
+  #siteSections {
+    gap: 9px;
+  }
+  #lab[data-mode="split"] #browse {
+    gap: 5px;
+    padding: 0 6px;
+  }
+  #lab[data-mode="split"] #browse svg:first-child,
+  #lab #openDocs svg {
+    display: none;
+  }
+}
+#lab[data-mode="split"] #crumb {
+  border: 0;
+  padding: 0 12px 0 4px;
+  overflow: hidden;
+}
+#roadmapToggle {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-left: 9px;
+  color: var(--subtle);
+}
+#roadmapToggle svg {
+  width: 19px;
+  height: 19px;
+}
+#roadmapToggle[aria-expanded="false"] {
+  color: var(--accent-text);
+  background: var(--warm);
+}
+#roadmapToggle[aria-expanded="false"] path {
+  transform-origin: 15.5px 12px;
+  transform: scaleX(-1);
+}
+#lab[data-mode="split"].roadmap-collapsed :is(#reader, #lessonSplit) {
+  display: none;
+}
+#lab[data-mode="split"] #crumb svg {
+  flex: none;
+}
+#account > button {
+  padding: 0 7px;
+  color: var(--subtle);
+  height: 32px;
+  font-size: 13px;
+  font-weight: 530;
+  gap: 6px;
+  border: 0;
+  background: none;
+}
+#account > button:hover {
+  color: var(--strong);
+  background: var(--hover);
+}
+#lab[data-mode="split"] #reader {
+  width: var(--reader-width);
+  position: relative;
+}
+/* A single drag target spans the header and both panes. */
+#lab[data-mode="split"] #lessonSplit {
+  flex: none;
+  width: var(--divider-size);
+  margin-top: calc(-1 * var(--header-height));
+  background: var(--border);
+  box-shadow: none;
+}
+#lab[data-mode="split"] #lessonSplit:after {
+  inset: 0 -6px;
+}
+#lab[data-mode="split"] #lessonSplit:is(:hover, .dragging, :focus-visible) {
+  background: var(--gold);
+}
+@media (width > 880px) {
+  #lab[data-mode="split"] #filesPane > .bar {
+    height: var(--pane-header-height);
+    border-bottom: 1px solid var(--line);
+  }
+}
+#siteTabs,
+#siteBack {
+  display: flex;
+  align-items: center;
+  height: var(--pane-header-height);
+  flex: none;
+  padding: 0 12px;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+#siteTabs button {
+  padding: 0 9px;
+  height: 100%;
+  border-radius: 0;
+  border-inline: 1px solid transparent;
+  gap: 6px;
+  flex: 1 0 auto;
+  font-size: 13px;
+  font-weight: 540;
+  max-width: 175px;
+}
+#siteTabs button[aria-pressed="true"] {
+  position: relative;
+  color: var(--text);
+  background: var(--base);
+  border-color: var(--line);
+  box-shadow: 0 1px var(--base);
+}
+#siteTabs button[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--gold);
+}
+#siteBack button {
+  font-size: 13px;
+  gap: 5px;
+}
+#siteBack button:last-child {
+  color: var(--accent-text);
+  margin-left: auto;
+}
+@container siteheader (max-width: 320px) {
+  #lab[data-mode="split"] #brand {
+    font-size: 17px;
+  }
+  #lab[data-mode="split"] #siteSections button {
+    font-size: 12px;
+  }
+}
+@container reader (max-width:520px) {
+  #siteTabs {
+    gap: 2px;
+    padding: 0 8px;
+  }
+  #siteTabs button {
+    gap: 4px;
+    padding: 0 5px;
+    font-size: 12.5px;
+  }
+  #siteTabs svg {
+    width: 15px;
+  }
+}
+@container reader (max-width:438px) {
+  #siteTabs button svg {
+    display: none;
+  }
+  #siteTabs {
+    padding-inline: 3px;
+    gap: 0;
+  }
+  #siteTabs button {
+    padding: 0 3px;
+    font-size: 12px;
+  }
+}
+#reader button[data-quiz] {
+  height: auto;
+  font-size: 13px;
+  color: var(--link);
+  padding: 4px 0;
+  margin-bottom: 10px;
+}
+#reader button[data-quiz]:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+}
+#reader .splitPage {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+#reader .splitPage.prose,
+#lab[data-mode="split"] #reading {
+  padding: 22px clamp(18px, 6cqw, 38px) 30px;
+}
+#lab[data-mode="split"] #reading h1,
+#reader .splitPage h1 {
+  font-size: clamp(21px, 6cqw, 27px);
+  text-wrap: pretty;
+}
+#reader .splitPage :is(a[aria-current], a[aria-current] code) {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+#splitThread section {
+  display: block;
+  overflow: visible;
+}
+#lab #splitList {
+  display: flex;
+  flex-direction: column;
+  background: var(--read-bg);
+}
+#lab .siteFooter {
+  border-top: 1px solid var(--line);
+  margin-top: 28px;
+  padding: 17px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+#lab .siteFooter p {
+  margin: 8px 0 0;
+  padding: 0;
+}
+#lab .siteFooter a:not(:hover) {
+  text-decoration: none;
+}
+.joinDiscussion {
+  font-size: 13px;
+  color: var(--link);
+  padding: 0;
+  margin: 22px 0 0;
+}
+.joinDiscussion:hover {
+  text-decoration: underline;
+  background: none;
+}
+/* Scope the site's Svelte components to the compiler palette. */
+#lab .account {
+  color: var(--text);
+  width: min(394px, 100vw - 26px);
+  max-width: none;
+  max-height: calc(100dvh - 88px);
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 20px;
+  font-size: 14px;
+}
+#lab .account::backdrop {
+  background: #050a118c;
+}
+.account-title,
+.account .actions,
+.discussion .comment-tools {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.account .actions {
+  margin: 18px 0 0;
+  justify-content: flex-start;
+}
+#account .account label {
+  display: block;
+  margin: 10px 0 0;
+}
+#account .account input {
+  margin: 4px 0;
+}
+#lab :is(.account, .discussion) .plain {
+  font-size: 13px;
+  color: var(--link);
+  padding: 0 3px;
+}
+#lab :is(.account, .discussion) .action {
+  border: 1px solid var(--accent-track);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 580;
+}
+#lab .account-title h2 {
+  font-size: 18px;
+}
+#lab .account [role="status"],
+#lab .discussion [role="alert"] {
+  color: var(--danger);
+}
+#account[data-environment] .account::after {
+  content: "Staging preview · Use a test account";
+  display: block;
+  margin-top: 15px;
+  color: var(--muted);
+  font: 12px/1.4 var(--mono);
+}
+#account[data-environment="Local"] .account::after {
+  content: "Local preview · Use a test account";
+}
+#splitThread .discussion {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+}
+#splitThread .discussion h2 {
+  margin: 17px 0 8px;
+}
+#splitThread .discussion .plain {
+  display: inline-flex;
+  font-size: 14px;
+  padding: 0;
+  height: auto;
+}
+#splitThread .discussion textarea {
+  width: 100%;
+  background: var(--base);
+  border: 1px solid var(--border);
+  padding: 10px;
+  border-radius: 6px;
+  resize: vertical;
+  min-height: 80px;
+}
+#splitThread .discussion .comment-tools {
+  margin: 7px 0;
+  color: var(--muted);
+}
+#splitThread .discussion .comment {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 16px;
+}
+#splitThread .discussion .comment time {
+  color: var(--muted);
+  margin-left: 8px;
+  font-size: 12px;
+}
+#splitThread .discussion .comment p {
+  white-space: pre-wrap;
+  margin: 5px 0;
+}
+#splitThread .discussion .comment button {
+  margin-right: 12px;
+  font-size: 12px;
+}
+#splitThread .localNote {
+  margin-top: 26px;
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 820px) {
+  #lab[data-mode="split"] {
+    --divider-size: 5px;
+    --reader-width: 100vw;
+  }
+  #lab[data-mode="split"] #siteHead {
+    width: auto;
+    min-width: 0;
+    flex: 0 1 auto;
+    gap: 8px;
+    container-type: normal;
+    padding-inline: 12px;
+  }
+  #roadmapToggle {
+    margin-left: 0;
+  }
+  #roadmapToggle svg {
+    transform: rotate(90deg);
+  }
+  #lab[data-mode="split"] #reader {
+    width: 100%;
+    height: clamp(166px, var(--lesson-height, 35dvh), 100% - 393px);
+  }
+  #lab[data-mode="split"] #lessonSplit {
+    margin-top: 0;
+    width: 100%;
+    height: var(--divider-size);
+    cursor: row-resize;
+  }
+  #lab[data-mode="split"] #lessonSplit:after {
+    inset: -6px 0;
+  }
+  #siteTabs,
+  #siteBack {
+    height: 38px;
+    min-height: 38px;
+    padding: 0 9px;
+  }
+  #siteTabs {
+    justify-content: space-evenly;
+  }
+  #reader .splitPage.prose,
+  #lab[data-mode="split"] #reading {
+    padding: 14px 17px 22px;
+  }
+  #lab[data-mode="split"] #reading h1,
+  #reader .splitPage h1 {
+    font-size: 19px;
+  }
+  #lab[data-mode="split"] #reader[data-screen="projects"] {
+    height: min(66dvh, 100% - 128px);
+  }
+  #lab .account {
+    margin: 12px auto;
+    inset: 48px 0 auto;
+  }
+}
+@media (max-width: 680px) {
+  #lab[data-mode="split"] #siteHead {
+    padding: 0 5px 0 10px;
+  }
+  #lab[data-mode="split"] #brand {
+    font-size: 18px;
+  }
+  #lab[data-mode="split"] #siteSections button {
+    font-size: 12px;
+  }
+}
+
+/* The file tree owns the sidebar until the examples are explicitly opened. */
+#sidebar:not(.showExamples) {
+  grid-template-rows: minmax(0, 1fr) 45px;
+}
+#sidebar:not(.showExamples) :is(#filesSplit, #filterButton, #catalog, #filter) {
+  display: none;
+}
+#sidebar:not(.showExamples) #examples {
+  border-top: 1px solid var(--line);
+}
+#examples .bar {
+  padding: 0 9px 0 8px;
+  height: 44px;
+  gap: 6px;
+}
+#examples h2 {
+  flex: 1;
+}
+#exampleToggle {
+  width: 100%;
+  justify-content: flex-start;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--subtle);
+}
+#exampleToggle svg {
+  width: 16px;
+  height: 16px;
+}
+#exampleToggle svg:first-child {
+  width: 14px;
+}
+#exampleToggle[aria-expanded="true"] svg:first-child {
+  transform: rotate(90deg);
+}
+#tree {
+  flex: 1;
+}
+#editor .CodeMirror.manualPage {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.manualPage .cm-man-heading {
+  color: var(--gold);
+  font-weight: 650;
+}
+.manualPage .cm-man-reference {
+  color: var(--link);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+.manualPage .cm-man-reference:hover {
+  color: var(--gold);
+  text-decoration-color: currentColor;
+}
+#symbolHover .lineDiagnostics section + section {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+#symbolHover .lineDiagnostics section > div {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  justify-content: space-between;
+  color: var(--muted);
+  font: 12px var(--mono);
+}
+#symbolHover .lineDiagnostics .failure {
+  color: var(--danger);
+}
+#symbolHover .lineDiagnostics .warning {
+  color: var(--warning);
+}
+#symbolHover .lineDiagnostics p {
+  margin-top: 5px;
+  color: var(--text);
+  font: 13px/1.55 var(--mono);
+}
+#localSave {
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 11.5px;
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#localSave:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+}
+#localSave[data-status="saving"]:before {
+  background: var(--gold);
+}
+#localSave[data-status="failed"]:before {
+  background: var(--danger);
+}
+#saveWarning {
+  padding: 6px 12px;
+  color: var(--danger);
+  background: var(--bar);
+  font-size: 13px;
+}
+#prompt.pathPrompt {
+  top: min(var(--file-top, 52px), 100dvh - 230px);
+  left: var(--file-left, 8px);
+}
+#backBuffer > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#backBuffer button {
+  flex: none;
+}
+.prose .lessonExample {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+}
+.prose .lessonExample > summary {
+  color: var(--text);
+  font-size: 15px;
+  padding: 13px 3px;
+  gap: 10px;
+  font-weight: 600;
+}
+.prose .lessonExample > summary:before {
+  color: var(--accent-text);
+}
+.prose .lessonExample button[data-sample] {
+  padding-left: 2px;
+}
+.prose .lessonExample p {
+  font-size: inherit;
+  padding-left: 0;
+}
+.prose .lessonExample + #concepts-to-learn {
+  margin-top: 0;
+}
+
+/* Keep the file tabs and language switcher on the same row. */
+#source .toolbar {
+  display: flex;
+  height: 54px;
+  gap: 8px;
+  padding: 0 12px;
+}
+#tabs {
+  flex: 1;
+}
+#languages {
+  margin: 0;
+  padding: 0;
+  background: var(--bar);
+  border-radius: 6px;
+  --logo-size: 19px;
+}
+#languages #languageChoice {
+  width: auto;
+  min-width: 80px;
+  height: 34px;
+  gap: 7px;
+  padding: 0 9px;
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 550;
+}
+#languages #languageChoice svg:last-child {
+  width: 13px;
+  color: var(--muted);
+}
+#languageMenu {
+  margin: 0;
+  inset: auto;
+  position: fixed;
+  width: 192px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--panel);
+  border-radius: 9px;
+  box-shadow: 0 12px 28px #0003;
+}
+#languages #languageMenu button {
+  justify-content: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 0 11px;
+  height: 38px;
+  font-size: 14px;
+  font-weight: 500;
+}
+#languageMenu button small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+#languageMenu button[aria-pressed="true"]:after {
+  content: "✓";
+  color: var(--gold);
+  margin-left: auto;
+}
+.languageStandard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 5px 4px 0;
+  padding: 9px 3px 4px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+#languageMenu .languageStandard span {
+  display: none;
+}
+#languages #languageMenu select {
+  position: static;
+  opacity: 1;
+  width: 84px;
+  height: 28px;
+  border-radius: 4px;
+  padding-inline: 4px;
+  background: var(--base);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+#topTools,
+#githubLink {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+#topTools {
+  margin-left: auto;
+  gap: 3px;
+}
+#account {
+  display: flex;
+  align-items: center;
+}
+#account .quick-logout {
+  margin: 0;
+  padding: 0;
+  color: var(--subtle);
+}
+#account .quick-logout::before {
+  display: none;
+}
+#topTools #editorOptions {
+  position: static;
+  margin: 0;
+  gap: 2px;
+  height: auto;
+}
+#topTools #editorOptions button,
+#githubLink {
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--subtle);
+  border-radius: 6px;
+}
+#topTools #editorOptions button:hover,
+#githubLink:hover {
+  color: var(--strong);
+  background: var(--hover);
+}
+#topTools #githubLink svg {
+  height: 19px;
+  width: 19px;
+}
+#account > button {
+  white-space: nowrap;
+  color: var(--link);
+  padding-inline: 10px;
+  margin-left: 4px;
+}
+#account > button:before {
+  content: "";
+  background: var(--line);
+  height: 18px;
+  width: 1px;
+  margin: 0 6px 0 -7px;
+}
+@container source (max-width:820px) {
+  #source .toolbar {
+    gap: 5px;
+    padding-inline: 7px;
+  }
+  #runSlot {
+    min-width: 82px;
+  }
+  #run kbd {
+    display: none;
+  }
+  #source #check {
+    width: 32px;
+    min-width: 30px;
+  }
+  #check span {
+    display: none;
+  }
+  #tabs .tab {
+    padding-inline: 6px;
+  }
+  #tabs .tab:first-child > button {
+    width: auto;
+  }
+}
+@container source (max-width:500px) {
+  #languages #languageChoice {
+    min-width: 0;
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  #runSlot {
+    min-width: 70px;
+  }
+  #run {
+    padding-inline: 8px;
+  }
+}
+@container source (max-width:410px) {
+  #source .toolbar {
+    height: 44px;
+    gap: 3px;
+    padding: 0 4px;
+  }
+  #source #tabs .tab {
+    padding-inline: 3px;
+  }
+  #languages #languageChoice svg:first-child {
+    display: none;
+  }
+  #runSlot {
+    min-width: 54px;
+  }
+  #source #run svg {
+    display: none;
+  }
+}
+@media (max-width: 820px) {
+  #lab[data-mode="split"] .labbar {
+    padding-right: 7px;
+  }
+}
+@media (max-width: 560px) {
+  #lab[data-mode="split"] {
+    --header-height: 84px;
+  }
+  #lab[data-mode="split"] .labbar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: 44px 40px;
+    column-gap: 7px;
+    padding: 0 10px;
+  }
+  #lab[data-mode="split"] #siteHead {
+    display: contents;
+  }
+  #lab[data-mode="split"] #brand {
+    justify-self: start;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #lab[data-mode="split"] #topTools {
+    grid-column: 2/-1;
+    grid-row: 1;
+  }
+  #lab[data-mode="split"] #roadmapToggle {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  #lab[data-mode="split"] #siteSections {
+    grid-row: 2;
+    grid-column: 1 / 3;
+    width: 100%;
+  }
+  #lab[data-mode="split"] #siteSections button {
+    font-size: 13px;
+  }
+  #lab[data-mode="split"] #browse span {
+    display: inline;
+  }
+}
+#sidePane,
+#noteIndex,
+#noteSheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.paneTools button[aria-pressed="true"] {
+  color: var(--gold);
+  box-shadow: inset 0 2px var(--gold);
+  background: var(--base);
+}
+.paneTools button {
+  height: 100%;
+  flex: none;
+  border-radius: 0;
+}
+#bench {
+  container: bench / inline-size;
+}
+#editorDesk {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+#sideSplit {
+  flex: 0 0 3px;
+  background: var(--border);
+  box-shadow: none;
+}
+#sideSplit:is(:hover, .dragging, :focus-visible) {
+  background: var(--gold);
+}
+#sidePane {
+  flex: none;
+  width: clamp(
+    248px,
+    var(--notes-width, clamp(292px, 34%, 410px)),
+    100% - 403px
+  );
+  overflow: hidden;
+  background: var(--base);
+}
+#noteIndex,
+#noteSheet {
+  flex: 1;
+}
+#noteSheet {
+  padding: 16px 14px 0;
+  gap: 8px;
+  overflow: auto;
+}
+#noteSheet > :not(#noteText) {
+  flex: none;
+}
+#noteMatches button span {
+  min-width: 0;
+}
+#noteSheet .eyebrow {
+  font-size: 11px;
+  margin: 0;
+}
+#noteSheet h2 {
+  display: block;
+  color: var(--strong);
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+.noteBar,
+.noteFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.noteBar {
+  flex: none;
+  height: var(--pane-header-height, 54px);
+  justify-content: flex-start;
+  background: var(--panel);
+  gap: 3px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.noteBar button {
+  font-size: 13px;
+  color: var(--subtle);
+  gap: 6px;
+}
+.noteBar button[aria-pressed] {
+  height: 100%;
+  padding: 0 8px;
+  border-radius: 0;
+  white-space: nowrap;
+}
+.noteBar button[aria-pressed="true"] {
+  color: var(--strong);
+  box-shadow: inset 0 2px var(--gold);
+  background: var(--base);
+}
+#closeNotes {
+  margin-left: auto;
+}
+.noteFooter {
+  border-top: 1px solid var(--line);
+  margin: -8px -14px 0;
+  padding: 0 12px;
+  min-height: 30px;
+  background: var(--panel);
+}
+#noteLabel,
+#noteTitle,
+#noteMatches button {
+  overflow-wrap: anywhere;
+}
+#noteLabel {
+  color: var(--accent-text);
+}
+#noteKind {
+  flex: none;
+}
+
+#noteText {
+  min-height: 110px;
+  flex: 1;
+  position: relative;
+  margin: 5px -14px 0;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+#noteText .CodeMirror {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  background: var(--base);
+  color: var(--code);
+  font: 14px/1.65 var(--mono);
+}
+#noteText .CodeMirror-lines {
+  padding: 8px 0;
+}
+#noteText .CodeMirror-linenumber {
+  padding-right: 12px;
+}
+@container bench (width < 660px) {
+  #editorDesk {
+    flex-direction: column;
+  }
+  #editorDesk:has(#sidePane:not([hidden])) {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #editorDesk:has(#sidePane:not([hidden])) #workspace {
+    min-height: 425px;
+  }
+  #editorDesk:has(#sidePane:not([hidden])) #workspace.panelsHidden {
+    min-height: 198px;
+  }
+  #editorDesk:has(.panelsHidden) #sidePane {
+    height: clamp(190px, var(--notes-height, 50%), 100% - 201px);
+  }
+  #sidePane {
+    width: 100%;
+    height: clamp(190px, var(--notes-height, 36%), 100% - 428px);
+  }
+  #sidePane .noteBar {
+    height: 38px;
+  }
+  #noteSheet {
+    padding-top: 8px;
+    gap: 4px;
+  }
+  #noteSheet #noteTitle {
+    font-size: 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  #noteLabel {
+    display: none;
+  }
+  #noteText {
+    margin-top: 2px;
+    min-height: 76px;
+  }
+  .noteFooter {
+    min-height: 25px;
+    margin-top: -4px;
+  }
+}
+#noteMatches {
+  min-height: 0;
+  overflow: auto;
+}
+#noteIndex .filterbox {
+  margin: 12px;
+}
+#noteKind {
+  color: var(--gold);
+}
+#noteMatches button {
+  display: grid;
+  justify-content: stretch;
+  width: 100%;
+  height: auto;
+  gap: 4px;
+  text-align: left;
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+#noteMatches button small {
+  color: var(--muted);
+}
+#noteMatches button strong {
+  font-weight: 560;
+  color: var(--strong);
+}
+#noteMatches button span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--subtle);
+  font-size: 13px;
+}
+#noteMatches button[aria-current] strong {
+  color: var(--accent-text);
+}
+#noteMatches p {
+  color: var(--muted);
+  font-size: 14px;
+  padding: 6px 10px;
+}
+
+.syncLabel {
+  font-size: 11px;
+  color: var(--muted);
+}
+.syncNotice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--warm);
+  color: var(--strong);
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.syncNotice span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.syncNotice button {
+  color: var(--gold);
+  text-decoration: underline;
+}
+#account .account .guest-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#account .account .guest-copy input {
+  width: auto;
+  margin: 0;
+}
+@media (max-width: 960px) {
+  .syncLabel {
+    display: none;
+  }
+}
+
+#reader .prepare,
+#reader .trail {
+  font-size: 0.92em;
+}
+#reader .experiment {
+  border-left: 2px solid currentColor;
+  padding: 0.2em 1em;
+  margin: 1.1em 0;
+}
+#reader .area summary {
+  cursor: pointer;
+  padding: 0.45em 0;
+}
+#reader .instances li {
+  margin-bottom: 0.9em;
+}
+
+#siteSections:has(#recentExercises) { gap: 6px; }
+@container siteheader (max-width: 394px) {
+  #siteSections:has(#recentExercises) :is(#browse svg:last-child, #openDocs svg) {display:none}
+}
+@container siteheader (max-width: 350px) {
+  #lab #siteSections:has(#recentExercises) #browse {padding-inline:5px}
+  #siteSections:has(#recentExercises) #browse svg:first-child {display:none}
+}
+@container siteheader (max-width: 307px) {
+  #siteSections:has(#recentExercises) #browse span {font-size: 0}
+  #siteSections:has(#recentExercises) #browse span::after {content:"Roadmap";font-size:12px}
+}
+@media (max-width: 369px) {
+  #siteSections:has(#recentExercises) :is(#browse svg, #openDocs svg) {display:none}
+}
+
+.prose #concepts-to-learn:has([data-concepts]) {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px;
+}
+#reader button[data-concepts] {
+  font:500 12px/1.4 var(--sans,system-ui); color:var(--link);
+  letter-spacing:normal; padding:4px 0 4px 5px; height:auto;
+}
+#reader .conceptList {list-style:none; padding:0; margin:5px 0 18px;}
+#reader .conceptList > li {padding:0; margin:0; border-bottom:1px solid var(--line);}
+#reader .lessonConcept {margin:0; padding:0;}
+#reader .lessonConcept > summary {
+  display:flex; align-items:baseline; padding:12px 2px;
+  cursor:pointer; font-size:14px; gap:11px; color:var(--text);
+  white-space:normal; text-align:left; justify-content:start;
+}
+#reader .lessonConcept > summary span {min-width:0; overflow-wrap:anywhere;}
+#reader .lessonConcept > summary strong {color:inherit; font-weight:560;}
+#reader .lessonConcept > summary::before {color:var(--muted);}
+#reader .lessonConcept[open] > summary, #reader .lessonConcept > summary:hover {color:var(--accent-text);}
+#reader .lessonConcept[open] {padding-bottom:12px;}
+#reader .lessonConcept > p {padding:0 3px 0 20px; margin:0 0 10px; font-size:14px;}
+#reader .lessonConcept > button[data-quiz] {margin:2px 0 0 20px;}
+
+/* While reading on a phone, use the console's space for the book. */
+@media (width <= 820px) {
+  #lab #workspace #work:has(#editor.bookOpen) {grid-template-rows:minmax(0,1fr);}
+  #lab #workspace #work:has(#editor.bookOpen) :is(#io, #editorSplit) {display:none;}
+}
+#editor.bookOpen :is(#editorTools,#codeMap,#findPanel,.CodeMirror) {visibility:hidden;pointer-events:none}
+.prose .bookActions {display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 0;}
+#lab .prose .bookActions button {color:var(--link);padding:3px 6px; height:auto; font-size:12px; border:1px solid var(--border);}
+#lab .prose button.bookCitation {
+  display:inline; color:var(--link); height:auto; border:0; background:none;
+  padding:0; text-align:inherit; white-space:normal; line-height:inherit;
+  font:inherit; text-decoration:underline; text-underline-offset:3px;
+}
+#lab .prose button.localCopy {margin-left:.5em; font-size:12px;}
+#lab .prose button.bookCitation:hover {color:var(--accent-text)}
+#lab .prose button[data-book][hidden] {display:none}

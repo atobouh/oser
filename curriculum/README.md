@@ -1,6 +1,8 @@
 # Open Systems Engineering Roadmap
 
-Start with Unix tools in C, then build a shell, a memory allocator and a TCP server. Read the [study guide](guide.md) or go straight to [the first exercise](01-unix-tools/01a.md).
+A project-by-project map of systems programming for CS students, junior developers and web developers. Each project breaks down into mini-projects with concepts to explore, sources to read and something you can test.
+
+Follow Foundation in order, choose a specialization or look up one idea. Start with the [prerequisites](prerequisites.md) if programming is new to you. See [how to use OSER](guide.md) or [set up your development toolchain](toolchain.md).
 
 ## Foundation
 
@@ -65,8 +67,45 @@ Measure how memory access, instruction choice and CPU scheduling affect a worklo
 - [SIMD word counter optimization](A01-cpu/README.md)
 - [Linux performance monitor](13-monitor/README.md)
 
+## Computer Architecture
+
+Follow a program from gates and instruction words to linked code and a pipeline. Check every completed instruction against a simple CPU.
+
+- [16-bit CPU simulator](cpu/README.md)
+- [Assembler and static linker](linker/README.md)
+- [Pipelined CPU simulator](pipeline/README.md)
+
+## Languages and Runtimes
+
+Turn source text into a result, compile the same language and investigate what keeps an object alive.
+
+- [Expression interpreter](interpreter/README.md)
+- [Bytecode compiler and virtual machine](bytecode/README.md)
+- [Tracing garbage collector](collector/README.md)
+
+## Database Systems
+
+Find a record, explain how a query runs and keep concurrent changes isolated.
+
+- [Page-based B+ tree index](bplus/README.md)
+- [Relational query engine](query/README.md)
+- [Transaction scheduler and deadlock detector](transactions/README.md)
+
+## Language practice
+
+Try a language alongside any project. Each set reuses ideas from Foundation.
+
+- [Rust practice](rust-practice/README.md) · Optional
+- [Zig practice](zig-practice/README.md) · Optional
+- [C++ practice](cpp-practice/README.md) · Optional
+
 ## Reference
 
 [Books and editions](books.md) · [Techniques](techniques.md) · [Data structures and algorithms](dsa.md)
 
-[OSER](https://oser.cc/) · © 2026 Gabriel Sampson and OSER contributors · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Linked third-party material retains its own terms.
+[OSER][@oser-home] · © 2026 Gabriel Sampson and OSER contributors · [CC BY 4.0][@creativecommons-4-0]. Linked third-party material retains its own terms.
+
+<!-- Generated source links · npm run knowledge:sync -->
+
+[@oser-home]: https://oser.cc/
+[@creativecommons-4-0]: https://creativecommons.org/licenses/by/4.0/

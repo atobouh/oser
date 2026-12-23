@@ -7,6 +7,8 @@
 
 Use the same service and workload to compare a known working kernel with a candidate. Decide whether the evidence supports switching and show that the baseline can be restored.
 
+**Before you start** — Decide acceptable correctness and performance changes before collecting data. Keep booted version, configuration, workload, warmup, repetitions and rollback instructions together.
+
 **First pass** — Keep the workload fixed and write a release recommendation that another engineer can reproduce.
 
 1. [Automate Linux guest boot and kernel version checks](Q01a.md)

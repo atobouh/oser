@@ -36,6 +36,62 @@
             "limit": 12,
             "period": 60
           }
+        },
+        {
+          "name": "SYNC_LIMIT",
+          "namespace_id": "38412",
+          "simple": {
+            "limit": 120,
+            "period": 60
+          }
+        },
+        {
+          "name": "REGISTER_LIMIT",
+          "namespace_id": "38413",
+          "simple": {
+            "limit": 5,
+            "period": 60
+          }
+        },
+        {
+          "name": "READ_LIMIT",
+          "namespace_id": "38414",
+          "simple": {
+            "limit": 180,
+            "period": 60
+          }
+        },
+        {
+          "name": "POST_LIMIT",
+          "namespace_id": "38415",
+          "simple": {
+            "limit": 45,
+            "period": 60
+          }
+        },
+        {
+          "name": "SYNC_EDGE_LIMIT",
+          "namespace_id": "38416",
+          "simple": {
+            "limit": 600,
+            "period": 10
+          }
+        },
+        {
+          "name": "SYNC_READ_LIMIT",
+          "namespace_id": "38417",
+          "simple": {
+            "limit": 240,
+            "period": 10
+          }
+        },
+        {
+          "name": "TOOLCHAIN_LIMIT",
+          "namespace_id": "38418",
+          "simple": {
+            "limit": 120,
+            "period": 60
+          }
         }
       ],
       "vars": {
@@ -71,6 +127,62 @@
           "namespace_id": "38421",
           "simple": {
             "limit": 12,
+            "period": 60
+          }
+        },
+        {
+          "name": "SYNC_LIMIT",
+          "namespace_id": "38422",
+          "simple": {
+            "limit": 120,
+            "period": 60
+          }
+        },
+        {
+          "name": "REGISTER_LIMIT",
+          "namespace_id": "38423",
+          "simple": {
+            "limit": 5,
+            "period": 60
+          }
+        },
+        {
+          "name": "READ_LIMIT",
+          "namespace_id": "38424",
+          "simple": {
+            "limit": 180,
+            "period": 60
+          }
+        },
+        {
+          "name": "POST_LIMIT",
+          "namespace_id": "38425",
+          "simple": {
+            "limit": 45,
+            "period": 60
+          }
+        },
+        {
+          "name": "SYNC_EDGE_LIMIT",
+          "namespace_id": "38426",
+          "simple": {
+            "limit": 600,
+            "period": 10
+          }
+        },
+        {
+          "name": "SYNC_READ_LIMIT",
+          "namespace_id": "38427",
+          "simple": {
+            "limit": 240,
+            "period": 10
+          }
+        },
+        {
+          "name": "TOOLCHAIN_LIMIT",
+          "namespace_id": "38428",
+          "simple": {
+            "limit": 120,
             "period": 60
           }
         }

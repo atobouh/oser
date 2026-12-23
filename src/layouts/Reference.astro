@@ -1,0 +1,225 @@
+---
+import RoadmapTree from "../components/RoadmapTree.svelte";
+import { tree } from "../lib/reader-tree";
+import { neighbors } from "../lib/curriculum";
+import { threadId } from "../lib/thread";
+
+interface Props { title: string; route?: string; file?: string; edit?: string }
+const {title, route = "/", file, edit} = Astro.props;
+const task = file ? neighbors.get(file) : undefined;
+const tracks = tree.tracks.filter(t => t.projects.some(p => p.route === (task?.project.route ?? route)));
+const lessons = tracks[0]?.projects.find(p => p.route === task?.project.route)?.lessons;
+const number = lessons ? lessons.indexOf(route) + 1 : 0;
+const github = "https://github.com/sampsn/oser";
+const target = task ? "/split" + route : "/split/unix/echo/?read=" + encodeURIComponent(route);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · OSER Docs</title>
+    <link rel="canonical" href={new URL(route, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href="/oser.svg" />
+    <link rel="stylesheet" href="/workshop-theme.css" />
+    <link rel="stylesheet" href="/community.css" />
+    <script>
+      import "../lib/community";
+      import "../lib/browse";
+      import { preferences } from "../ide/editor/preferences.js";
+      import { store } from "../ide/session.js";
+      const theme = preferences();
+      const mode = document.querySelector<HTMLButtonElement>("#docsTheme")!;
+      function apply() {
+        document.documentElement.dataset.theme = theme.theme;
+        mode.textContent = theme.theme === "dark" ? "Light mode" : "Dark mode";
+        mode.hidden = false;
+      }
+      apply();
+      mode.onclick = () => {
+        theme.theme = theme.theme === "dark" ? "light" : "dark";
+        theme.save();
+        apply();
+      };
+      const back = document.querySelector<HTMLAnchorElement>("#openWorkshop")!;
+      const last = store.get("last-exercise", "");
+      if (back.search && /^\/[a-z0-9-]+\/[a-z0-9-]+\/$/.test(last)) back.pathname = "/split" + last;
+      const sidebar = document.querySelector("aside")!;
+      const toggle = document.querySelector<HTMLButtonElement>("#docsToggle")!;
+      function show(open: boolean) {
+        sidebar.classList.toggle("visible", open);
+        toggle.setAttribute("aria-expanded", String(open));
+      }
+      toggle.onclick = () => show(!sidebar.classList.contains("visible"));
+      window.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !event.defaultPrevented && sidebar.classList.contains("visible")) {
+          show(false);
+          toggle.focus();
+        }
+      });
+      document.querySelector("main")!.addEventListener("click", event => {
+        if (event.target instanceof Element && event.target.closest('a[href="/"]')) {
+          event.preventDefault();
+          show(true);
+          sidebar.querySelector("input")?.focus();
+          return;
+        }
+        show(false);
+      });
+    </script>
+  </head>
+  <body class="docs">
+    <header>
+      <a class="docsBrand" href="/" aria-label="OSER Workshop">~oser/</a>
+      <strong>Docs</strong>
+      <button id="docsToggle" aria-controls="docsTree" aria-expanded="false">Roadmap</button>
+      <div class="docsTools">
+        <button id="docsTheme" hidden>Theme</button>
+        <div id="account"></div>
+        <a id="openWorkshop" href={target}>Open Workshop <span aria-hidden="true">→</span></a>
+      </div>
+    </header>
+    <aside id="docsTree">
+      <RoadmapTree client:load tree={tree} current={route} />
+    </aside>
+    <main>
+      <article>
+        <nav class="trail" aria-label="Breadcrumb">
+          {tracks.length > 0 && tracks.map(t => t.name).join(" / ")}
+          {task && lessons ? <Fragment>
+            <span aria-hidden="true"> › </span><a href={task.project.route}>{task.project.title}</a>
+            <span aria-hidden="true"> › </span>
+            <span aria-current="page">{number === lessons.length ? "Final project" : "Exercise " + number + " of " + (lessons.length - 1)}</span>
+          </Fragment> : !tracks.length && !route.startsWith("/topics/") && !route.startsWith("/goals/") && "Open Systems Engineering Roadmap"}
+        </nav>
+        <slot />
+        {task && file && <div id="comments" data-thread={threadId(file)}></div>}
+      </article>
+      <footer>
+        <p>
+          {file || edit ? <a href={github + "/edit/main/" + (edit || "curriculum/" + file)}>Edit this page</a> : null}
+          <a href={github + "/issues/new?template=content.yml&title=" + encodeURIComponent(title + " — ")}>Suggest a change</a>
+          <a href="/systems-engineering-roadmap.md" download>Markdown</a>
+          <a href="/systems-engineering-roadmap.zip" download>Obsidian ZIP</a>
+        </p>
+        <p>
+          <span>OSER · Gabriel Sampson and contributors</span>
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+          <a href="/privacy/">Privacy</a>
+          <a href={github}>GitHub</a>
+          <a href="https://discord.gg/T8PPGwX8hq">Discord</a>
+        </p>
+      </footer>
+    </main>
+    <noscript><style is:inline>#docsToggle {display:none} .docs #docsTree {display:flex;position:static;max-height:40vh}</style></noscript>
+  </body>
+</html>
+<style is:global>
+  .docs * { box-sizing:border-box; }
+  .docs {
+    --link:light-dark(#205e9e,#95cafa);
+    --ink:var(--text);
+    --paper:var(--panel);
+    --rule:var(--border);
+    --heading:var(--accent-text);
+    --head:54px;
+    margin:0;
+    display:grid;
+    grid-template-columns:clamp(304px,26vw,400px) minmax(0,1fr);
+    grid-template-rows:var(--head) auto;
+    align-items:start;
+  }
+  .docs a { color:var(--link); text-underline-offset:3px; }
+  .docs button { cursor:pointer; }
+  .docs :focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+  .docs header {
+    position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:14px;
+    grid-column:1/-1; padding:0 20px; background:var(--bar); height:var(--head);
+    border-bottom:1px solid var(--line);
+  }
+  .docs .docsBrand { font:800 21px/1 var(--mono); letter-spacing:-1px; color:var(--accent-text); text-decoration:none; }
+  .docs header > strong { border-left:1px solid var(--border); padding-left:15px; font-weight:550; }
+  .docsTools { margin-left:auto; display:flex; align-items:center; gap:18px; font-size:13px; }
+  .docs :is(#docsTheme,#docsToggle,#account > button) {
+    font:inherit; background:none; border:none; padding:4px 0; color:var(--soft); text-decoration:none;
+  }
+  .docs #docsToggle { display:none; }
+  .docs #openWorkshop {
+    color:var(--accent-text); border:1px solid var(--accent-track); background:var(--warm);
+    font-weight:550; font-size:13px; padding:7px 11px; border-radius:6px; text-decoration:none;
+  }
+  .docs #openWorkshop:hover { border-color:var(--gold); }
+  .docs aside {
+    position:sticky; top:var(--head); height:calc(100dvh - var(--head)); display:flex;
+    background:var(--panel); border-right:1px solid var(--line);
+  }
+  .docs main { padding:clamp(26px,4vw,68px) clamp(28px,5vw,84px); min-width:0; container-type:inline-size; }
+  .docs article, .docs footer { max-width:780px; margin:auto; }
+  .docs article { font-size:16px; line-height:1.73; color:var(--subtle); overflow-wrap:anywhere; }
+  .docs :is(h1,h2,h3,strong) { color:var(--text); line-height:1.32; }
+  .docs h1 { font-size:clamp(25px,4.4cqw,35px); margin:10px 0 22px; letter-spacing:-.035em; }
+  .docs h2 { font-size:22px; margin:36px 0 12px; letter-spacing:-.015em; }
+  .docs h3 { font-size:18px; }
+  .docs .trail { color:var(--muted); font-size:14px; }
+  .docs article [id] { scroll-margin-top:calc(var(--head) + 20px); }
+  .docs article p { margin:10px 0 15px; }
+  .docs article :is(ol,ul) { padding-left:1.45em; }
+  .docs article li { margin-bottom:9px; padding-left:4px; }
+  .docs article li::marker { color:var(--muted); }
+  .docs li:has(.review) { margin:0 0 24px; }
+  .docs :is(pre,code) { font-family:var(--mono); }
+  .docs code { color:var(--accent-text); font-size:.92em; }
+  .docs pre { border-radius:7px; border:1px solid var(--line); background:var(--panel); padding:16px 20px; overflow:auto; line-height:1.55; }
+  .docs pre code { color:var(--text); }
+  .docs article summary { cursor:pointer; font-weight:550; color:var(--link); padding:4px 0; }
+  .docs article details { font-size:15px; }
+  .docs .question { padding:4px 16px; }
+  .docs .question summary { color:var(--text); }
+  .docs :is(.experiment,.answer) { border-left:2px solid var(--gold); padding:8px 16px; background:var(--panel); }
+  .docs :is(.topicPages,.prepare) { margin:22px 0; padding:10px 0; border-block:1px solid var(--line); }
+  .docs .topicPages p { margin:6px 0; }
+  .docs hr { border:0; border-top:1px solid var(--line); margin:32px 0 18px; }
+  .docs .neighbors { display:flex; flex-wrap:wrap; gap:10px 20px; font-size:14px; }
+  .docs .neighbors span { flex:1; text-align:center; }
+  .docs article table { border-collapse:collapse; width:100%; font-size:14px; }
+  .docs :is(th,td) { padding:10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  .docs .cell-label { display:none; }
+  .docs footer { border-top:1px solid var(--line); margin-top:64px; padding-top:16px; font-size:13px; color:var(--muted); }
+  .docs footer p { display:flex; gap:8px 18px; flex-wrap:wrap; }
+  .docs footer a { color:var(--soft); }
+  @container (width < 600px) {
+    .docs article { font-size:15px; }
+    .docs .neighbors span { display:none; }
+    .docs .neighbors a:last-child { margin-left:auto; }
+    .docs article :is(table,tbody,tr,td) { display:block; }
+    .docs thead { display:none; }
+    .docs tr { padding:10px 0; border-bottom:1px solid var(--line); }
+    .docs td { padding:6px 0; border:0; }
+    .docs .cell-label { display:block; font-weight:600; }
+  }
+  @media (width <= 820px) {
+    .docs { display:block; }
+    .docs aside { display:none; }
+    .docs aside.visible { display:flex; position:fixed; inset:var(--head) auto 0 0; z-index:4; width:min(100vw,380px); box-shadow:0 12px 18px var(--shadow); }
+    .docs #docsToggle { display:block; color:var(--text); font-size:13px; }
+    .docs #docsToggle:after { content:" ▾"; }
+    .docs header { padding-inline:12px; gap:10px; }
+    .docs .docsTools { gap:12px; }
+    .docs main { padding:24px 18px; }
+    .docs .docsBrand { font-size:18px; }
+    .docs header > strong { display:none; }
+  }
+  @media (width < 475px) {
+    .docs { --head:86px; }
+    .docs header { display:grid; grid-template-columns:1fr auto; grid-template-rows:40px 38px; gap:0; }
+    .docs .docsTools { display:contents; }
+    .docs #docsToggle { grid-column:1; grid-row:2; justify-self:start; }
+    .docs #account { grid-column:2; grid-row:1; justify-self:end; font-size:13px; }
+    .docs #docsTheme { grid-column:1; grid-row:1; justify-self:end; margin-right:10px; }
+    .docs .docsBrand { grid-column:1; grid-row:1; justify-self:start; }
+    .docs #openWorkshop { grid-column:2; grid-row:2; justify-self:end; }
+    .docs #docsTheme { font-size:12px; }
+    .docs #openWorkshop { font-size:12px; padding:6px; }
+    .docs #openWorkshop span { display:none; }
+  }
+</style>

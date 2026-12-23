@@ -1,12 +1,22 @@
 # Privacy and retained records
 
-OSER lessons, navigation and review questions work without an account. Your light or dark preference stays in browser storage. Opening a lesson or revealing an answer does not save study progress.
+You can use the roadmap, editor and quizzes without an account. Your theme and editor preferences stay in this browser.
 
 ## Accounts
 
 When the community service is available, the site checks for a session and loads the public discussion on exercise pages. Sign in with a username and password to post or report a comment. Better Auth stores your username, password hash and session records in Cloudflare D1. A browser cookie keeps you signed in. The service uses an internal address ending in `@accounts.invalid`. It doesn’t collect an email address or offer email resets.
 
-Earlier OSER accounts and exercise threads use the same records. Progress sync and daily scheduling remain paused. Saved progress, ratings and bookmarks from the earlier site stay private. Previously saved guest records may remain in your browser.
+Existing OSER accounts and exercise discussions carry over. Progress, ratings and bookmarks saved by the earlier site stay private and separate from your Workshop progress.
+
+## Workshop and Daily Review
+
+Your compiler and language tools run in the browser. The Workshop saves your notes, completion marks, recent exercises, place in the roadmap, selected goal, quiz review records, code, program arguments, input and project files. While signed out, this work stays in this browser profile. On sign-in, you can choose to copy guest work into your account. This leaves the original guest copy on this device.
+
+While signed in, the IDE automatically saves these items to your private account in Cloudflare D1 and keeps a local cache in IndexedDB. Scratch examples stay temporary. Keep secrets and sensitive data out of your projects. Signing out switches back to guest storage. Anyone who can inspect the browser profile may still access cached data. Clear site data on shared devices after confirming your work has synced.
+
+PDFs you add to the reader, page adjustments and reading positions stay in this browser profile. They are never uploaded to OSER. Remove a book in the reader or clear site data to remove your local copy.
+
+The staging preview uses a separate test database. Accounts and work on staging do not transfer to oser.cc.
 
 ## Public comments
 
@@ -14,8 +24,8 @@ Anyone can read your comments, username and posting time. Leave out private info
 
 ## Controls
 
-Use **Account** to sign out, change your password or delete your account. Changing your password signs out other sessions. Account deletion requires your password and removes your account, sessions, comments, reports and any retained study data from the live database. Clearing browser data removes local preferences and guest records but leaves your account intact.
+Use **Account** to sign out, change your password or delete your account. Changing your password signs out other sessions. Account deletion requires your password and removes your account, sessions, comments, reports, synced IDE records and any retained study data from the live database. Clearing browser data removes local preferences and guest records but leaves your account intact.
 
 Cloudflare processes requests, including IP addresses, for delivery, abuse prevention and rate limiting. Operational logs and backups may persist for their normal retention periods. GitHub handles contributions, issues and discussions separately.
 
-For a private request about an account or a data exposure, use [private reporting](SECURITY.md). Do not post credentials, cookies or personal records in an issue.
+For a private request about an account or a data exposure, use [private reporting](https://github.com/sampsn/oser/blob/main/SECURITY.md). Do not post credentials, cookies or personal records in an issue.

@@ -1,0 +1,23 @@
+---
+import Workbench from "./Workbench.svelte";
+import "./editor/base.css";
+import "../../lab/lab.css";
+import "../../lab/pane.css";
+import "./workshop/workshop.css";
+
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#17191e" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffb74d'/%3E%3Cpath d='M7 9l7 7-7 7m10 0h8' fill='none' stroke='%2317191e' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/workshop-theme.css" />
+    {Astro.url.pathname === "/" && <script is:inline src="/legacy.js" defer></script>}
+    <title>OSER Workshop</title>
+  </head>
+  <body>
+    <Workbench client:only="svelte" />
+  </body>
+</html>

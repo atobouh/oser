@@ -1,3 +1,5 @@
+import { toolchain } from "./toolchain";
+import { workspace } from "./workspaces";
 import { betterAuth } from "better-auth";
 import { username } from "better-auth/plugins/username";
 import catalog from "./catalog.json";
@@ -19,12 +21,14 @@ const reserved = new Set([
   "system",
   "staff",
 ]);
-const reply = (value: unknown, status = 200) =>
+const reply = (value: unknown, status = 200, retry = 60) =>
   Response.json(value, {
     status,
     headers: {
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      ...(status === 429 ? { "Retry-After": String(retry) } : {}),
     },
   });
 const fail = (error: string, status = 400) => reply({ error }, status);
@@ -96,13 +100,45 @@ function authResult(result: Response, message: string) {
     );
   return withCookies(reply({ ok: true }), result.headers);
 }
+// The edge sets CF-Connecting-IP. Never trust a client-supplied forwarding chain.
+// Each anonymous budget is separate so a burst of reads cannot block a sign-in.
+const limited = (retry = 60) =>
+  reply({ error: "Too many requests. Please try again shortly." }, 429, retry);
+const automated =
+  /\b(?:GPTBot|ClaudeBot|Claude-SearchBot|CCBot|Bytespider|Amazonbot|Applebot-Extended|Meta-ExternalAgent|Google-Extended|OAI-SearchBot|PerplexityBot|Diffbot|cohere-ai)\b/i;
+const parts = new Set([
+  "/compiler-a.bin",
+  "/compiler-b.bin",
+  "/rust/rustc-v7.wasm.bin",
+  "/rust/sysroot-v7.bundle.bin",
+]);
+const downloads = new Set([
+  "/playground.wasm",
+  "/rust/rustc-v7.wasm",
+  "/rust/sysroot-v7.bundle",
+]);
+
 async function handle(request: Request, env: Bindings) {
   const url = new URL(request.url),
     path = url.pathname;
-  if (!path.startsWith("/api/"))
-    return "ASSETS" in env
-      ? env.ASSETS.fetch(request)
-      : fail("Not found.", 404);
+  if (parts.has(path)) return fail("Not found.", 404);
+  const api = path.startsWith("/api/");
+  const ip = request.headers.get("CF-Connecting-IP") ?? "local";
+  // This only filters self-identified crawlers. Enforce budgets independently.
+  if (
+    (api || downloads.has(path)) &&
+    automated.test(request.headers.get("User-Agent") ?? "")
+  )
+    return fail("Automated access is disabled here.", 403);
+  if (!api) {
+    if (!("ASSETS" in env)) return fail("Not found.", 404);
+    if (
+      downloads.has(path) &&
+      !(await env.TOOLCHAIN_LIMIT.limit({ key: ip + ":" + path })).success
+    )
+      return limited();
+    return toolchain(request, env.ASSETS);
+  }
   const post = request.method === "POST";
   if (!post && request.method !== "GET")
     return fail("Unsupported method.", 405);
@@ -116,24 +152,40 @@ async function handle(request: Request, env: Bindings) {
     request.headers.get("content-type")?.split(";")[0] !== "application/json"
   )
     return fail("Expected JSON.", 415);
-  const data = post ? await bodyOf(request, 10000) : {};
-  if (!data) return fail("Invalid or oversized request.");
-  const headers = request.headers;
-  if (!env.BETTER_AUTH_SECRET) return fail("Service unavailable.", 503);
-  const auth = authFor(env, url.origin);
-  const authArgs = { headers, asResponse: true } as const;
-  if (
+  const sync = path === "/api/workspace";
+  const accountAction =
     post &&
     [
       "/api/register",
       "/api/login",
       "/api/password",
       "/api/delete-account",
-    ].includes(path)
-  ) {
-    const ip = headers.get("CF-Connecting-IP") ?? "local";
+    ].includes(path);
+  // Bound work before reading request bodies, initializing auth or hitting D1.
+  if (sync) {
+    if (!(await env.SYNC_EDGE_LIMIT.limit({ key: ip })).success)
+      return limited(10);
+  } else if (accountAction) {
+    if (
+      path === "/api/register" &&
+      !(await env.REGISTER_LIMIT.limit({ key: ip })).success
+    )
+      return limited();
     if (!(await env.AUTH_LIMIT.limit({ key: ip })).success)
       return fail("Too many attempts. Try again in a minute.", 429);
+  } else if (post) {
+    if (!(await env.POST_LIMIT.limit({ key: ip })).success) return limited();
+  } else {
+    const key = (path === "/api/me" ? "session:" : "public:") + ip;
+    if (!(await env.READ_LIMIT.limit({ key })).success) return limited();
+  }
+  const data = post && !sync ? await bodyOf(request, 10000) : {};
+  if (!data) return fail("Invalid or oversized request.");
+  const headers = request.headers;
+  if (!env.BETTER_AUTH_SECRET) return fail("Service unavailable.", 503);
+  const auth = authFor(env, url.origin);
+  const authArgs = { headers, asResponse: true } as const;
+  if (accountAction) {
     const password = data.password;
     if (
       typeof password !== "string" ||
@@ -211,7 +263,7 @@ async function handle(request: Request, env: Bindings) {
     return withCookies(reply({ user }), cookies);
   }
   const thread = path.match(/^\/api\/comments\/([a-z0-9-]+)$/)?.[1];
-  if (!thread || !exercises.has(thread))
+  if (!sync && (!thread || !exercises.has(thread)))
     return fail("Exercise not found.", 404);
   const session = await auth.api.getSession({
     headers,
@@ -219,12 +271,39 @@ async function handle(request: Request, env: Bindings) {
   });
   const uid = session?.user.id;
   const db = env.DB;
-  const moderator = uid
-    ? !!(await db
-        .prepare("SELECT 1 FROM moderators WHERE user_id=?")
-        .bind(uid)
-        .first())
-    : false;
+  if (sync) {
+    if (!uid) return denied();
+    if (!post && !(await env.SYNC_READ_LIMIT.limit({ key: uid })).success)
+      return limited(10);
+    let change = null;
+    if (post) {
+      if (!(await env.SYNC_LIMIT.limit({ key: uid })).success)
+        return fail("Sync rate limit reached.", 429);
+      change = await bodyOf(request, 1504096);
+      if (!change) return fail("Invalid or oversized workspace item.", 413);
+      if (change.userId !== uid) return denied();
+    }
+    return workspace(
+      db,
+      uid,
+      exercises,
+      url.searchParams.get("item"),
+      change,
+      reply,
+    );
+  }
+  if (post) {
+    if (!uid || data.userId !== uid) return denied();
+    if (!(await env.WRITE_LIMIT.limit({ key: uid })).success)
+      return fail("Slow down and try again in a minute.", 429);
+  }
+  const moderator =
+    uid && (!post || data.action === "delete")
+      ? !!(await db
+          .prepare("SELECT 1 FROM moderators WHERE user_id=?")
+          .bind(uid)
+          .first())
+      : false;
   if (!post) {
     const before = Number(
       url.searchParams.get("before") ?? Number.MAX_SAFE_INTEGER,
@@ -242,9 +321,7 @@ async function handle(request: Request, env: Bindings) {
       .all();
     return reply({ comments: results.slice(0, 20), more: results.length > 20 });
   }
-  if (!uid || data.userId !== uid) return denied();
-  if (!(await env.WRITE_LIMIT.limit({ key: uid })).success)
-    return fail("Slow down and try again in a minute.", 429);
+  if (!uid) return denied();
   if (data.action === "post") {
     const text = typeof data.text === "string" ? data.text.trim() : "";
     if (
@@ -256,13 +333,21 @@ async function handle(request: Request, env: Bindings) {
     const result = await db
       .prepare(
         `INSERT INTO comments(exercise,user_id,body) SELECT ?,?,?
-    WHERE NOT EXISTS(SELECT 1 FROM comments WHERE user_id=? AND created>unixepoch()-10)`,
+    WHERE NOT EXISTS(SELECT 1 FROM comments WHERE user_id=? AND
+      (created>unixepoch()-10 OR (created>unixepoch()-600 AND body=?)))`,
       )
-      .bind(thread, uid, text, uid)
+      .bind(thread, uid, text, uid, text)
       .run();
     return result.meta.changes
       ? reply({ ok: true }, 201)
-      : fail("Wait ten seconds between comments.", 429);
+      : reply(
+          {
+            error:
+              "Wait ten seconds between comments. Repeated text is limited to once every ten minutes.",
+          },
+          429,
+          10,
+        );
   }
   if (!Number.isSafeInteger(data.id)) return fail("Invalid comment.");
   if (data.action === "delete") {

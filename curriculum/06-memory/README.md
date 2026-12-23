@@ -8,6 +8,8 @@
 
 A program refers to memory using numbers called virtual addresses. The processor and operating system map them to physical memory. Build a simulator that explains where each access goes and why some accesses must wait or fail.
 
+**Before you start** — Take one load from a three-element array. Record the element index, byte offset, virtual address and eventual value in a register. Add a page number and frame only when you introduce translation.
+
 **First pass** — Start with array-backed regions. Use a balanced tree on the kernel path.
 
 1. [Trace CPU loads and memory access patterns](06a.md)
@@ -20,4 +22,8 @@ A program refers to memory using numbers called virtual addresses. The processor
 
 **[Final project · Simulate address translation, page faults and eviction](06-final.md)**
 
-**Read and investigate** — Trace one address through [xv6 · walk](https://github.com/mit-pdos/xv6-riscv/blob/riscv/kernel/vm.c). Compare the number of levels and permission flags with your model. Reproduce a stale translation after remapping one simulated page and test the invalidation fix.
+**Read and investigate** — Trace one address through [xv6 · walk][@github-vm-c]. Compare the number of levels and permission flags with your model. Reproduce a stale translation after remapping one simulated page and test the invalidation fix.
+
+<!-- Generated source links · npm run knowledge:sync -->
+
+[@github-vm-c]: https://github.com/mit-pdos/xv6-riscv/blob/riscv/kernel/vm.c

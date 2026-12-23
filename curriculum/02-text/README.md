@@ -5,6 +5,8 @@
 
 Build a command that prints a chosen field from each line. Give it a reusable library for storing bytes, reading long lines and finding fields. The same library can power `grep` from [the Unix tools project](../01-unix-tools/README.md).
 
+**Before you start** — Draw a buffer holding three bytes with capacity eight. Mark the initialized range and where a borrowed field begins. Predict what must be recomputed when growth moves the buffer.
+
 **First pass** — Ship the static library with two clients. Shared linking and CMake can wait.
 
 1. [Implement a resizable byte array in C](02a.md)
@@ -15,4 +17,8 @@ Build a command that prints a chosen field from each line. Give it a reusable li
 
 **[Final project · Package `libbytes` and link a text-processing client](02-final.md)**
 
-**Read and investigate** — Follow a growth request in [Git’s strbuf](https://github.com/git/git/blob/master/strbuf.c). Predict what happens to the trailing zero. In your own program, force one growth failure and compare the original length and bytes with the result.
+**Read and investigate** — Follow a growth request in [Git’s strbuf][@github-strbuf-c]. Predict what happens to the trailing zero. In your own program, force one growth failure and compare the original length and bytes with the result.
+
+<!-- Generated source links · npm run knowledge:sync -->
+
+[@github-strbuf-c]: https://github.com/git/git/blob/master/strbuf.c

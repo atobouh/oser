@@ -7,6 +7,8 @@
 
 Add a read-only report to Linux. Make it possible to build the kernel with or without the feature. Package the code and its test as changes another developer could review.
 
+**Before you start** — Save a known bootable guest and configuration. Record the revision of each build and prove which image started before trusting a measurement or bisecting a failure.
+
 **First pass** — Prepare reviewable patches and reproduce an existing regression. Optionally try [the ARM64 exception trace](K04b.md) after [the kernel boot exercise](K04a.md).
 
 1. [Build and boot an ARM64 Linux kernel in QEMU](K04a.md)

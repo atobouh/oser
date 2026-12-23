@@ -1,0 +1,98 @@
+{
+  "linux": [
+    "https://www.kernel.org/pub/linux/docs/man-pages/man-pages-6.21.tar.xz",
+    "074b40760c7cf9ad5c8c26e92616435d433870a5d78cbaf6269aeea11b833aa6"
+  ],
+  "binutils-common": [
+    "https://deb.debian.org/debian/pool/main/b/binutils/binutils-common_2.44-3_amd64.deb",
+    "002da5d23f8757dee97a2c0a40e0e1d4d85a43da094488ee2ee7068d4d3691f9"
+  ],
+  "coreutils": [
+    "https://deb.debian.org/debian/pool/main/c/coreutils/coreutils_9.7-3_amd64.deb",
+    "1299ab6f9389a288eb2f5f3dd222c26cc777b9a2d5ecb6ee4cbd340cebcdada2"
+  ],
+  "dash": [
+    "https://deb.debian.org/debian/pool/main/d/dash/dash_0.5.12-12_amd64.deb",
+    "a8902cb6d8650134764a25fb80aec8589d858ef71ece1680a62e84816c37bb04"
+  ],
+  "diffutils": [
+    "https://deb.debian.org/debian/pool/main/d/diffutils/diffutils_3.10-4_amd64.deb",
+    "d3412669f7ae53ba895c3a509620ea7494ec1a36faa204c5215442ced381a479"
+  ],
+  "findutils": [
+    "https://deb.debian.org/debian/pool/main/f/findutils/findutils_4.10.0-3_amd64.deb",
+    "3edf02b016456b6a98cefdbab99c5ce6f829b786f63affe970badea221aecfc7"
+  ],
+  "gawk": [
+    "https://deb.debian.org/debian/pool/main/g/gawk/gawk_5.2.1-2+b1_amd64.deb",
+    "0e3b376e74cadfa5049bc8248c563efe89fd45e31466f8891c094c65c0879f5c"
+  ],
+  "grep": [
+    "https://deb.debian.org/debian/pool/main/g/grep/grep_3.11-4_amd64.deb",
+    "2d78ed07d86a530ebf538f05cb2415f37c8daf908596bc32fc2563cc7e88c55a"
+  ],
+  "gzip": [
+    "https://deb.debian.org/debian/pool/main/g/gzip/gzip_1.13-1+deb13u1_amd64.deb",
+    "74cf12212beee4ab8d473bdc0107abf9e8cef737492198e2f4944a19f142b0ac"
+  ],
+  "linux-perf": [
+    "https://deb.debian.org/debian/pool/main/l/linux/linux-perf_6.12.117-1_amd64.deb",
+    "b0344bbc4a0cfffe045583770226426ca266cec02f3c70924f40dc161f93bec1"
+  ],
+  "make": [
+    "https://deb.debian.org/debian/pool/main/m/make-dfsg/make_4.4.1-2_amd64.deb",
+    "70a9709e665383b06068ccd423d62ea191b65355f318a25565dbf324b254cec6"
+  ],
+  "man-db": [
+    "https://deb.debian.org/debian/pool/main/m/man-db/man-db_2.13.1-1_amd64.deb",
+    "d5a407221a0d59845484b5343a37ec6374102e949353e4b158eaa2cbaf27aa5a"
+  ],
+  "sed": [
+    "https://deb.debian.org/debian/pool/main/s/sed/sed_4.9-2+deb13u1_amd64.deb",
+    "7071270ed4f6adda55bc4f926347fb847bacaffbdee3dff917bc6006ed7e3775"
+  ],
+  "strace": [
+    "https://deb.debian.org/debian/pool/main/s/strace/strace_6.13+ds-1_amd64.deb",
+    "cae290b67cf835350a2cde58ca332256fba475784b3e02a9a8677d73eaf47511"
+  ],
+  "tar": [
+    "https://deb.debian.org/debian/pool/main/t/tar/tar_1.35+dfsg-3.1_amd64.deb",
+    "214c02e1aa291076a3147b8a4c4cae02fadf4c67df629186e3e313726faef1de"
+  ],
+  "legacy": [
+    "https://www.kernel.org/pub/linux/docs/man-pages/man-pages-6.15.tar.xz",
+    "03d8ebf618bd5df57cb4bf355efa3f4cd3a00b771efd623d4fd042b5dceb4465"
+  ],
+  "posix": [
+    "https://www.kernel.org/pub/linux/docs/man-pages/man-pages-posix/man-pages-posix-2017-a.tar.xz",
+    "ce67bb25b5048b20dad772e405a83f4bc70faf051afa289361c81f9660318bc3"
+  ],
+  "kqueue.2": [
+    "https://raw.githubusercontent.com/apple-oss-distributions/xnu/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/bsd/man/man2/kqueue.2",
+    "48302f5a7c664d9323dca51593253a30e7263161a6ea514fcb89cdcedd03d2a4"
+  ],
+  "APPLE_LICENSE": [
+    "https://raw.githubusercontent.com/apple-oss-distributions/xnu/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/APPLE_LICENSE",
+    "e5881019d8766c1e88a5fe1dbca4ba40c78011d41fcb18f6e9f50df60182685b"
+  ],
+  "iproute2": [
+    "https://deb.debian.org/debian/pool/main/i/iproute2/iproute2_6.15.0-1_amd64.deb",
+    "7b2dcade4a83ded723fcab21c5a53c47f29352c9c5e1661a089a1e481b3fb48a"
+  ],
+  "liburing-dev": [
+    "https://deb.debian.org/debian/pool/main/libu/liburing/liburing-dev_2.9-1_amd64.deb",
+    "8c01e6ea3f3e83e62c6bc238b94d4f2320781d277afef9c12cb543395b8d1b70"
+  ],
+  "libssl-doc": [
+    "https://deb.debian.org/debian/pool/main/o/openssl/libssl-doc_3.5.9-1~deb13u1_all.deb",
+    "c3390462f921bd91097c7ad61ba3af52a4a88a0f4ea7977023ef7d990e82ed72"
+  ],
+  "cmake-data": [
+    "https://deb.debian.org/debian/pool/main/c/cmake/cmake-data_3.31.6-2_all.deb",
+    "d9060145be892f43cd1888024114ceab019c81479d4b0a3383fe14cebe2295cb"
+  ],
+  "openssl": [
+    "https://deb.debian.org/debian/pool/main/o/openssl/openssl_3.5.9-1~deb13u1_amd64.deb",
+    "faf53a993766c81f94f35b6a31202f0dcd936e1529791790a393aa59f41c0993"
+  ]
+}

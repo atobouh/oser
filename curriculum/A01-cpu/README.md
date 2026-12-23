@@ -7,6 +7,8 @@
 
 Rebuild `wc` using one native route, AArch64 on Apple silicon or x86-64 on System V Linux. Compare processing one byte at a time with single instruction, multiple data (SIMD), which lets one instruction work on several bytes at once.
 
+**Before you start** — Recover the [scalar word counter](../01-unix-tools/01d.md) or write a short reference scan with the same ASCII whitespace rules. Confirm boundary behavior before inspecting assembly.
+
 **First pass** — Choose the ABI and vector instructions for your target. The locality experiment and cache simulator run on any CPU. On other targets, compare the scalar loop with compiler vectorization and inspect the generated code.
 
 1. [Call an ARM64 or x86-64 assembly routine from C](A01a.md)
@@ -16,4 +18,8 @@ Rebuild `wc` using one native route, AArch64 on Apple silicon or x86-64 on Syste
 
 **[Final project · Implement and benchmark scalar and SIMD word counting](A01-final.md)**
 
-**Read and investigate** — Inspect the tail handling in [musl · strlen](https://git.musl-libc.org/cgit/musl/tree/src/string/strlen.c). Identify assumptions the library can make that your length-bounded input cannot. Compare a scalar and a vectorized run on the same short input.
+**Read and investigate** — Inspect the tail handling in [musl · strlen][@git-strlen-c]. Identify assumptions the library can make that your length-bounded input cannot. Compare a scalar and a vectorized run on the same short input.
+
+<!-- Generated source links · npm run knowledge:sync -->
+
+[@git-strlen-c]: https://git.musl-libc.org/cgit/musl/tree/src/string/strlen.c

@@ -4,6 +4,11 @@
 </script>
 
 {@html html(index.file, intro)}
+<div class="start">
+  <strong>First mini-project · Write an echo command</strong>
+  <p>Print the words you pass to a C program. Explore <a href="/topics/args/">arguments</a> and <a href="/topics/strings/">strings</a>, then check what happens with an empty input.</p>
+  <a href="/unix/echo/" data-path="foundation">Read the brief →</a>
+</div>
 {#each groups as group}
   <section>
     <h2 id={group.id}>{group.name}</h2>
@@ -13,7 +18,7 @@
       {:else}
         <details open={entry.first}>
           <summary>{entry.label}{#if entry.optional} <small>(optional)</small>{/if}</summary>
-          <div class="project-links">
+          <div class="project-links" data-path={group.id}>
             <a href={entry.project.route}>Project notes and prerequisites</a>
             <ol>
               {#each entry.exercises as exercise}

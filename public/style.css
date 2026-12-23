@@ -189,3 +189,43 @@ td:first-child { font-weight: bold; }
   body, body * { color: black !important; }
   h1, h2, h3 { break-after: avoid; }
 }
+
+/* Knowledge map */
+.finder { margin: 0 0 1.6rem; }
+.finder label { font: .93rem monospace; color: var(--muted); }
+.finder input, .compass select {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  color: var(--ink);
+  font: inherit;
+  padding: .52rem .7rem;
+  max-width: 100%;
+}
+.finder input { display: block; width: 100%; margin-top: .4rem; }
+.finder small, .instances small, .muted, .area small { color: var(--muted); }
+.finder ul:empty, .finder small:empty { display:none; }
+.finder li { margin-bottom: .5rem; }
+.start, .experiment {
+  border-left: 3px solid var(--heading);
+  background: color-mix(in srgb, var(--heading) 5%, var(--paper));
+  padding: .9rem 1.15rem;
+  margin-block: 1.5rem;
+}
+.start > strong, .experiment > strong { color: var(--heading); font-family: monospace; }
+.start p, .experiment p { margin: .4rem 0 .55rem; }
+.start > a { display: inline-block; margin-right: 1.35rem; }
+.trail, .subject, .prepare, .compass, .choices { font: .96rem/1.65 monospace; }
+.subject, .trail { color: var(--muted); }
+.compass, .compass > div:not([hidden]), .choices { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; min-width:0; }
+.compass { justify-content:space-between; margin: .95rem 0 1.2rem; }
+.compass:empty, .compass:not(:has(a,select)) { display:none; }
+.compass select { padding: .32rem; max-width:min(25rem, 100%); }
+.choices { margin-top: .8rem; justify-content:end; }
+.area summary { color:var(--heading); padding:.45rem 0; }
+.area li { margin-bottom: .35rem; }
+.instances { padding-left: 1.5rem; }
+.instances li { padding: .65rem 0; }
+li[id^="use-"]:target { border-left:3px solid var(--heading); padding-left:1rem; }
+.prepare summary { color:var(--link); }
+.neighbors [hidden], .choices [hidden] { display:none; }

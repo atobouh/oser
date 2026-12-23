@@ -6,6 +6,8 @@
 
 The User Datagram Protocol (UDP) sends individual messages called datagrams. They can go missing, arrive twice or arrive out of order. Build a file sender and receiver that recover from those events in a private test setup.
 
+**Before you start** — Compare the byte-stream contract with one datagram at a time. Draw what the sender can infer after a timeout. Start with one outstanding chunk and a bounded number of retries.
+
 **First pass** — Stop at bounded reliable transfer over loopback. Leave full congestion control to an established stack.
 
 1. [Implement a UDP datagram echo service](N01a.md)

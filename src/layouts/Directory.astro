@@ -6,10 +6,11 @@ import { threadId } from "../lib/thread";
 interface Props {
   title: string;
   file?: string;
+  edit?: string;
   route?: string;
 }
 
-const { title, file, route } = Astro.props;
+const { title, file, route, edit } = Astro.props;
 const github = "https://github.com/sampsn/oser";
 const discord = "https://discord.gg/T8PPGwX8hq";
 const issue = github + "/issues/new?template=content.yml&title=" + encodeURIComponent(title + " — ");
@@ -29,6 +30,7 @@ const issue = github + "/issues/new?template=content.yml&title=" + encodeURIComp
     <link rel="stylesheet" href="/community.css" />
     <script>
       import "../lib/community";
+      import "../lib/browse";
     </script>
   </head>
   <body>
@@ -49,13 +51,20 @@ const issue = github + "/issues/new?template=content.yml&title=" + encodeURIComp
     </header>
     <aside><Directory current={route} /></aside>
     <main>
+      {(route === "/" || route === "/topics/" || route === "/goals/") && (
+        <div class="finder" hidden>
+          <label for="query">Search the roadmap</label>
+          <input id="query" type="search" autocomplete="off" placeholder="Projects, concepts and sources…" />
+          <small role="status"></small><ul id="found"></ul>
+        </div>
+      )}
       <slot />
       {file && neighbors.has(file) && <div id="comments" data-thread={threadId(file)}></div>}
     </main>
     <footer>
-      {file && (
+      {(edit || file) && (
         <Fragment>
-          <a href={github + "/edit/main/curriculum/" + file}>Edit this page</a> · <a href={issue}>Suggest a change</a>
+          <a href={github + "/edit/main/" + (edit || "curriculum/" + file)}>Edit this page</a> · <a href={issue}>Suggest a change</a>
         </Fragment>
       )}
       <p>Download <a href="/systems-engineering-roadmap.md" download>Markdown</a> · <a href="/systems-engineering-roadmap.zip" download>Obsidian ZIP</a></p>

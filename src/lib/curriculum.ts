@@ -1,4 +1,7 @@
 import { posix as path } from "node:path";
+import { registry, materialize, applications, type Use } from "./knowledge";
+import sourcesMd from "../../knowledge/sources.md?raw";
+import practice from "../../site/practice.json";
 import paths from "../../site/paths.json";
 
 export interface Page {
@@ -7,6 +10,8 @@ export interface Page {
   title: string;
   position?: number | "final";
   route: string;
+  uses: Use[];
+  lang?: string;
 }
 
 export const slug = (text: string) =>
@@ -35,6 +40,7 @@ export function prefix(page: Page) {
   return page.position ? "Exercise " + page.position + " · " : "";
 }
 
+export const documents = registry(sourcesMd);
 const pages = new Map<string, Page>();
 const routes = new Set<string>();
 // Raw imports keep edits visible to Astro's dev server. The files stay usable in GitHub and Obsidian.
@@ -45,7 +51,13 @@ const sources = import.meta.glob<string>("/curriculum/**/*.md", {
 });
 for (const [name, raw] of Object.entries(sources)) {
   const file = name.slice("/curriculum/".length);
-  const source = raw.replaceAll("\r\n", "\n").trim();
+  const { source, uses } = applications(
+    materialize(raw, file, documents).inline,
+    file,
+  );
+  const lang = practice.find((p) =>
+    file.startsWith(p.slug + "-practice/"),
+  )?.lang;
   const heading = source.match(/^# (.+)/)?.[1];
   if (!heading) throw Error(`${file} needs a title`);
   const title = heading.replaceAll("\x60", "");
@@ -58,7 +70,7 @@ for (const [name, raw] of Object.entries(sources)) {
   )
     throw Error("Invalid or repeated page path in " + file);
   routes.add(route);
-  pages.set(file, { file, source, title, route });
+  pages.set(file, { file, source, title, route, uses, lang });
 }
 
 export function resolve(file: string, dest: string) {
@@ -82,6 +94,9 @@ export function resolve(file: string, dest: string) {
 export const index = resolve(home, home).page;
 export const navigation = [
   "Roadmap",
+  "Prerequisites",
+  "Topics",
+  "Goals",
   "Guide",
   "Books",
   "DSA",
@@ -163,13 +178,18 @@ export const groups = sections.map((section) => {
 
 export const ordered = [
   index,
+  resolve(home, "prerequisites.md").page,
+  resolve(home, "toolchain.md").page,
   resolve(home, "guide.md").page,
+  resolve(home, "study-paths.md").page,
   ...projectPages,
   ...["books", "techniques", "dsa"].map(
     (name) => resolve(home, name + ".md").page,
   ),
 ];
 for (const page of pages.values()) {
+  if (page.position && !page.uses.length)
+    throw Error("Missing applications in " + page.file);
   if (!ordered.includes(page))
     throw Error("Not listed in the roadmap: " + page.file);
 }

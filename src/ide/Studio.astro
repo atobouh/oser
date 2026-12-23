@@ -1,0 +1,13 @@
+---
+import { ordered } from "../lib/curriculum";
+import Shell from "./Shell.astro";
+
+export function getStaticPaths() {
+  const lessons = ordered.filter(page => page.position).map(page => page.route);
+  return ["split", "tabs", "guided"].flatMap(layout => lessons.map(route => {
+    const [, project, exercise] = route.split("/");
+    return { params: { layout, project, exercise } };
+  }));
+}
+---
+<Shell />

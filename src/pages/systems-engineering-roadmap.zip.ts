@@ -1,20 +1,23 @@
 import { execFileSync } from "node:child_process";
-
+import { downloads } from "../lib/download";
 export function GET() {
+  const files = downloads();
   const archive = execFileSync(
     "python3",
     [
       "-c",
       `
-from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
-import sys
-with ZipFile(sys.stdout.buffer, "w", compression=ZIP_DEFLATED) as archive:
-    for path in sorted(Path("curriculum").rglob("*.md")):
-        archive.write(path)
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+import json, sys
+with ZipFile(sys.stdout.buffer, "w") as archive:
+    for path, text in sorted(json.load(sys.stdin).items()):
+        archive.writestr(ZipInfo("curriculum/" + path), text+"\\n", compress_type=ZIP_DEFLATED)
 `,
     ],
-    { maxBuffer: 16 * 1024 * 1024 },
+    {
+      input: JSON.stringify(Object.fromEntries(files)),
+      maxBuffer: 16 * 1024 * 1024,
+    },
   );
   return new Response(new Uint8Array(archive), {
     headers: { "Content-Type": "application/zip" },

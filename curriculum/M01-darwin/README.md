@@ -7,6 +7,8 @@
 
 Investigate Darwin through a program you own. XNU combines Mach facilities for tasks, threads and memory with BSD interfaces for processes and files. Build a macOS app that reports its own activity and sends small summaries to a helper.
 
+**Before you start** — On macOS list who owns a sample, who formats it and when the display can discard it. Treat a process, a Mach task and a port right as separate things.
+
 **First pass** — Use a Mac for this optional project. The [HTTP server](../N03-http/README.md) gives an optional comparison for event handling.
 
 1. [Inspect Mach-O segments and load commands](M01a.md)
@@ -19,4 +21,8 @@ Investigate Darwin through a program you own. XNU combines Mach facilities for t
 
 **[Final project · Combine memory sampling, `kqueue` and Dispatch in a macOS monitor](M01-final.md)**
 
-**Read and investigate** — Trace a BSD operation into [XNU](https://github.com/apple-oss-distributions/xnu) and compare its ownership boundary with [the character device](../K02-module/K02c.md) when available. Compare a memory spike in Instruments with the exact sample and helper latency recorded by your app.
+**Read and investigate** — Trace a BSD operation into [XNU][@github-xnu] and compare its ownership boundary with [the character device](../K02-module/K02c.md) when available. Compare a memory spike in Instruments with the exact sample and helper latency recorded by your app.
+
+<!-- Generated source links · npm run knowledge:sync -->
+
+[@github-xnu]: https://github.com/apple-oss-distributions/xnu

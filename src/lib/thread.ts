@@ -14,5 +14,7 @@ const originals = new Map(
 export function threadId(file: string) {
   const stem = file.slice(0, -3).toLowerCase();
   const code = stem.split("/").at(-1)!;
+  const practice = /^([a-z0-9]+)-practice\/([a-z0-9-]+)$/.exec(stem);
+  if (practice) return "practice-" + practice[1] + "-" + practice[2];
   return originals.get(code) ?? "exercise-" + stem.replace("/", "-");
 }

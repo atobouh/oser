@@ -8,6 +8,8 @@
 
 Build a program that receives messages and forwards each one to people listening to a named topic. Use several processes on one machine to explore interprocess communication (IPC).
 
+**Before you start** — Fill a two-slot queue on paper. Choose whether a third item waits or is rejected. Give each subscriber its own outcome so one stalled socket cannot define progress for every listener.
+
 **First pass** — Start the programs in separate terminals. Use local sockets for messages and the shared mapping idea from [the copy-on-write experiment](../06-memory/06d.md) for traffic counters. Limit each subscriber’s queue.
 
 1. [Control a worker process with POSIX signals](07a.md)
@@ -17,4 +19,8 @@ Build a program that receives messages and forwards each one to people listening
 
 **[Final project · Route local messages by topic and handle slow subscribers](07-final.md)**
 
-**Read and investigate** — Find where [Redis · ae.c](https://github.com/redis/redis/blob/unstable/src/ae.c) invokes a file-event callback. Pause a subscriber, record queued bytes and explain which part of your broker owns those bytes at disconnect.
+**Read and investigate** — Find where [Redis · ae.c][@github-ae-c] invokes a file-event callback. Pause a subscriber, record queued bytes and explain which part of your broker owns those bytes at disconnect.
+
+<!-- Generated source links · npm run knowledge:sync -->
+
+[@github-ae-c]: https://github.com/redis/redis/blob/unstable/src/ae.c

@@ -1,24 +1,46 @@
 ---
-import Layout from "../layouts/Directory.astro";
+import Directory from "../layouts/Directory.astro";
+import ReferenceLayout from "../layouts/Reference.astro";
+const workshop = process.env.OSER_LAB === "1";
+const Layout = workshop ? ReferenceLayout : Directory;
 import ExerciseNav from "../components/ExerciseNav.svelte";
 import { index, ordered, neighbors, prefix, type Page } from "../lib/curriculum";
-import { html } from "../lib/markdown";
+import { references, article, goals, pathFor, type Reference } from "../lib/library";
 
 export function getStaticPaths() {
-  return ordered.filter(page => page !== index).map(page => ({
-    params: { path: page.route.slice(1, -1) },
-    props: { page },
-  }));
+  return [
+    ...ordered.filter(page => page !== index).map(page => ({
+      params: { path: page.route.slice(1, -1) }, props: { page },
+    })),
+    ...references.map(reference=>({
+      params:{path:reference.route.slice(1,-1)},props:{reference},
+    }))
+  ];
 }
-
-interface Props { page: Page }
-const { page } = Astro.props;
-const nav = neighbors.get(page.file);
-const label = prefix(page);
-const source = page.source.replace(/^# /, "# " + label);
+interface Props { page?: Page; reference?: Reference }
+const {page,reference}=Astro.props;
+const nav = page && neighbors.get(page.file);
+const label = page ? prefix(page) : "";
+const journey=page ? pathFor(page).map(p=>{
+  const i=p.steps.indexOf(page.route);
+  return {id:p.id,goal:goals.some(g=>g.id===p.id),name:p.name,before:p.steps[i-1],after:p.steps[i+1],at:i+1,size:p.steps.length};
+}) : [];
+const record=page ?? reference!;
 ---
-<Layout {...page} title={label + page.title}>
-  {nav && <ExerciseNav {...nav} />}
-  <Fragment set:html={html(page.file, source)} />
-  {nav && <Fragment><hr /><ExerciseNav {...nav} /></Fragment>}
+<Layout {...record} title={label + record.title}>
+  {nav && page && <Fragment>
+    {!workshop && <ExerciseNav {...nav} />}
+    <div class="compass">
+      <div data-journey={JSON.stringify(journey)} hidden></div>
+
+    </div>
+  </Fragment>}
+  <Fragment set:html={page ? article(page,label) : reference!.body} />
+  {nav && <Fragment>
+    <hr />
+    <ExerciseNav {...nav} />
+    {!workshop && <div class="choices">
+      {journey.map(item=>item.after && (!nav.after||item.after!==nav.after.route) && <a href={item.after} data-path={item.id}>Continue · {item.name} →</a>)}
+    </div>}
+  </Fragment>}
 </Layout>

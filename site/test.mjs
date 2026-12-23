@@ -31,7 +31,7 @@ test("each project numbers only its own exercises in reading order", () => {
   const projects = new Set();
   const page = (href) => html.get("dist" + href + "index.html");
   for (const [, links] of home.matchAll(
-    /<div class="project-links">(.*?)<\/div>/gs,
+    /<div class="project-links" data-path="[^"]+">(.*?)<\/div>/gs,
   )) {
     const hrefs = [...links.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     const project = hrefs.shift();
@@ -265,11 +265,19 @@ test("every page has a home link, community links and matching mobile and deskto
     assert.ok(home.includes(`<h3>${stage}</h3>`), stage);
 });
 
+test("the guide explains the roadmap hierarchy in order", () => {
+  const guide = html.get("dist/guide/index.html");
+  assert.match(
+    guide,
+    /<strong>Projects<\/strong>.*<strong>Mini-projects<\/strong>.*<strong>Concepts<\/strong>.*<strong>Sources<\/strong>/s,
+  );
+});
+
 test("each narrow table cell is labeled by its column heading", () => {
-  for (const name of ["guide", "techniques", "dsa", "books"]) {
-    const page = html.get(`dist/${name}/index.html`);
-    const tables = page.match(/<table>.*?<\/table>/gs);
-    assert.ok(tables?.length, name);
+  for (const name of ["techniques", "dsa", "books"])
+    assert.match(html.get("dist/" + name + "/index.html"), /<table>/, name);
+  for (const [name, page] of html) {
+    const tables = page.match(/<table>.*?<\/table>/gs) ?? [];
     for (const table of tables) {
       const headers = [...table.matchAll(/<th scope="col">(.*?)<\/th>/gs)].map(
         (m) => m[1].replace(/<[^>]+>/g, ""),
@@ -333,7 +341,9 @@ test("Astro emits one static page per source with native navigation", () => {
     const source = text.match(
       /href="https:\/\/github.com\/sampsn\/oser\/edit\/main\/([^"]+)"/,
     )?.[1];
-    rendered.push(source);
+    if (file.startsWith("dist/topics/") || file.startsWith("dist/goals/")) {
+      assert.match(source, /^knowledge\//);
+    } else rendered.push(source);
     const exercise = /^curriculum\/[^/]+\/(?!README)/.test(source);
     assert.equal(
       text.match(/aria-label="Exercise navigation"/g)?.length ?? 0,
@@ -375,6 +385,14 @@ test("only exercise pages have a discussion and each keeps its Workspace ID", ()
     ) {
       assert.match(id, /^[a-z]/);
       assert.equal(legacy[id], source.toLowerCase(), file);
+    } else if (file.includes("-practice/")) {
+      assert.equal(
+        id,
+        "practice-" +
+          file.split("/")[1].replace("-practice", "") +
+          "-" +
+          source,
+      );
     } else {
       assert.match(id, /^exercise-/);
     }

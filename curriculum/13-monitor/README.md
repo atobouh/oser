@@ -7,6 +7,8 @@
 
 Build a display for one network service. Compare a program that chooses to stop reading with a program that is ready but waiting for processor time.
 
+**Before you start** — Start with one process identity, two timestamps and one cumulative counter. Confirm the clock and units before correlating samples from different subsystems.
+
 **First pass** — A runnable thread is ready to execute but may be waiting for a CPU. Measure that wait with the TCP service and a saved trace if needed. Use [the NAPI simulation](13d.md) and [the network interrupt exercise](13e.md) for networking or kernel work.
 
 1. [Sample Linux process CPU, memory and context switches](13a.md)

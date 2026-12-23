@@ -1,5 +1,7 @@
 ---
-import Layout from "../layouts/Directory.astro";
+import Directory from "../layouts/Directory.astro";
+import ReferenceLayout from "../layouts/Reference.astro";
+const Layout = process.env.OSER_LAB === "1" ? ReferenceLayout : Directory;
 ---
 <Layout title="Page not found">
   <h1>Page not found</h1>

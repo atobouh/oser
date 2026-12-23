@@ -8,6 +8,8 @@
 
 Build a shell that starts programs, redirects input and output and connects processes with pipes. Trace what happens when someone types `ls | wc -l`.
 
+**Before you start** — Use [descriptor I/O](../01-unix-tools/01g.md) and [line input](../02-text/02b.md) as entry checks. Draw one pipe and two children. Label every inherited writer before drawing the parser.
+
 **First pass** — Follow [process creation](04a.md) through [built-in commands](04e.md), inspect a process in [the ELF loading exercise](04g.md) and finish the foreground shell. Return later for [terminal job control](04f.md), [directory lookup tracing](04h.md) or [syntax trees](04i.md).
 
 1. [Launch and wait for a child process with `fork` and `exec`](04a.md)
@@ -22,4 +24,8 @@ Build a shell that starts programs, redirects input and output and connects proc
 
 **[Final project · Combine shell built-ins, redirection and pipelines in `msh`](04-final.md)**
 
-**Read and investigate** — Trace a pipe in [dash · eval.c](https://git.kernel.org/pub/scm/utils/dash/dash.git/tree/src/eval.c). On a local copy of your shell, leave one writer open. Use `strace -f` and the descriptor list to identify which process prevents EOF. Save the repaired case as a timeout test.
+**Read and investigate** — Trace a pipe in [dash · eval.c][@git-eval-c]. On a local copy of your shell, leave one writer open. Use `strace -f` and the descriptor list to identify which process prevents EOF. Save the repaired case as a timeout test.
+
+<!-- Generated source links · npm run knowledge:sync -->
+
+[@git-eval-c]: https://git.kernel.org/pub/scm/utils/dash/dash.git/tree/src/eval.c

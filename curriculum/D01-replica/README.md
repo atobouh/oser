@@ -6,6 +6,8 @@
 
 Keep two copies of a service’s data. Give the copies an order for applying updates, recover after a disconnection and avoid applying a client’s retry twice.
 
+**Before you start** — Take one [journaled update](../S02-storage/S02-final.md) through receipt, persistence, application and reply. Label what the client can know at each timeout.
+
 **First pass** — Use fixed roles first. Keep failover for [Raft](../D02-consensus/README.md).
 
 1. [Deduplicate retried counter updates with request IDs](D01a.md)

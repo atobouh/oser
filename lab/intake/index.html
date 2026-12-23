@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OSER · Private build inspection</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #e5e7ee;
+      background: #111317;
+      font:
+        15px/1.55 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 620px;
+      padding: clamp(24px, 9vh, 92px) 20px 40px;
+      margin: auto;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #30333c;
+    }
+    b {
+      font: 800 23px monospace;
+      color: #ffca76;
+      letter-spacing: -1px;
+    }
+    small {
+      font: 13px monospace;
+      color: #73d9a5;
+    }
+    h1 {
+      font-size: 26px;
+      letter-spacing: -0.6px;
+      line-height: 1.2;
+      margin: 34px 0 10px;
+    }
+    p {
+      color: #b3b9c6;
+      margin: 0 0 24px;
+    }
+    label {
+      font-weight: 600;
+      font-size: 14px;
+      display: block;
+    }
+    input,
+    button {
+      font: inherit;
+      border-radius: 6px;
+    }
+    input[type="password"] {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #484e5d;
+      color: #fff;
+      background: #1b1e24;
+      margin: 7px 0 16px;
+    }
+    input:focus-visible,
+    button:focus-visible {
+      outline: 2px solid #ffca76;
+      outline-offset: 3px;
+    }
+    label:has(input) {
+      font-weight: 450;
+      color: #d7dae3;
+      display: flex;
+      gap: 7px;
+    }
+    input[type="checkbox"] {
+      accent-color: #ffca76;
+    }
+    button {
+      padding: 10px 16px;
+      background: #ffca76;
+      color: #191714;
+      border: none;
+      font-weight: 650;
+      cursor: pointer;
+      margin: 20px 0;
+    }
+    button:disabled {
+      opacity: 0.65;
+    }
+    footer {
+      border-top: 1px solid #30333c;
+      margin-top: 13px;
+      padding-top: 18px;
+      color: #9299a8;
+      font-size: 13px;
+    }
+    output {
+      display: block;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 14px/1.7 monospace;
+      color: #d7dae3;
+    }
+  </style>
+  <main>
+    <header><b>~oser/</b><small>● Local only</small></header>
+    <h1>Inspect a playground build</h1>
+    <p>
+      Enter the playground’s HTTPS address. This Mac fetches the page and linked
+      code from that origin. Downloaded code never runs during inspection.
+    </p>
+    <label for="address">Private URL</label>
+    <input
+      id="address"
+      type="password"
+      placeholder="Paste the full HTTPS address"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+    />
+    <label
+      ><input id="keep" type="checkbox" />Keep a private copy of the files on
+      this Mac for later testing</label
+    >
+    <button type="button" id="inspect">Fetch and compare</button>
+    <output aria-live="polite" id="status"></output>
+    <footer>
+      Only a summary is saved by default. It excludes URLs, filenames and source
+      code. Optional copies go outside the repo and may contain the server
+      address. Nothing is deployed.
+    </footer>
+  </main>
+  <script src="/view.js"></script>
+</html>

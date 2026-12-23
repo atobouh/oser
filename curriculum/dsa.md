@@ -4,8 +4,10 @@ Find exercises by topic. Each link names the project and the exercise within it.
 
 | Topic | Category | Focus | Exercises |
 | --- | --- | --- | --- |
+| Abstract syntax trees | Data structure | Represent nested operators so later passes can preserve grouping. | [Interpreter · parsing](interpreter/parse.md), [Compiler · emission](bytecode/emit.md) |
 | Amortized analysis | Analysis | Spread the cost of occasional buffer growth over a sequence of appends. | [Byte buffers · resizable array](02-text/02a.md) |
 | Append-only logs | Data structure | Record ordered changes and replay them to recover state. | [Journaled storage · journal records](S02-storage/S02a.md), [Journaled storage · recovery](S02-storage/S02b.md), [Replication · journal replication](D01-replica/D01b.md), [Raft · log replication](D02-consensus/D02b.md) |
+| B+ tree bulk loading | Algorithm | Balance groups of sorted entries and carry minima up to the root. | [B+ tree · construction](bplus/build.md), [B+ tree · scans](bplus/range.md) |
 | B-trees and B+ trees | Data structure | Sketch a multiway directory index and count the block reads. | [Filesystem · inodes](S01-filesystem/S01d.md) |
 | Backtracking | Algorithm | Try legal operation orders and undo choices that contradict the model. | [Distributed testing · linearizability](D04-simulation/D04c.md) |
 | Best, average and worst cases | Analysis | Compare ordinary inputs with forced collisions or unfavorable input order. | [LRU cache · hash table](03-cache/03b.md), [Linux monitor · trace sorting](13-monitor/13f.md) |
@@ -23,7 +25,9 @@ Find exercises by topic. Each link names the project and the exercise within it.
 | Bump allocation | Algorithm | Move a cursor forward to reserve aligned space in an arena. | [Allocators · arena](05-allocators/05b.md) |
 | Cache locality | Analysis | Measure how access order affects reuse of nearby bytes. | [Virtual memory · memory trace](06-memory/06a.md), [SIMD · benchmarking](A01-cpu/A01b.md), [SIMD · cache simulator](A01-cpu/A01d.md), [Parallel search · atomics](09-search/09d.md) |
 | Checksums | Algorithm | Detect corruption in IPv4 headers and persisted records. | [Packet analysis · ipv4](N02-packets/N02b.md), [Journaled storage · journal records](S02-storage/S02a.md), [Journaled storage · recovery](S02-storage/S02b.md) |
+| Conflict and waits-for graphs | Analysis | Separate ordering constraints in a completed history from blockers in a live schedule. | [Transactions · conflicts](transactions/conflicts.md), [Transactions · deadlock](transactions/deadlock.md) |
 | Consistent hashing | Algorithm | Find the next token on a ring to place keys on shards. | [Sharding · consistent hashing](D03-shards/D03a.md), [Sharding · routing](D03-shards/D03b.md), [Sharding · range migration](D03-shards/D03c.md) |
+| Control-flow graphs | Data structure | Connect branches to their destinations and check the stack at joins. | [Bytecode · jumps](bytecode/branches.md), [Bytecode · verification](bytecode/verify.md) |
 | Depth-first search (DFS) | Algorithm | Explore a branch before returning to another reachable neighbor. | [Packet analysis · reachability](N02-packets/N02e.md) |
 | Dijkstra’s shortest path | Algorithm | Minimize total delay on a graph with nonnegative weights. | [Packet analysis · shortest paths](N02-packets/N02f.md) |
 | Disjoint sets (union-find) | Data structure | Merge connected components using parent links and path compression. Optional. | [Packet analysis · union find](N02-packets/N02g.md) |
@@ -38,6 +42,7 @@ Find exercises by topic. Each link names the project and the exercise within it.
 | Free-list allocation and coalescing | Algorithm | Choose a free block, split it and combine neighbors when freed. | [Allocators · first fit](05-allocators/05d.md) |
 | Graphs and adjacency lists | Data structure | Store neighboring hosts or directed build dependencies. | [Packet analysis · reachability](N02-packets/N02e.md), [Packet analysis · shortest paths](N02-packets/N02f.md), [Kernel patch · build order](K04-kernel/K04e.md) |
 | Hash indexes and maps | Data structure | Map keys to subscriber lists, conversations or journal offsets. | [LRU cache · hash table](03-cache/03b.md), [LRU cache · linear probing](03-cache/03d.md), [Message broker · final project](07-broker/07-final.md), [Packet analysis · flows](N02-packets/N02c.md), [Journaled storage · final project](S02-storage/S02-final.md) |
+| Hash joins | Algorithm | Retain every matching pair despite duplicates and collisions. | [Query engine · nested loops](query/nested.md), [Query engine · hash join](query/hash.md) |
 | Hash tables and separate chaining | Data structure | Store colliding keys in a shared bucket and grow the index. | [LRU cache · hash table](03-cache/03b.md), [LRU cache · final project](03-cache/03-final.md) |
 | Histograms | Data structure | Count scheduler latency samples in ranges. | [Linux monitor · scheduler latency](13-monitor/13c.md) |
 | Insertion sort | Algorithm | Extend a sorted prefix and measure shifts on reversed input. | [Linux monitor · trace sorting](13-monitor/13f.md) |
@@ -51,6 +56,7 @@ Find exercises by topic. Each link names the project and the exercise within it.
 | Logical clocks | Algorithm | Use counters to record ordering constraints on messages. | [Distributed testing · fault injection](D04-simulation/D04b.md) |
 | Longest prefix match | Algorithm | Choose the most specific route containing a destination address. | [Packet analysis · ipv4](N02-packets/N02b.md) |
 | LRU eviction | Algorithm | Use recency to decide which cached entry to replace. | [LRU cache · final project](03-cache/03-final.md), [SIMD · cache simulator](A01-cpu/A01d.md) |
+| Mark and sweep | Algorithm | Visit reachable objects once, then reclaim the rest. | [Collector · marking](collector/mark.md), [Collector · sweeping](collector/reclaim.md) |
 | Merge sort | Algorithm | Divide a trace into runs and account for merge storage. | [Linux monitor · trace sorting](13-monitor/13f.md) |
 | Min-heaps and priority queues | Data structure | Remove the earliest event or cheapest pending candidate first. | [Scheduling · round robin](10-scheduler/10a.md), [Scheduling · final project](10-scheduler/10-final.md), [UDP transfer · relay](N01-udp/N01c.md), [Packet analysis · shortest paths](N02-packets/N02f.md), [HTTP server · deadlines](N03-http/N03d.md), [Distributed testing · virtual clock](D04-simulation/D04a.md) |
 | MPMC queues | Data structure | Compare multiple producers and consumers with mutex and lock-free queues. Optional. | [Parallel search · multi producer queues](09-search/09i.md) |
@@ -73,6 +79,7 @@ Find exercises by topic. Each link names the project and the exercise within it.
 | Stacks (LIFO) | Data structure | Work on the most recent pending item first, including nested interrupts. | [Unix shell · syntax tree](04-shell/04i.md), [Packet analysis · reachability](N02-packets/N02e.md), [Linux monitor · network interrupts](13-monitor/13e.md) |
 | Streaming parsers and state machines | Algorithm | Track partial words, headers or records across input chunks. | [Unix tools · wc](01-unix-tools/01d.md), [TCP server · frame decoder](12-tcp/12d.md), [HTTP server · request parser](N03-http/N03a.md), [Journaled storage · journal records](S02-storage/S02a.md) |
 | Substring search | Algorithm | Find lines containing a byte sequence. | [Unix tools · grep](01-unix-tools/01h.md), [Parallel search · file search](09-search/09b.md), [Parallel search · final project](09-search/09-final.md) |
+| Symbol tables | Data structure | Map declarations to offsets and track unresolved references. | [Linker · labels](linker/labels.md), [Linker · object records](linker/object.md) |
 | Topological sorting and cycle detection | Algorithm | Order a directed acyclic graph (DAG) of affected targets or report a cycle. | [Kernel patch · build order](K04-kernel/K04e.md), [Kernel patch · final project](K04-kernel/K04-final.md) |
 | Translation lookaside buffers (TLB) | Data structure | Cache virtual-to-physical page translations. | [Virtual memory · tlb](06-memory/06c.md), [Virtual memory · final project](06-memory/06-final.md) |
 | Tree traversal | Algorithm | Compare inorder and postorder walks, check sorted regions or visit directory entries. | [Unix shell · syntax tree](04-shell/04i.md), [Virtual memory · red black tree](06-memory/06g.md), [Filesystem · hard links](S01-filesystem/S01a.md) |

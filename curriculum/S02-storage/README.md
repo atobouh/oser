@@ -6,6 +6,8 @@
 
 Save values under names, rebuild the lookup table after a restart and shrink the data file without losing the newest values.
 
+**Before you start** — Describe when a write earns a success response and what failure it is meant to survive. Use a scratch journal. Distinguish process exit from loss of volatile storage caches.
+
 **First pass** — Keep the file format, durability policy and restart tests for the replicated service.
 
 1. [Encode and append binary journal records](S02a.md)
@@ -16,4 +18,8 @@ Save values under names, rebuild the lookup table after a restart and shrink the
 
 **[Final project · Build a key-value store with journal replay and compaction](S02-final.md)**
 
-**Read and investigate** — Trace the final sync in your journal. Test the last acknowledged value after a truncated copy. Compare the recovery assumptions with [SQLite · atomic commit](https://www.sqlite.org/atomiccommit.html).
+**Read and investigate** — Trace the final sync in your journal. Test the last acknowledged value after a truncated copy. Compare the recovery assumptions with [SQLite · atomic commit][@wal].
+
+<!-- Generated source links · npm run knowledge:sync -->
+
+[@wal]: https://www.sqlite.org/atomiccommit.html

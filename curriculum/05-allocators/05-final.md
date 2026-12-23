@@ -14,11 +14,11 @@ After processing `red red` and resetting the temporary arena, the saved record s
 
 ## Concepts to learn
 
-1. **Allocator capability checks**
+1. **Allocator capability checks** <!-- use allocator-capability-checks | callbacks allocation -->
 
    Match a client’s size, alignment and release needs to the advertised capabilities before accepting its allocator. The record store needs individual release. The spelling store also needs variable sizes. Run the same input with the free list supplying both records and spellings. The counts should agree.\
-   **Book** — [*Beej’s Guide to C* · §23.7](https://beej.us/guide/bgc/html/split/pointers-iii-pointers-to-pointers-and-more.html)\
-   **Also** — [C — Function pointers](https://en.cppreference.com/w/c/language/pointer.html)
+   **Book** — [*Beej’s Guide to C* · §23.7][@callbacks]\
+   **Also** — [C — Function pointers][@en-pointer]
 
    <details><summary>Review questions</summary>
    <details><summary>Which backend suits uniform word records with individual reuse?</summary>A pool sized and aligned for one record.</details>
@@ -27,11 +27,11 @@ After processing `red red` and resetting the temporary arena, the saved record s
    <p><strong>Common misconception</strong> “One fixed slot size can satisfy arbitrary string lengths.”</p>
    </details>
 
-2. **Allocation contracts for alignment, size and failure**
+2. **Allocation contracts for alignment, size and failure** <!-- use allocation-contracts-for-alignment-size-and | allocation layout -->
 
    State alignment, overflow, zero-size and failure behavior consistently across the backends. Return a reserved record to the instance that supplied it if copying the spelling fails. Publish the new entry only when both allocations have succeeded.\
    **Books** — *C Interfaces and Implementations* · §5.1, p. 69 · *CS:APP* · §9.9.3, p. 844\
-   **Also** — [posix_memalign(3)](https://man7.org/linux/man-pages/man3/posix_memalign.3.html), [GCC builtins](https://gcc.gnu.org/onlinedocs/gcc/Integer-Overflow-Builtins.html)
+   **Also** — [posix_memalign(3)][@man7-posix-memalign-3], [GCC builtins][@gcc-integer-overflow-builtins]
 
    <details><summary>Review questions</summary>
    <details><summary>What should the index do if a backend rejects alignment?</summary>Report failure without publishing an invalid record.</details>
@@ -40,11 +40,11 @@ After processing `red red` and resetting the temporary arena, the saved record s
    <p><strong>Common misconception</strong> “A slightly misaligned object is always safe if it fits.”</p>
    </details>
 
-3. **Arena reset and individual object lifetimes**
+3. **Arena reset and individual object lifetimes** <!-- use arena-reset-and-individual-object-lifetimes | arena -->
 
    A temporary token may disappear after a line. Copy the bytes needed by an entry before reset.\
    **Book** — *C Interfaces and Implementations* · §5.1, p. 69 · §6.1, p. 90\
-   **Also** — [Chris Wellons — Arena allocator tips](https://nullprogram.com/blog/2023/09/27/), [Ginger Bill — Pool allocators](https://www.gingerbill.org/article/2019/02/16/memory-allocation-strategies-004/)
+   **Also** — [Chris Wellons — Arena allocator tips][@nullprogram-27], [Ginger Bill — Pool allocators][@gingerbill-memory-allocation-strategies-004]
 
    <details><summary>Review questions</summary>
    <details><summary>Which text must survive the line arena reset?</summary>Spellings referenced by the persistent index.</details>
@@ -53,11 +53,11 @@ After processing `red red` and resetting the temporary arena, the saved record s
    <p><strong>Common misconception</strong> “Saving a pointer to an arena word preserves its bytes through reset.”</p>
    </details>
 
-4. **Variable-size blocks and free-list coalescing**
+4. **Variable-size blocks and free-list coalescing** <!-- use variable-size-blocks-and-free-list | fragment -->
 
    Deleted keys leave differently sized holes. Account for padding when recovering each block and coalescing neighbors.\
    **Book** — *CS:APP* · §§9.9.12–9.9.14, p. 854\
-   **Also** — [Ginger Bill — Free list allocators](https://www.gingerbill.org/article/2021/11/30/memory-allocation-strategies-005/)
+   **Also** — [Ginger Bill — Free list allocators][@gingerbill-memory-allocation-strategies-005]
 
    <details><summary>Review questions</summary>
    <details><summary>When can two released spelling blocks satisfy one larger request?</summary>When contiguous space can be coalesced and fits the request.</details>
@@ -67,3 +67,15 @@ After processing `red red` and resetting the temporary arena, the saved record s
    </details>
 
 **Scope** — Use one region per allocator. Check requested alignments as in [the alignment exercise](05a.md) and reject unsupported ones. Allow a whole-arena reset and individual releases for the pool and free list. Keep the program single-threaded.
+
+**Boundary check** — Read one word on several lines, resetting the temporary arena between lines. Confirm its stored spelling and total survive. Fail a later permanent allocation and inspect the previous entries.
+
+<!-- Generated source links · npm run knowledge:sync -->
+
+[@callbacks]: https://beej.us/guide/bgc/html/split/pointers-iii-pointers-to-pointers-and-more.html
+[@en-pointer]: https://en.cppreference.com/w/c/language/pointer.html
+[@man7-posix-memalign-3]: https://man7.org/linux/man-pages/man3/posix_memalign.3.html
+[@gcc-integer-overflow-builtins]: https://gcc.gnu.org/onlinedocs/gcc/Integer-Overflow-Builtins.html
+[@nullprogram-27]: https://nullprogram.com/blog/2023/09/27/
+[@gingerbill-memory-allocation-strategies-004]: https://www.gingerbill.org/article/2019/02/16/memory-allocation-strategies-004/
+[@gingerbill-memory-allocation-strategies-005]: https://www.gingerbill.org/article/2021/11/30/memory-allocation-strategies-005/

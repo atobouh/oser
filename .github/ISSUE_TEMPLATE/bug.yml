@@ -1,20 +1,41 @@
-name: Website bug
-description: Report a problem with navigation, accessibility, theme or downloads.
+name: Workshop or website bug
+description: Report a problem with the editor, docs, navigation, accessibility or account sync.
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use [private reporting](https://github.com/sampsn/oser/security/advisories/new) for security or privacy issues. Leave out passwords, cookies, account IDs, private code, notes and book files.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - Roadmap or Docs
+        - Editor, compiler or language tools
+        - Account, sync or discussion
+        - Notes, review, tests or history
+        - Books or PDF reader
+        - Accessibility or mobile layout
+        - Local development or build
+        - Other
+    validations:
+      required: true
   - type: textarea
     id: reproduce
     attributes:
       label: Steps to reproduce
-      description: Include the page URL. Leave out personal information.
+      description: Include the public exercise URL and a minimal example if useful.
     validations:
       required: true
   - type: textarea
     id: result
     attributes:
-      label: Expected and actual result
+      label: Expected and actual behavior
+      description: Include the exact error message with any personal details removed.
     validations:
       required: true
   - type: input
     id: environment
     attributes:
-      label: Device, browser, screen size and theme
+      label: Browser, operating system and screen size
+      description: Include the language and standard for compiler issues. For sync, mention whether you were signed in or working offline.

@@ -1,0 +1,20 @@
+[
+  {
+    "slug": "rust",
+    "label": "Rust",
+    "topics": "Borrowing, collections and error handling",
+    "lang": "rs"
+  },
+  {
+    "slug": "zig",
+    "label": "Zig",
+    "topics": "Slices, error unions and bounded buffers",
+    "lang": "zig"
+  },
+  {
+    "slug": "cpp",
+    "label": "C++",
+    "topics": "String views, sorting and ownership",
+    "lang": "cpp"
+  }
+]

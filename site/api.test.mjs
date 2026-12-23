@@ -1,59 +1,20 @@
+import { IDBFactory } from "fake-indexeddb";
+import { openWorkspaces } from "../lab/workspaces.js";
 // Exercise the packaged Worker with an isolated, in-memory D1 and throwaway cookies.
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
-import { Miniflare } from "miniflare";
+import { localWorker } from "./local-worker.mjs";
+import httpsRedirect from "../worker/https.mjs";
 
-const read = (file) => readFileSync(file, "utf8");
-const config = JSON.parse(read("worker/wrangler.jsonc"));
-const { ratelimits } = config.env.production;
 const origin = "https://oser.test";
 const secret = () => randomBytes(24).toString("hex");
 const echo = "/comments/unix-tools-print-command-line-arguments-with-echo";
 const other = "/comments/unix-tools-final";
 
 async function setup(t) {
-  const worker = new Miniflare({
-    cf: false,
-    logRequests: false,
-    workers: [
-      {
-        config: {
-          name: "oser",
-          compatibilityDate: config.compatibility_date,
-          compatibilityFlags: config.compatibility_flags,
-          manifest: {
-            mainModule: "index.js",
-            modules: {
-              "index.js": {
-                type: "esm",
-                contents: read("worker/.wrangler/bundle/index.js"),
-              },
-            },
-          },
-          env: {
-            APP_ORIGIN: { type: "text", value: origin },
-            BETTER_AUTH_SECRET: { type: "text", value: secret() },
-            DB: { type: "d1", id: "DB" },
-            ...Object.fromEntries(
-              ratelimits.map(({ name, namespace_id, simple }) => [
-                name,
-                { type: "rate-limit", namespace: namespace_id, simple },
-              ]),
-            ),
-          },
-        },
-      },
-    ],
-  });
+  const { worker, db } = await localWorker(origin);
   t.after(() => worker.dispose());
-  const db = await worker.getD1Database("DB");
-  for (const file of readdirSync("worker/migrations").sort()) {
-    const sql = read("worker/migrations/" + file);
-    for (const stmt of sql.split(";").filter((s) => s.trim()))
-      await db.prepare(stmt).run();
-  }
 
   function visitor() {
     const cookies = new Map();
@@ -82,6 +43,8 @@ async function setup(t) {
         path + " " + (result.error ?? response.status),
       );
       assert.match(response.headers.get("cache-control"), /no-store/);
+      if (status === 429)
+        assert.match(response.headers.get("retry-after"), /^(10|60)$/);
       return result;
     }
     async function register(username, password = secret()) {
@@ -93,7 +56,7 @@ async function setup(t) {
     }
     return { api, register };
   }
-  return { visitor, db };
+  return { visitor, db, worker };
 }
 
 test("username sessions, password changes and deletion preserve the Workspace contract", async (t) => {
@@ -189,4 +152,417 @@ test("public reading, thread isolation, reporting, moderation and rate limits", 
   assert.equal(last.comments[0].body, "0");
   await b.api(other, { ...remove, id: last.comments[0].id });
   assert.equal((await guest.api(other)).more, false);
+});
+
+test("workspace revisions sync two devices, reject stale writes, isolate accounts and cascade deletion", async (t) => {
+  const { visitor, db } = await setup(t);
+  const phone = visitor(),
+    laptop = visitor(),
+    other = visitor();
+  const password = secret(),
+    username = "workspace_user";
+  const userId = await phone.register(username, password);
+  const id = echo.split("/").pop();
+  const path = "/workspace?item=";
+  const key = path + "notes:" + id;
+  const value = {
+    id,
+    title: "Echo",
+    context: "Unix",
+    text: "first",
+    updated: 4,
+  };
+  const change = { userId, version: 0, value };
+  await other.api("/workspace", undefined, 401);
+  await other.api(key, change, 401);
+  await laptop.api("/login", { username, password });
+  await other.register("workspace_other");
+  await other.api(key, change, 401);
+  await phone.api(key, change, 403, { origin: "https://example.org" });
+  await phone.api(key, { ...change, value: { ...value, id: "other" } }, 400);
+  await phone.api(path + "notes:unknown", change, 400);
+  assert.equal((await phone.api(key, change)).version, 1);
+  assert.deepEqual((await laptop.api(key)).value, value);
+  assert.equal((await laptop.api(key, change, 409)).version, 1);
+  assert.equal((await other.api(key)).value, null);
+  assert.deepEqual((await other.api("/workspace")).items, []);
+  for (const [kind, data] of [
+    ["completed", true],
+    [
+      "files",
+      [
+        ["data", [["input.bin", "AAH/"]]],
+        ["empty", ""],
+      ],
+    ],
+    [
+      "programs",
+      {
+        lang: "rs",
+        buffers: { rs: { source: "a".repeat(30000), args: "", input: "123" } },
+      },
+    ],
+  ]) {
+    const target = path + kind + ":" + id;
+    await laptop.api(target, { ...change, value: data });
+    assert.deepEqual((await phone.api(target)).value, data);
+  }
+  assert.equal((await phone.api("/workspace")).items.length, 4);
+  await phone.api(
+    path + "files:" + id,
+    { ...change, value: [["..", []]] },
+    400,
+  );
+  await phone.api(
+    path + "programs:" + id,
+    { ...change, value: { lang: "html", buffers: {} } },
+    400,
+  );
+  await laptop.api(key, { ...change, version: 1, value: null });
+  assert.deepEqual(await phone.api(key), { userId, version: 2, value: null });
+  await phone.api(key, change, 409);
+  await phone.api("/delete-account", { password });
+  assert.equal(
+    (await db.prepare("SELECT count(*) AS n FROM ide_workspaces").first()).n,
+    0,
+  );
+});
+
+test("independent device caches restore a workspace and preserve offline edits on conflict", async (t) => {
+  const { visitor } = await setup(t);
+  const session = visitor();
+  const userId = await session.register("student_sync");
+  const id = echo.split("/").pop();
+  let online = true,
+    conflict = false,
+    latest;
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (!online) throw Error("Offline");
+    const data = options.body ? JSON.parse(options.body) : undefined;
+    const status = conflict && data ? 409 : 200;
+    const result = await session.api(url.slice(4), data, status);
+    return Response.json(result, { status });
+  });
+  globalThis.window = new EventTarget();
+  globalThis.document = { hidden: false };
+  globalThis.location = { reload: t.mock.fn() };
+  t.after(() => {
+    delete globalThis.window;
+    delete globalThis.document;
+    delete globalThis.location;
+    delete globalThis.indexedDB;
+  });
+  const first = new IDBFactory(),
+    second = new IDBFactory();
+  function device(db, account = userId, copyGuest = false) {
+    globalThis.indexedDB = db;
+    return openWorkspaces((status) => (latest = status), account, copyGuest);
+  }
+  const note = {
+    id,
+    title: "Echo",
+    context: "Unix",
+    updated: 1,
+    text: "hello",
+  };
+  const draft = {
+    lang: "rs",
+    buffers: {
+      rs: { source: "fn main() {}", input: "stdin", args: "a b" },
+      c: { source: "int main(){}" },
+    },
+  };
+  const tree = [["dir", [["data.bin", new Uint8Array([0, 255, 128, 1])]]]];
+  const guest = await device(first, "");
+  guest.saveNote(id, note);
+  const a = await device(first);
+  assert.equal(a.notes.size, 0);
+  assert.equal((await device(first, userId, true)).notes.get(id).text, "hello");
+  a.complete(id, true);
+  a.saveProgram(id, draft);
+  a.saveFiles(id, tree);
+  assert.equal(await a.flush(), true);
+  const b = await device(second);
+  assert.deepEqual(await b.load(id), { files: tree, program: draft });
+  assert.ok(b.completed.has(id));
+  assert.deepEqual(b.notes.get(id), note);
+  online = false;
+  b.saveNote(id, { ...note, text: "offline" });
+  assert.equal(await b.flush(), false);
+  b.close();
+  online = true;
+  const refreshed = await device(first);
+  refreshed.saveNote(id, { ...note, text: "newer" });
+  await refreshed.flush();
+  conflict = true;
+  const resumed = await device(second);
+  assert.equal(latest.state, "conflict");
+  assert.equal(resumed.notes.get(id).text, "offline");
+  conflict = false;
+  await resumed.resolve(latest.conflict, true);
+  assert.equal((await device(first)).notes.get(id).text, "offline");
+  resumed.complete(id, false);
+  resumed.saveNote(id, undefined);
+  resumed.saveFiles(id, []);
+  await resumed.flush();
+  const after = await device(first);
+  assert.equal(after.notes.size, 0);
+  assert.equal(after.completed.size, 0);
+  assert.deepEqual((await after.load(id)).files, []);
+  assert.equal((await device(first, "")).notes.get(id).text, "hello");
+  after.saveNote(id, { ...note, text: "from first device" });
+  await after.flush();
+  conflict = true;
+  resumed.saveNote(id, { ...note, text: "from second device" });
+  assert.equal(await resumed.flush(), false);
+  conflict = false;
+  await resumed.resolve(latest.conflict, false);
+  assert.equal(location.reload.mock.callCount(), 1);
+  assert.equal((await device(second)).notes.get(id).text, "from first device");
+});
+
+test("Continue and quiz history follow a signed-in learner across devices and offline visits", async (t) => {
+  const { visitor } = await setup(t);
+  const laptop = visitor(),
+    phone = visitor(),
+    stranger = visitor();
+  const password = secret();
+  const userId = await laptop.register("review_sync", password);
+  await phone.api("/login", { username: "review_sync", password });
+  await stranger.register("review_other");
+  const id = echo.split("/").pop(),
+    final = other.split("/").pop();
+  const path = "/workspace?item=study:";
+  const visit = (exercise, updated) => ({ id: "resume", exercise, updated });
+  const recent = (...entries) => ({
+    id: "recent",
+    cards: {},
+    entries: entries.map(([exercise, updated]) => ({ exercise, updated })),
+  });
+  for (const value of [
+    recent(["removed", 1]),
+    recent([id, -1]),
+    recent([id, 3], [id, 2]),
+  ])
+    await laptop.api(path + "recent", { userId, version: 0, value }, 400);
+  const first = visit(id, 10),
+    second = visit(final, 30);
+  await laptop.api(
+    path + "resume",
+    { userId, version: 0, value: visit("removed", 1) },
+    400,
+  );
+  await laptop.api(
+    path + id,
+    { userId, version: 0, value: { id, cards: { invalid: {} } } },
+    400,
+  );
+  await laptop.api(
+    path + "goal",
+    { userId, version: 0, value: { id: "goal", goal: 999, updated: 1 } },
+    400,
+  );
+  globalThis.window = new EventTarget();
+  globalThis.document = { hidden: false };
+  t.after(() => {
+    delete globalThis.window;
+    delete globalThis.document;
+    delete globalThis.indexedDB;
+  });
+  let session = laptop,
+    online = true;
+  const conflicts = new Set();
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (!online) throw Error("Offline");
+    const data = options.body ? JSON.parse(options.body) : undefined;
+    const item = new URL(url, origin).searchParams.get("item");
+    const status = data && conflicts.delete(item) ? 409 : 200;
+    const result = await session.api(url.slice(4), data, status);
+    return Response.json(result, { status });
+  });
+  const local = new IDBFactory(),
+    mobile = new IDBFactory();
+  globalThis.indexedDB = local;
+  const a = await openWorkspaces(undefined, userId);
+  a.saveStudy(first);
+  a.saveStudy(recent([id, 10]));
+  a.saveStudy({ id: "goal", goal: 5, updated: 10 });
+  const missed = {
+    updated: 12,
+    misses: 1,
+    rating: "again",
+    last: 1,
+    interval: 1,
+  };
+  a.saveStudy({ id, cards: { "build:q1": missed } });
+  assert.ok(await a.flush());
+  assert.equal((await stranger.api(path + "resume")).value, null);
+  globalThis.indexedDB = mobile;
+  session = phone;
+  const b = await openWorkspaces(undefined, userId);
+  assert.deepEqual(b.study.get("recent"), recent([id, 10]));
+  b.saveStudy(recent([final, 14], [id, 10]));
+  assert.ok(await b.flush());
+  assert.deepEqual((await laptop.api(path + "resume")).value, first);
+  assert.equal((await stranger.api(path + "recent")).value, null);
+  assert.deepEqual(b.study.get("resume"), first);
+  assert.equal(b.study.get("goal").goal, 5);
+  assert.deepEqual(b.study.get(id).cards["build:q1"], missed);
+  assert.equal((await openWorkspaces()).study.size, 0);
+  online = false;
+  b.saveStudy(visit(id, 20));
+  b.saveStudy(recent([id, 20], [final, 14]));
+  const pin = { updated: 21, misses: 0, saved: true };
+  b.saveStudy({ id, cards: { "build:q1": missed, "build:q2": pin } });
+  assert.equal(await b.flush(), false);
+  b.close();
+  session = laptop;
+  online = true;
+  assert.ok(await a.refresh());
+  a.saveStudy(recent([final, 30], [id, 10]));
+  a.saveStudy(second);
+  const learned = {
+    ...missed,
+    updated: 31,
+    rating: "good",
+    last: 4,
+    interval: 3,
+  };
+  a.saveStudy({ id, cards: { "build:q1": learned } });
+  assert.ok(await a.flush());
+  session = phone;
+  conflicts.add("study:resume");
+  conflicts.add("study:recent");
+  conflicts.add("study:" + id);
+  const resumed = await openWorkspaces(undefined, userId);
+  assert.deepEqual(resumed.study.get("resume"), second);
+  assert.deepEqual(resumed.study.get("recent"), recent([final, 30], [id, 20]));
+  assert.deepEqual(resumed.study.get(id).cards, {
+    "build:q1": learned,
+    "build:q2": pin,
+  });
+  assert.equal(conflicts.size, 0);
+  resumed.saveStudy(visit(id, 40));
+  assert.ok(await resumed.flush());
+  session = laptop;
+  assert.ok(await a.refresh());
+  assert.deepEqual(a.study.get("resume"), visit(id, 40));
+  assert.deepEqual(a.study.get(id).cards["build:q2"], pin);
+  a.close();
+  resumed.close();
+});
+
+test("HTTP redirects stay on the apex and do not replay submitted data", () => {
+  const url = "http://oser.cc/unix/echo/?read=projects";
+  const res = httpsRedirect.fetch(new Request(url));
+  assert.equal(res.status, 308);
+  assert.equal(
+    res.headers.get("location"),
+    "https://oser.cc/unix/echo/?read=projects",
+  );
+  assert.equal(
+    httpsRedirect.fetch(new Request(url, { method: "POST" })).status,
+    403,
+  );
+  assert.equal(
+    httpsRedirect.fetch(new Request("https://oser.cc/")).status,
+    404,
+  );
+  assert.equal(
+    httpsRedirect.fetch(new Request("http://compiler.oser.cc/")).status,
+    404,
+  );
+});
+
+test("registration pressure leaves separate session and reading budgets intact", async (t) => {
+  const { visitor } = await setup(t);
+  const guest = visitor();
+  for (let n = 0; n < 5; n++) await guest.api("/register", {}, 400);
+  await guest.api("/register", {}, 429);
+  await guest.api("/me");
+  await guest.api(echo);
+  await guest.api("/workspace", undefined, 401);
+});
+
+test("large compiler parts are private and declared crawlers cannot use interactive routes", async (t) => {
+  const { worker } = await setup(t);
+  for (const path of [
+    "/compiler-a.bin",
+    "/compiler-b.bin",
+    "/rust/sysroot-v7.bundle.bin",
+    "/rust/rustc-v7.wasm.bin",
+  ])
+    assert.equal((await worker.dispatchFetch(origin + path)).status, 404);
+  for (const path of ["/api/me", "/playground.wasm", "/rust/sysroot-v7.bundle"])
+    assert.equal(
+      (
+        await worker.dispatchFetch(origin + path, {
+          headers: { "user-agent": "GPTBot" },
+        })
+      ).status,
+      403,
+    );
+});
+
+test("a copied comment stays throttled after the short posting cooldown", async (t) => {
+  const { visitor, db } = await setup(t);
+  const a = visitor();
+  const userId = await a.register("student_comments");
+  const post = { userId, action: "post", text: "My question" };
+  await a.api(echo, post, 201);
+  await db.prepare("UPDATE comments SET created=unixepoch()-30").run();
+  await a.api(other, post, 429);
+  await a.api(other, { ...post, text: "Another question" }, 201);
+});
+
+test("workspace throttling keeps pending changes local and respects Retry-After", async (t) => {
+  const userId = "local-student";
+  const id = echo.split("/").pop();
+  let calls = 0;
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  t.mock.method(globalThis, "fetch", async (_url, options) => {
+    if (!options.body) return Response.json({ userId, items: [] });
+    if (++calls === 1)
+      return new Response(null, {
+        status: 429,
+        headers: { "Retry-After": "10" },
+      });
+    return Response.json({ userId, version: 1 });
+  });
+  globalThis.window = new EventTarget();
+  globalThis.document = { hidden: false };
+  globalThis.indexedDB = new IDBFactory();
+  const ws = await openWorkspaces(() => {}, userId);
+  t.after(() => {
+    ws.close();
+    delete globalThis.window;
+    delete globalThis.document;
+    delete globalThis.indexedDB;
+  });
+  ws.saveNote(id, {
+    id,
+    updated: now,
+    title: "Echo",
+    context: "Unix",
+    text: "draft",
+  });
+  ws.complete(id, true);
+  assert.equal(await ws.flush(), false);
+  assert.equal(calls, 1);
+  now += 9000;
+  assert.equal(await ws.flush(), false);
+  assert.equal(calls, 1);
+  assert.equal(ws.notes.get(id).text, "draft");
+  now += 4000;
+  assert.equal(await ws.flush(), true);
+  assert.equal(calls, 3);
+});
+
+test("a session read burst is limited locally without blocking discussion reads", async (t) => {
+  const { visitor } = await setup(t);
+  const guest = visitor();
+  for (let i = 0; i < 180; i++) await guest.api("/me");
+  await guest.api("/me", undefined, 429);
+  await guest.api(echo);
 });

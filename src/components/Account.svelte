@@ -5,9 +5,13 @@
   let {
     user,
     changed,
+    quickLogout = false,
+    beforeLogout,
   }: {
     user: User | null;
-    changed: (viewer: User | null) => void;
+    changed: (viewer: User | null, copyGuest?: boolean) => void;
+    beforeLogout?: () => Promise<boolean>;
+    quickLogout?: boolean;
   } = $props();
   const titles = {
     login: "Sign in",
@@ -22,6 +26,7 @@
   let username = $state("");
   let password = $state("");
   let next = $state("");
+  let copyGuest = $state(false);
   let busy = $state(false);
   let message = $state("");
 
@@ -38,6 +43,7 @@
     modal.querySelector<HTMLElement>("input, .actions button")?.focus();
   }
   export function open() {
+    copyGuest = false;
     username = "";
     void show(user ? "account" : "login");
   }
@@ -46,6 +52,8 @@
     busy = true;
     message = "";
     try {
+      if (action === "logout" && beforeLogout && !(await beforeLogout()))
+        return;
       await api(
         action,
         action === "logout" ? {} : { username, password, next },
@@ -65,8 +73,9 @@
           "Could not start a session. Allow cookies and try signing in.",
         );
       modal.close();
-      changed(user);
+      changed(user, copyGuest);
     } catch (error) {
+      if (action === "logout" && !modal.open) await show("account");
       message = reason(error);
     } finally {
       busy = false;
@@ -77,6 +86,19 @@
 <button class="plain" aria-haspopup="dialog" onclick={open}>
   {user ? "Account" : "Sign in"}
 </button>
+{#if user && quickLogout}
+  <button
+    class="quick-logout"
+    title="Sign out"
+    aria-label="Sign out"
+    disabled={busy}
+    onclick={() => submit("logout")}
+  >
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M10 4H4v16h6M9 12h12m-4-4 4 4-4 4" />
+    </svg>
+  </button>
+{/if}
 <dialog
   class="account"
   bind:this={modal}
@@ -143,8 +165,9 @@
         </label>
       {:else if mode === "delete-account"}
         <p role="alert">
-          This permanently deletes your account, comments, reports and any saved
-          study data from the earlier site. Enter your password to confirm.
+          This permanently deletes your account, comments, reports, synced
+          notes, progress, project files and earlier study data. Enter your
+          password to confirm.
         </p>
       {/if}
       <label>
@@ -171,6 +194,16 @@
             bind:value={next}
             autocomplete="new-password"
           />
+        </label>
+      {/if}
+      {#if beforeLogout && (mode === "register" || mode === "login")}
+        <p>
+          Signed-in notes, progress, code, inputs and project files sync with
+          your account. Keep secrets out of these files.
+        </p>
+        <label class="guest-copy">
+          <input type="checkbox" bind:checked={copyGuest} /> Copy guest work from
+          this browser to my account
         </label>
       {/if}
       {#if mode === "register" || mode === "password"}

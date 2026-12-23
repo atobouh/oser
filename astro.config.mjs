@@ -12,6 +12,32 @@ export default defineConfig({
     ]),
   ),
   devToolbar: { enabled: false },
-  integrations: [svelte()],
+  integrations: [
+    svelte(),
+    {
+      name: "oser-ide",
+      hooks: {
+        "astro:config:setup"({ injectRoute }) {
+          const workshop = process.env.OSER_LAB === "1";
+          injectRoute({
+            pattern: "/",
+            entrypoint: workshop
+              ? "./src/ide/Shell.astro"
+              : "./src/layouts/Home.astro",
+          });
+          if (workshop) {
+            injectRoute({
+              pattern: "/privacy",
+              entrypoint: "./src/ide/Privacy.astro",
+            });
+            injectRoute({
+              pattern: "/[layout]/[project]/[exercise]",
+              entrypoint: "./src/ide/Studio.astro",
+            });
+          }
+        },
+      },
+    },
+  ],
   compressHTML: false,
 });

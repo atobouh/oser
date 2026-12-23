@@ -1,0 +1,22 @@
+export const icons = {
+  expand: "M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5",
+  quiz: "M9 5h10v16H5V5h4 M9 3h6v4H9z M9 14l2 2 4-5",
+  trace:
+    "M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3",
+  history: "M3 4v6h6 M3 10a9 9 0 1 1 1.4 7 M12 7v5l3 2",
+  test: "M9 3h6 M10 3v6l-6 10a1.4 1.4 0 0 0 1.3 2h13.4a1.4 1.4 0 0 0 1.3-2L14 9V3 M8 14h8",
+  snippet: "m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18",
+  link: "M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2",
+  directory: "M4 6h16M4 12h16M4 18h16",
+  map: "m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15M15 6v15",
+  talk: "M4 4h16v12H9l-5 4z M8 9h8M8 12h4",
+  external: "M8 5H4v15h15v-5M12 4h8v8M20 4 10 14",
+  left: "M15 6l-6 6 6 6",
+  right: "M9 6l6 6-6 6",
+  check: "m5 12 4 4L19 6",
+  down: "m6 9 6 6 6-6",
+  arrow: "M4 12h16M14 6l6 6-6 6",
+  terminal: "m4 6 6 6-6 6M13 18h7",
+  lesson: "M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6M9 16h5",
+  note: "M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M10 14l1-4 8-8 3 3-8 8z",
+};

@@ -12,16 +12,28 @@ Create and touch a temporary mapping, then release it. Compare the time series w
 
 ## Concepts to learn
 
-1. **Virtual memory sample interpretation**
+1. **Virtual memory sample interpretation** <!-- use virtual-memory-sample-interpretation | mapping counters -->
 
    Stamp samples when collected. Keep the collection time separate from the reply time so a slow helper does not appear to delay the underlying memory change. Identify bookkeeping allocations made by the monitor.\
    **Book** — *Mac OS X Internals* · §§8.4, 8.7\
-   **Also** — [Apple · Performance analysis](https://developer.apple.com/documentation/xcode/performance-and-metrics)
+   **Also** — [Apple · Performance analysis][@developer-performance-and-metrics]
 
-2. **Coordinated shutdown across dispatch queues**
+2. **Coordinated shutdown across dispatch queues** <!-- use coordinated-shutdown-across-dispatch-queues | shutdown queue -->
 
    Stop event production before releasing the pipe, account for accepted work and invalidate the connection. Deliver display changes on the main queue and reject results belonging to a previous run.\
    **Book** — *Advanced Mac OS X Programming* · Ch. 22\
-   **Also** — [Apple · Dispatch](https://developer.apple.com/documentation/dispatch), [Apple · XPC](https://developer.apple.com/documentation/xpc)
+   **Also** — [Apple · Dispatch][@developer-dispatch], [Apple · XPC][@xpc]
+
+<details><summary>Review questions</summary>
+<details><summary>An older sample finishes formatting last. Should it replace the current display?</summary>Compare generation or timestamp first. Discard stale output and release the associated resources.</details>
+</details>
 
 **Scope** — One local process plus its helper. Include [the Mach-O inspection](M01a.md) and [the XNU trace](M01g.md) in the design notes. Explain which message rights from [the Mach messaging exercise](M01b.md) the higher-level service abstracts away.
+
+**Boundary check** — Request a sample and interrupt the helper before its reply. Check that stale formatting cannot replace a newer sample and that closing the app cancels outstanding work safely.
+
+<!-- Generated source links · npm run knowledge:sync -->
+
+[@developer-performance-and-metrics]: https://developer.apple.com/documentation/xcode/performance-and-metrics
+[@developer-dispatch]: https://developer.apple.com/documentation/dispatch
+[@xpc]: https://developer.apple.com/documentation/xpc

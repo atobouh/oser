@@ -5,6 +5,8 @@
 
 Build a small store that remembers only a fixed number of key-value pairs. When it fills up, remove the entry that went unused the longest. This is least recently used (LRU) eviction.
 
+**Before you start** — Sketch the same two keys in a lookup table and a recency list. On every operation check that each live key appears once in both structures. Revisit [buffer ownership](../02-text/02c.md) for key storage.
+
 **First pass** — Show that every eviction preserves both indexes and that capacity stays bounded.
 
 1. [Reorder a playlist with an intrusive linked list](03a.md)
@@ -14,4 +16,8 @@ Build a small store that remembers only a fixed number of key-value pairs. When 
 
 **[Final project · Combine a hash table and a recency list for LRU eviction](03-final.md)**
 
-**Read and investigate** — Trace a deletion through [Linux list helpers](https://github.com/torvalds/linux/blob/master/include/linux/list.h). Use a watchpoint on a recycled slot to identify its last writer. Explain why eviction must update both indexes.
+**Read and investigate** — Trace a deletion through [Linux list helpers][@github-list-h]. Use a watchpoint on a recycled slot to identify its last writer. Explain why eviction must update both indexes.
+
+<!-- Generated source links · npm run knowledge:sync -->
+
+[@github-list-h]: https://github.com/torvalds/linux/blob/master/include/linux/list.h

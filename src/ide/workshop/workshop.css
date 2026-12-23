@@ -1,0 +1,884 @@
+#topTools #paletteButton {
+  color: var(--subtle);
+  height: 32px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+  padding: 0 9px;
+  margin-right: 5px;
+  gap: 7px;
+}
+#paletteButton kbd,
+.workshop kbd {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+#paletteButton kbd {
+  margin-left: 10px;
+}
+@container source (max-width: 390px) {
+  .bar .paneTools button,
+  #source .toolbar #toggle,
+  #source .toolbar #check {
+    width: 25px;
+    min-width: 25px;
+    padding: 0;
+  }
+}
+@media (max-width: 1100px) {
+  #topTools #paletteButton {
+    padding: 0 6px;
+    margin: 0;
+    border: 0;
+  }
+  #paletteButton :is(span, kbd) {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  #lab #topTools {
+    gap: 0;
+  }
+  #topTools #githubLink,
+  #topTools #editorOptions button,
+  #lab #topTools #paletteButton {
+    width: 27px;
+    min-width: 27px;
+    padding: 0;
+  }
+}
+.workshop[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(820px, 95vw);
+  max-width: 95vw;
+  max-height: 88dvh;
+  margin: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  background: var(--base);
+  font-size: 14px;
+}
+.workshop .toolRow,
+.workshop .queryBox,
+.workshop .filters,
+.workshop .hint,
+.noteActions,
+.snippetBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.workshop .hint {
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  padding: 0 12px;
+  gap: 4px;
+  flex: none;
+}
+.workshop .push,
+.noteActions .push {
+  margin-left: auto;
+}
+.workshop .pad {
+  padding: 14px;
+}
+.workshop .scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+.workshop h2 {
+  color: var(--strong);
+  font-size: 19px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.workshop p,
+.noteHelp {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 6px 0;
+  line-height: 1.55;
+}
+.workshop button {
+  font-size: 13px;
+}
+.workshop .toolRow {
+  flex-wrap: wrap;
+}
+.workshop :is(.outline, .primary) {
+  padding: 0 12px;
+  height: 34px;
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-weight: 550;
+}
+.workshop .primary {
+  background: var(--accent-fill);
+  color: #181a1e;
+  border-color: transparent;
+}
+.workshop .primary:hover:enabled {
+  color: #181a1e;
+  background: var(--accent-fill);
+  filter: brightness(1.06);
+}
+.workshop button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.workshop :is(input:not([type="range"]), textarea, select),
+.insertLink {
+  padding: 7px 10px;
+  min-width: 0;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: 13px/1.55 var(--mono);
+}
+.workshop select,
+.insertLink {
+  font: 13px system-ui;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.workshop :is(textarea, input, select):focus,
+.insertLink:focus {
+  outline: 1px solid var(--gold);
+  outline-offset: 0;
+}
+.workshop :is(code, pre),
+.workshop .codeBlock {
+  font: 13px/1.65 var(--mono);
+  tab-size: 4;
+}
+.workshop [role="alert"] {
+  max-height: 240px;
+  overflow: auto;
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--danger) 7%, transparent);
+  border-left: 2px solid var(--danger);
+  color: var(--danger);
+}
+.workshop .good {
+  color: var(--green);
+}
+.workshop .bad {
+  color: var(--danger);
+}
+.workshop .outline.bad {
+  color: var(--danger);
+}
+.workshop.palette {
+  width: min(660px, 94vw);
+  margin: 10dvh auto auto;
+  max-height: 80dvh;
+}
+.workshop .queryBox {
+  padding: 7px 12px 7px 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--gold);
+}
+.workshop.palette .queryBox input {
+  flex: 1;
+  padding: 8px 4px;
+  background: none;
+  font: 15px system-ui;
+  outline: none;
+  border: none;
+}
+.workshop .filters {
+  padding: 10px;
+  overflow: auto;
+  flex: none;
+  gap: 5px;
+}
+.workshop .filters button,
+.noteActions button {
+  font-size: 12px;
+  height: 27px;
+  padding: 0 9px;
+}
+.workshop .filters [aria-pressed="true"],
+.noteActions [aria-pressed="true"] {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+.workshop .options {
+  padding: 0 9px 9px;
+  overflow: auto;
+  height: min(52dvh, 410px);
+  overscroll-behavior: contain;
+}
+.workshop .options button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 8px 12px;
+  text-align: left;
+  height: auto;
+  min-height: 40px;
+  color: var(--text);
+  font-size: 14px;
+}
+.workshop .options [aria-selected="true"] {
+  background: var(--selected);
+  box-shadow: inset 2px 0 var(--gold);
+}
+.workshop .options [aria-selected="true"] svg {
+  color: var(--gold);
+}
+.workshop .options span,
+.workshop .options small {
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.workshop .options small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.workshop .options button > small {
+  margin-left: auto;
+  flex: none;
+}
+.workshop .hint {
+  padding: 9px 18px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+.workshop .caseList {
+  margin: 0 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.workshop details + details {
+  border-top: 1px solid var(--line);
+}
+.workshop summary {
+  padding: 7px 10px;
+  cursor: pointer;
+  background: var(--panel);
+  font-size: 13px;
+  font-weight: 550;
+}
+.workshop summary::marker {
+  color: var(--muted);
+}
+.workshop summary span {
+  display: inline-block;
+  min-width: 64px;
+  color: var(--soft);
+  font: 13px var(--mono);
+}
+.workshop summary small {
+  margin-left: 18px;
+  color: var(--muted);
+  white-space: pre-wrap;
+  font: 12px var(--mono);
+}
+.workshop .caseDetail {
+  padding: 6px 18px 14px;
+}
+.workshop .caseDetail p code {
+  color: var(--text);
+  margin-left: 12px;
+  white-space: pre-wrap;
+}
+.workshop .compare {
+  display: grid;
+  grid-template-columns: minmax(65px, 0.55fr) repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+  font-size: 13px;
+  margin: 8px 0;
+  white-space: pre-wrap;
+}
+.workshop .compare small {
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+  font-size: 12px;
+}
+.workshop .caseForm,
+.workshop .versions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+  align-items: start;
+}
+.workshop label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--soft);
+  min-width: 0;
+}
+.workshop .wide {
+  grid-column: 1/-1;
+}
+.workshop .capture {
+  margin: 14px 0;
+}
+.workshop .capture input {
+  flex: 1;
+}
+.workshop .codeBlock {
+  background: var(--console);
+  overflow: auto;
+  white-space: pre;
+  padding: 9px 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-width: 0;
+}
+.workshop .diff {
+  margin: 12px 0;
+  max-height: none;
+}
+.workshop .codeBlock > div {
+  padding-right: 12px;
+  min-width: max-content;
+  min-height: 1.65em;
+}
+.workshop .codeBlock span {
+  display: inline-block;
+  width: 4ch;
+  margin-right: 1.5ch;
+  color: var(--gutter);
+  user-select: none;
+  text-align: right;
+}
+.workshop .codeBlock b {
+  display: inline-block;
+  width: 2ch;
+}
+.workshop .added {
+  background: color-mix(in srgb, var(--green) 10%, transparent);
+  color: var(--green);
+}
+.workshop .removed {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
+}
+.workshop .traceControls {
+  margin: 10px 0 4px;
+  flex-wrap: nowrap;
+}
+.workshop .traceControls input {
+  min-width: 40px;
+  flex: 1;
+  accent-color: var(--gold);
+}
+.workshop .traceControls span {
+  font: 12px var(--mono);
+  color: var(--soft);
+}
+.workshop .objects {
+  min-width: 0;
+}
+.workshop .objects h3 {
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 550;
+  margin-bottom: 6px;
+}
+.workshop .memoryGroup + .memoryGroup {
+  margin-top: 14px;
+}
+.workshop .object {
+  font: 13px/1.6 var(--mono);
+  padding: 6px 10px;
+  background: var(--panel);
+  margin-bottom: 5px;
+  border-radius: 4px;
+  border-left: 2px solid var(--border);
+}
+.workshop .object.changed {
+  border-color: var(--gold);
+  background: var(--warm);
+}
+.workshop .object small {
+  float: right;
+  color: var(--muted);
+  font: 12px/1.65 var(--mono);
+}
+.workshop .object strong {
+  color: var(--strong);
+}
+.workshop .object span:not(.bad) {
+  color: var(--link);
+}
+.noteActions {
+  gap: 3px;
+}
+#noteSheet .markdown {
+  flex: 1;
+  min-height: 110px;
+  overflow: auto;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  padding: 0 4px 10px 0;
+  font-size: 14px;
+}
+.markdown :is(p, ol, ul, h1, h2, h3, h4, pre, blockquote) {
+  margin: 0.7em 0;
+}
+.markdown :is(h1, h2, h3, h4) {
+  color: var(--strong);
+  line-height: 1.4;
+  font-size: 16px;
+}
+.markdown h1 {
+  font-size: 19px;
+}
+.markdown :is(ol, ul) {
+  padding-left: 20px;
+}
+.markdown blockquote {
+  border-left: 2px solid var(--gold);
+  padding-left: 10px;
+  color: var(--soft);
+}
+.markdown code {
+  font: 13px/1.6 var(--mono);
+  color: var(--code);
+  background: var(--panel);
+  padding: 1px 3px;
+}
+.markdown pre {
+  overflow: auto;
+  background: var(--panel);
+  padding: 9px;
+  margin-top: 0;
+}
+.markdown pre code {
+  padding: 0;
+}
+.markdown button {
+  display: inline;
+  white-space: normal;
+  color: var(--link);
+  padding: 0;
+  height: auto;
+  min-width: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-align: left;
+}
+.markdown .snippetBar {
+  font-size: 12px;
+  background: var(--raised);
+  padding: 4px 9px;
+  justify-content: space-between;
+  color: var(--soft);
+  border-radius: 4px 4px 0 0;
+}
+@container (max-width: 480px) {
+  .workshop .caseForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workshop summary small {
+    display: none;
+  }
+  .workshop .compare {
+    font-size: 12px;
+  }
+  .workshop .traceControls {
+    gap: 5px;
+  }
+  .workshop .caseDetail {
+    padding-inline: 8px;
+  }
+}
+
+/* Three views share the same right-hand divider. */
+.paneTools {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+  height: 100%;
+}
+.paneTools button {
+  width: 34px;
+  color: var(--soft);
+}
+#sidePane {
+  container: side / size;
+  position: relative;
+}
+.sideHeader {
+  justify-content: space-between;
+}
+.sideHeader h2 {
+  font: 600 13px system-ui;
+  gap: 8px;
+  padding: 0 8px;
+  color: var(--strong);
+  height: 100%;
+  box-shadow: inset 0 2px var(--gold);
+  background: var(--base);
+}
+.sideHeader h2 svg {
+  color: var(--gold);
+}
+.sideBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.sideBody .scroll {
+  flex: 1;
+}
+.sideBody .fileLabel {
+  margin: 0;
+  color: var(--soft);
+}
+.sideBody .versions {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 14px 0;
+  gap: 9px;
+}
+.sideBody .capture {
+  gap: 6px;
+}
+.sideBody .capture input {
+  min-width: min(100%, 140px);
+  padding: 6px 8px;
+}
+.sideBody .capture button {
+  padding: 0 9px;
+  margin-left: auto;
+}
+.sideBody .diff {
+  min-height: 52px;
+  margin-inline: -5px;
+}
+.sideBody .diff span {
+  margin-right: 0.9ch;
+  width: 3ch;
+}
+.sideBody .diff .pad {
+  padding: 6px 12px;
+  margin: 0;
+}
+.sideBody .traceBar {
+  padding: 12px 14px 6px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.sideBody .traceBar select {
+  flex: 1;
+  height: 33px;
+}
+.sideBody .traceBar .toolRow {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.sideBody .traceBar button {
+  height: 32px;
+  padding: 0 9px;
+}
+.sideBody .tracePosition {
+  color: var(--muted);
+  font: 12px var(--mono);
+}
+.sideBody .tracePosition button {
+  font: inherit;
+  height: 24px;
+  padding: 0 2px;
+  color: var(--accent-text);
+}
+.sideBody .traceBody pre {
+  white-space: pre-wrap;
+}
+.sideBody details {
+  margin-top: 12px;
+}
+.sideBody summary {
+  background: none;
+  color: var(--soft);
+  padding: 6px 0;
+}
+.sideBody .object small {
+  margin-left: 5px;
+}
+.sideBody .object {
+  display: flow-root;
+}
+#editor .CodeMirror .traceLine {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 var(--gold);
+}
+@container side (width < 300px) {
+  .sideBody .pad,
+  .sideBody .traceBar {
+    padding-inline: 9px;
+  }
+  .sideBody .tracePosition {
+    font-size: 11px;
+  }
+  .sideBody .traceBar button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .sideBody .capture input {
+    min-width: 0;
+  }
+  .sideBody .object {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+}
+@container source (max-width: 650px) {
+  .paneTools button {
+    width: 29px;
+    min-width: 27px;
+    padding: 0;
+  }
+  #source #tabs .tab {
+    padding-inline: 4px;
+  }
+  #source #tabs .tab .close {
+    margin-right: 0;
+    margin-left: 0;
+  }
+}
+/* Keep source and reference tabs reachable when the side panes are open.
+   CORE supplies a scrollable strip and an overflow picker for additional tabs. */
+@container source (max-width: 550px) {
+  #workspace #source .toolbar:has(#moreTabs) {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding: 0 4px 4px;
+  }
+  #source .fileBar:has(#moreTabs) {
+    display: contents;
+  }
+  #source #tabs:has(#moreTabs) {
+    order: -1;
+    flex: 0 0 100%;
+    height: 36px;
+  }
+  #source .toolbar:has(#moreTabs) .paneTools {
+    height: auto;
+    align-self: stretch;
+  }
+  #source .toolbar:has(#moreTabs) #languages {
+    margin-left: auto;
+  }
+}
+@container source (max-width: 360px) {
+  #languageChoice > span {
+    max-width: 32px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #source #languageChoice svg {
+    display: none;
+  }
+  #source .paneTools button {
+    min-width: 23px;
+    width: 23px;
+  }
+}
+
+/* Tests share the console tab strip, leaving the active editor mounted. */
+#io .console:has(#tests:not([hidden])) :is(.bar > .actions, #metrics) {
+  display: none;
+}
+#io #tests {
+  font:
+    13px/1.45 system-ui,
+    sans-serif;
+  white-space: normal;
+  padding: 0;
+  color: var(--text);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#tests .testBody {
+  padding: 0 10px 6px;
+}
+#tests .testControls {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px 0;
+  gap: 6px;
+  background: var(--console);
+}
+#tests .testControls button {
+  height: 27px;
+  font-size: 12px;
+  padding: 0 8px;
+}
+#tests .testControls strong {
+  font-weight: 600;
+  font-size: 13px;
+}
+#tests .testHelp {
+  font-size: 12px;
+}
+#tests .caseForm {
+  margin: 4px 0;
+  gap: 10px;
+}
+#tests .caseDetail pre {
+  white-space: pre-wrap;
+}
+#tests .caseDetail code {
+  white-space: pre-wrap;
+}
+#tests .compare code {
+  overflow-wrap: anywhere;
+}
+#tests .caseList summary {
+  line-height: 1.4;
+}
+#tests .caseList summary small {
+  float: right;
+  margin-left: 4px;
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#hideTests {
+  display: none;
+  margin-left: auto;
+}
+@container ide (max-width: 690px) {
+  #io:has(#tests:not([hidden])) #hideTests,
+  #lab #workspace #io #hideTests svg {
+    display: flex;
+  }
+  #lab #workspace #io:has(#tests:not([hidden])) .console {
+    grid-column: 1/-1;
+    grid-row: 1/-1;
+  }
+  #io:has(#tests:not([hidden])) :is(.input, #ioSplit) {
+    display: none;
+  }
+}
+.testedFile {
+  color: var(--muted);
+  font: 12px var(--mono);
+  margin-right: 4px;
+}
+@container (max-width: 395px) {
+  .testedFile {
+    display: none;
+  }
+}
+@container (max-width: 210px) {
+  #io .console .bar .actions {
+    gap: 0;
+  }
+  #lab #workspace #io .console .bar {
+    padding-inline: 3px;
+    gap: 1px;
+  }
+  #lab #workspace #io .console #consoleTabs button {
+    padding-inline: 3px;
+    flex: none;
+  }
+  #io .console .bar .actions button {
+    width: 21px;
+    min-width: 21px;
+  }
+  #io .console .bar .actions button svg {
+    width: 14px;
+  }
+}
+/* Share the heading row with the trace selector on a short stacked pane. */
+@container side (height < 370px) {
+  .sideHeader:has(+ .sideBody .traceBar) h2 span {
+    display: none;
+  }
+  .sideBody .traceSource {
+    position: absolute;
+    top: 3px;
+    left: 50px;
+    right: 44px;
+  }
+  .sideBody .traceSource :is(button, select) {
+    height: 30px;
+    font-size: 12px;
+  }
+  .sideBody .traceBar {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 10px;
+  }
+  .sideBody .traceControls {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+  .sideBody .traceControls button {
+    height: 27px;
+    padding: 0 7px;
+  }
+  .sideBody .traceControls input {
+    min-width: 24px;
+  }
+  .sideBody .tracePosition {
+    font-size: 11px;
+  }
+  .sideBody .traceBody {
+    padding: 5px 10px;
+  }
+  .workshop .objects h3 {
+    font-size: 12px;
+    margin: 0 0 3px;
+  }
+  .workshop .memoryGroup + .memoryGroup {
+    margin-top: 0;
+  }
+  .sideBody .object {
+    padding: 2px 6px;
+    margin-bottom: 3px;
+    font-size: 12px;
+  }
+  .sideBody .object code {
+    font-size: 12px;
+  }
+  .sideBody .object > div {
+    display: inline-block;
+    min-width: 6ch;
+    margin-right: 8px;
+  }
+  .sideBody .object > div small {
+    display: none;
+  }
+  .sideBody .object > small {
+    font-size: 11px;
+  }
+}
+@container side (height < 370px) and (width < 480px) {
+  .sideBody .tracePosition span,
+  .sideBody .object > small {
+    display: none;
+  }
+}
+@container side (height < 370px) and (width >= 480px) {
+  .sideBody .objects {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+}

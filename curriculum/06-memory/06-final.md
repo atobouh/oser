@@ -16,11 +16,11 @@ Map pages 1 through 3 and leave page 4 unmapped. Access to page 4 must fail with
 
 ## Concepts to learn
 
-1. **Page table lookup and access validation**
+1. **Page table lookup and access validation** <!-- use page-table-lookup-and-access-validation | paging -->
 
    The offset survives translation. A missing leaf and a write to a read-only page need different outcomes.\
    **Book** — *CS:APP* · §§9.6.2–9.6.4, p. 817\
-   **Also** — [OSTEP — Address translation](https://pages.cs.wisc.edu/~remzi/OSTEP/vm-mechanism.pdf), [OSTEP — Smaller page tables](https://pages.cs.wisc.edu/~remzi/OSTEP/vm-smalltables.pdf)
+   **Also** — [OSTEP — Address translation][@addr], [OSTEP — Smaller page tables][@pages-vm-smalltables]
 
    <details><summary>Review questions</summary>
    <details><summary>What should happen before paging in a missing translation?</summary>Check that the address and requested access are valid.</details>
@@ -29,11 +29,11 @@ Map pages 1 through 3 and leave page 4 unmapped. Access to page 4 must fail with
    <p><strong>Common misconception</strong> “Every absent page deserves a new frame.”</p>
    </details>
 
-2. **TLB consistency after eviction**
+2. **TLB consistency after eviction** <!-- use tlb-consistency-after-eviction | tlb -->
 
    Reusing a physical frame requires invalidating stale translations that could still reach its old contents.\
-   **Books** — [*OSTEP* · §19.5](https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf#page=9) · [*xv6* · §3.2, p. 34](https://pdos.csail.mit.edu/6.828/2025/xv6/book-riscv-rev5.pdf#page=34)\
-   **Also** — [Linux · TLB invalidation](https://docs.kernel.org/core-api/cachetlb.html)
+   **Books** — [*OSTEP* · §19.5][@tlb#page=9] · [*xv6* · §3.2, p. 34][@pdos-book-riscv-rev5#page=34]\
+   **Also** — [Linux · TLB invalidation][@docs-cachetlb]
 
    <details><summary>Review questions</summary>
    <details><summary>A frame is reassigned. What must be retired?</summary>The evicted page's translation in tables and caches.</details>
@@ -42,11 +42,11 @@ Map pages 1 through 3 and leave page 4 unmapped. Access to page 4 must fail with
    <p><strong>Common misconception</strong> “A new frame owner automatically cancels old TLB hits.”</p>
    </details>
 
-3. **Demand paging and page faults**
+3. **Demand paging and page faults** <!-- use demand-paging-and-page-faults | fault -->
 
    A valid address can require a frame before it becomes accessible. Keep protection checks separate from residency.\
-   **Books** — [*xv6* · §5.4, p. 53](https://pdos.csail.mit.edu/6.828/2025/xv6/book-riscv-rev5.pdf#page=53) · [*OSTEP* · §§21.2–21.5](https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf#page=3)\
-   **Also** — [getrusage(2)](https://man7.org/linux/man-pages/man2/getrusage.2.html)
+   **Books** — [*xv6* · §5.4, p. 53][@pdos-book-riscv-rev5#page=53] · [*OSTEP* · §§21.2–21.5][@pagefault#page=3]\
+   **Also** — [getrusage(2)][@man7-getrusage-2]
 
    <details><summary>Review questions</summary>
    <details><summary>When does demand paging load a valid nonresident page?</summary>On an access requiring it.</details>
@@ -55,11 +55,11 @@ Map pages 1 through 3 and leave page 4 unmapped. Access to page 4 must fail with
    <p><strong>Common misconception</strong> “A translation cache miss always implies a page fault.”</p>
    </details>
 
-4. **Dirty page writeback and recovery**
+4. **Dirty page writeback and recovery** <!-- use dirty-page-writeback-and-recovery | replacement -->
 
    A write marks a page dirty, meaning its contents differ from the saved copy. Save dirty data before reusing its frame. A clean page can be dropped and read again from its original source.\
-   **Book** — [*OSTEP* · §22.3](https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf#page=4) · [§§22.8–22.9](https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf#page=12)\
-   **Also** — [OSTEP · vm-beyondphys-policy](https://github.com/remzi-arpacidusseau/ostep-homework)
+   **Book** — [*OSTEP* · §22.3][@policy#page=4] · [§§22.8–22.9][@policy#page=12]\
+   **Also** — [OSTEP · vm-beyondphys-policy][@github-ostep-homework]
 
    <details><summary>Review questions</summary>
    <details><summary>What must happen before reusing a dirty victim with no current backing copy?</summary>Preserve the modified data in backing storage.</details>
@@ -69,3 +69,19 @@ Map pages 1 through 3 and leave page 4 unmapped. Access to page 4 must fail with
    </details>
 
 **Scope** — One process, with an array acting as disk. Use the distinction between a first access and a forbidden access from [the copy-on-write experiment](06d.md). The simulator need not create child processes.
+
+**Boundary check** — Write to a permitted page, force eviction, then read it again. Check the stored value and frame translation. Attempt a forbidden write separately and verify it leaves the data unchanged.
+
+<!-- Generated source links · npm run knowledge:sync -->
+
+[@addr]: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-mechanism.pdf
+[@pages-vm-smalltables]: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-smalltables.pdf
+[@tlb#page=9]: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf#page=9
+[@pdos-book-riscv-rev5#page=34]: https://pdos.csail.mit.edu/6.828/2025/xv6/book-riscv-rev5.pdf#page=34
+[@docs-cachetlb]: https://docs.kernel.org/core-api/cachetlb.html
+[@pdos-book-riscv-rev5#page=53]: https://pdos.csail.mit.edu/6.828/2025/xv6/book-riscv-rev5.pdf#page=53
+[@pagefault#page=3]: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf#page=3
+[@man7-getrusage-2]: https://man7.org/linux/man-pages/man2/getrusage.2.html
+[@policy#page=4]: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf#page=4
+[@policy#page=12]: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf#page=12
+[@github-ostep-homework]: https://github.com/remzi-arpacidusseau/ostep-homework

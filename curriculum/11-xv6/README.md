@@ -7,6 +7,8 @@
 
 xv6 is a small teaching operating system. Change its kernel to report when processes are ready to run, actually running or asleep waiting for an event.
 
+**Before you start** — Use a disposable xv6 image and save an unmodified boot log. Trace one user call through a trap and identify which process owns its return value before adding counters.
+
 **First pass** — Make one real system call and trace a context switch before attempting a Linux driver.
 
 1. [Trace xv6 boot and shell startup in QEMU](11a.md)
@@ -18,4 +20,8 @@ xv6 is a small teaching operating system. Change its kernel to report when proce
 
 **[Final project · Monitor process dispatches and sleeps under two xv6 schedulers](11-final.md)**
 
-**Read and investigate** — Stop at a context switch in the [xv6 scheduler](https://github.com/mit-pdos/xv6-riscv/blob/riscv/kernel/proc.c). Use the process state and saved registers to explain why a pipe reader is asleep. Compare the scheduling decision with [round-robin scheduling](../10-scheduler/10a.md) before changing policy.
+**Read and investigate** — Stop at a context switch in the [xv6 scheduler][@github-proc-c]. Use the process state and saved registers to explain why a pipe reader is asleep. Compare the scheduling decision with [round-robin scheduling](../10-scheduler/10a.md) before changing policy.
+
+<!-- Generated source links · npm run knowledge:sync -->
+
+[@github-proc-c]: https://github.com/mit-pdos/xv6-riscv/blob/riscv/kernel/proc.c
