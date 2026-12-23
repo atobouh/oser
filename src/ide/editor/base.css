@@ -2677,49 +2677,31 @@ a.referenceLink:after {
 #io [role="tablist"] button[aria-selected="true"] svg {
   color: var(--gold);
 }
-/* Size each status column from its longest message, independent of the live text. */
+/* Fit each tab to its current status, leaving room for the other controls. */
 #io #consoleTabs button {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, max-content);
-  justify-content: start;
+  height: 27px;
+  padding-inline: 7px;
+  gap: 6px;
   line-height: 16px;
-  flex: 0 1 auto;
-  min-width: 0;
 }
-#consoleTabs svg {
-  grid-area: 1/1;
+@container (width > 475px) {
+  #io #consoleTabs button:has(.consoleStatus) {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
 }
-#consoleTabs .tabLabel {
-  grid-area: 1/2;
-}
-#consoleTabs {
-  --status-gap: 5px;
-}
-#consoleTabs button::after,
 .consoleStatus {
-  grid-area: 1/3;
   font-size: 11px;
   font-weight: 500;
-}
-#consoleTabs button::after {
-  visibility: hidden;
-  padding-left: calc(6px + var(--status-gap));
-}
-#buildTab::after {
-  content: "LLVM code generation…";
-}
-#outputTab::after {
-  content: "Waiting for input";
-}
-.consoleStatus {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--status-gap);
-  contain: inline-size;
   min-width: 0;
   overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--muted);
+}
+.consoleStatus:before {
+  display: inline-block;
+  vertical-align: 1px;
+  margin-inline-end: 4px;
 }
 footer,
 #inputHint {
@@ -2753,43 +2735,23 @@ footer,
 .consoleStatus[data-kind="warning"] {
   color: var(--warning);
 }
-/* The console can be narrow even on a wide screen after resizing a pane.
-   Reserve grid columns for status messages only when they are visible. */
+/* The console can be narrow even on a wide screen after resizing a pane. */
 @container (max-width: 580px) {
   #io .console .bar {
     padding-inline: 6px;
     gap: 2px;
   }
   #io #consoleTabs button {
-    padding-inline: 7px;
     font-size: 12px;
     gap: 5px;
   }
 }
 @container (475px < width <= 580px) {
-  #io #consoleTabs button {
-    grid-template-columns: auto minmax(0, max-content);
-  }
   #consoleTabs svg {
     display: none;
   }
-  #consoleTabs .tabLabel {
-    grid-area: 1/1;
-  }
-  #consoleTabs button::after,
-  .consoleStatus {
-    grid-area: 1/2;
-  }
 }
 @container (max-width: 475px) {
-  #io #consoleTabs button {
-    display: flex;
-    flex: none;
-    justify-content: center;
-  }
-  #consoleTabs button::after {
-    content: none;
-  }
   /* Keep live updates available to assistive technology. */
   #consoleTabs .consoleStatus {
     position: absolute;
