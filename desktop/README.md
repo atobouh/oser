@@ -1,34 +1,44 @@
-# OSER desktop prototype
+# OSER desktop
 
-A design prototype for an offline desktop edition of OSER. There is no editor in the app yet, and progress is sample data.
-
-It opens on the city, the direction being developed. It takes its map from Mini Motorways and its panel from Linear. Each project is a district, each exercise a building, and a finished district opens the road to the next. "Mark as passed" stands in for real test results. The city has no "watch it run" screen yet.
-
-Four earlier looks are kept for comparison, each with a progress screen and a "watch it run" screen.
+An offline app for learning the Foundation track of OSER: read a lesson, write C or C++, guess what it prints, run it on your own machine, step through it when you're wrong, and review what you learned.
 
 ```sh
 npm install
 npm start
 ```
 
-The first start needs internet to fetch Electron. After that the app runs offline and blocks network requests.
+You need Node, and a C and C++ compiler (`cc`, `c++`). Step-through also needs `python3` and `lldb`. On a Mac, `xcode-select --install` provides these. It has been run on Linux only. The first `npm install` needs internet. After that the app works offline.
+
+## What's in it
+
+- **74 lessons** from the curriculum, built into the app.
+- **Editor** that saves as you type. "Show file" opens the folder, so you can use your own editor or a terminal too.
+- **Run** compiles and runs your program. Write a guess first and it shows where you were wrong.
+- **Check** runs test cases. The Unix exercises use the Workshop's built-in cases. The other 65 exercises have none, so you add your own or mark them complete.
+- **Step through** shows each line, the variables and the output (C only; not programs that call `fork` or `pthread_create`).
+- **Review** asks the lesson's own questions again after 1, 3, 7, 16 and 35 days.
 
 | Key | Does |
 | --- | --- |
-| 1 to 5 | City, Stickers, Island, Dusk, X-ray |
+| ⌘K or Ctrl+K | Find an exercise or concept |
+| ⌘↵ or Ctrl+Enter | Run, or show a review answer |
+| ⇧⌘↵ or Shift+Ctrl+Enter | Check |
+| ← and → | Step through a recording |
+| 1 and 2 | In review: missed it, got it |
 
-In the city:
+Your code and progress are plain files in the app's data folder. Your programs run with your own permissions, as they would from a terminal. A run is stopped after 5 seconds.
 
-| Key | Does |
-| --- | --- |
-| ⌘K, Ctrl+K or / | Search all exercises |
-| ← and → | Previous or next district |
-| ↑ ↓ or K J | Previous or next exercise |
-| G | Go to the current exercise |
-| Enter | Mark it as passed |
-| Esc | Zoom back out |
+Each exercise is a single source file. Exercises that need several files, a Makefile or Git are read here and built in a terminal.
 
-In the other looks, → and ← step through a run or change sample progress, Space plays a run, and Esc closes a sticker page.
+`npm test` checks the lessons, the runner, saving and the review schedule.
+
+Lessons are from the OSER curriculum by Gabriel Sampson and contributors, CC BY 4.0.
+
+## Earlier visual prototypes
+
+`npm run looks` opens the looks tried before this app. They use sample progress. Keys 1 to 5 switch between City, Stickers, Island, Dusk and X-ray.
+
+The rest of this page is about the tracer, which both use.
 
 ## How "watch it run" works
 
@@ -39,6 +49,8 @@ python3 tracer/tracer.py tracer/examples/say.c -o tracer/examples/say.json -- a 
 ```
 
 It needs a C compiler and `lldb` with Python support. It has been run on Linux only.
+
+In the prototypes:
 
 | Look | Works on |
 | --- | --- |
@@ -52,6 +64,3 @@ Limits:
 - One process and one thread. It refuses programs that call `fork` or `pthread_create`, so most of the shell, broker and search projects are not covered.
 - Recording stops after 1500 steps.
 - The three recorded programs in `tracer/examples` were written for this demo.
-- The app does not run the tracer itself yet.
-
-Built from the OSER curriculum by Gabriel Sampson and contributors, CC BY 4.0.
