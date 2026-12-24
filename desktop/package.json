@@ -7,7 +7,8 @@
     "build": "node build.mjs",
     "start": "npm run build && electron .",
     "looks": "npm run build && electron . --looks",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "dist": "node package.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
@@ -26,6 +27,7 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@electron/packager": "^20.3.1",
     "@fontsource-variable/fredoka": "^5.3.1",
     "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource/patrick-hand": "^5.3.1",

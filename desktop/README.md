@@ -9,6 +9,12 @@ npm start
 
 You need Node, and a C and C++ compiler (`cc`, `c++`). Step-through also needs `python3` and `lldb`. On a Mac, `xcode-select --install` provides these. It has been run on Linux only. The first `npm install` needs internet. After that the app works offline.
 
+## Download
+
+Built apps are on the repository's Releases page. They are not signed by Apple, so on a Mac the first launch needs **System Settings → Privacy & Security → Open Anyway**. Compiling needs the Command Line Tools (`xcode-select --install`).
+
+To build the downloads yourself: `npm run dist` writes them to `release/`.
+
 ## What's in it
 
 - **Light and dark**, or follow the system, from the switch at the bottom of the sidebar.
