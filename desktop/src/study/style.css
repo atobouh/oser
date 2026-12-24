@@ -4,6 +4,8 @@
 @import "@fontsource-variable/jetbrains-mono";
 
 /* Warm paper and graphite with one brass accent. No pure white, no pure black, no blue. */
+:root[data-appearance="light"] { color-scheme: light; }
+:root[data-appearance="dark"] { color-scheme: dark; }
 :root {
   color-scheme: light dark;
   interpolate-size: allow-keywords;
@@ -87,8 +89,7 @@ details[open]::details-content { height: auto; }
 
 /* Side rail */
 #rail { display: flex; flex-direction: column; min-height: 0; background: var(--rail); border-right: 1px solid var(--line); padding: 16px 10px 10px; user-select: none; }
-body.mac #rail { padding-top: 42px; -webkit-app-region: drag; }
-body.mac #rail button, body.mac #rail summary { -webkit-app-region: no-drag; }
+body.mac #rail { padding-top: 42px; }
 .brand { padding: 0 10px 16px; font: 600 20px var(--serif); letter-spacing: .03em; display: flex; align-items: baseline; gap: 9px; }
 .brand small { font: 11.5px var(--sans); letter-spacing: 0; color: var(--muted); }
 #rail nav button, .tree button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; height: 30px; padding: 0 10px; border-radius: 7px; color: var(--soft); }
@@ -268,4 +269,5 @@ pre em { color: var(--muted); }
 #palette li.on, #palette li:hover { background: var(--hover); }
 #palette small { color: var(--muted); white-space: nowrap; }
 
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after, details::details-content { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { details::details-content { transition: none !important; } }

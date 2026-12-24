@@ -23,7 +23,8 @@ await build({ entryPoints: ["src/style.css"], bundle: true, minify: true, loader
 cpSync("src/index.html", "dist/index.html");
 
 // The learning app.
+mkdirSync("dist/app", { recursive: true });
 writeFileSync("src/study/lessons.json", JSON.stringify(lessons()) + "\n");
-await build({ entryPoints: ["src/study/app.js"], bundle: true, minify: true, format: "iife", outfile: "dist/study.js" });
-await build({ entryPoints: ["src/study/style.css"], bundle: true, minify: true, loader: { ".woff2": "dataurl", ".woff": "empty" }, outfile: "dist/study.css" });
-cpSync("src/study.html", "dist/study.html");
+await build({ entryPoints: ["src/study/app.js"], bundle: true, minify: true, format: "iife", outfile: "dist/app/study.js" });
+await build({ entryPoints: ["src/study/style.css"], bundle: true, minify: true, loader: { ".woff2": "dataurl", ".woff": "empty" }, outfile: "dist/app/study.css" });
+cpSync("src/study.html", "dist/app/index.html");

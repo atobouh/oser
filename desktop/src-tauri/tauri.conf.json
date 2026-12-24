@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "OSER",
+  "version": "0.2.0",
+  "identifier": "org.oser.learn",
+  "build": {
+    "frontendDist": "../dist/app",
+    "beforeBuildCommand": "node build.mjs",
+    "beforeDevCommand": "node build.mjs"
+  },
+  "app": { "windows": [], "security": { "csp": null } },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "app", "dmg"],
+    "category": "Education",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.png"],
+    "resources": {
+      "../tracer/tracer.py": "tracer/tracer.py",
+      "../tracer/runtime.c": "tracer/runtime.c",
+      "../tracer/hooks.h": "tracer/hooks.h",
+      "../../LICENSE": "LICENSE",
+      "../../LICENSES/CC-BY-4.0.txt": "LICENSE-lessons.txt"
+    },
+    "macOS": { "signingIdentity": "-", "minimumSystemVersion": "13.0" },
+    "linux": { "deb": { "depends": ["gcc", "libc6-dev"], "recommends": ["g++", "lldb", "python3"] } }
+  }
+}

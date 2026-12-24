@@ -5,9 +5,9 @@ import { suite, verdict } from "../../../src/ide/workshop/cases.js";
 import { parseArgs } from "../../../src/ide/editor/arguments.ts";
 import { createEditor } from "./editor.js";
 import { today, addDays, addCards, due, grade } from "./review.js";
+import { api } from "./bridge.js";
 import { mac, KEY, icon, scrubber, setScrub, dragScrub } from "./ui.js";
 
-const api = window.oser;
 const ALL = LESSONS.flatMap((p) => p.exercises.map((e, k) => ({ ...e, project: p, k, short: EXERCISES[p.id][k].name })));
 const byId = Object.fromEntries(ALL.map((e) => [e.id, e]));
 const SESSION = 12;
@@ -44,7 +44,7 @@ function studied() {
 function rail() {
   const here = route.view === "exercise" ? byId[route.id] : nextExercise();
   const count = dueNow().length;
-  $("#rail").innerHTML = `<div class="brand">OSER<small>Foundation</small></div>
+  $("#rail").innerHTML = `<div class="brand" data-tauri-drag-region>OSER<small>Foundation</small></div>
     <nav><button data-go="today" class="${route.view === "today" ? "on" : ""}">${icon("today")}Today</button>
       <button data-go="review" class="${route.view === "review" ? "on" : ""}">${icon("review")}Review${count ? `<span>${count}</span>` : ""}</button>
       <button data-search>${icon("search")}Search<kbd>${KEY.find}</kbd></button></nav>
@@ -503,6 +503,7 @@ addEventListener("click", (e) => {
   } else if (e.target.closest("[data-theme]")) {
     data.theme = e.target.closest("[data-theme]").dataset.theme;
     save();
+    applyTheme();
     api.setTheme(data.theme);
     $(".themes").querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", b.dataset.theme === data.theme));
   } else if (open) go({ view: "exercise", id: open.dataset.open });
@@ -520,9 +521,21 @@ addEventListener("keydown", (e) => {
 addEventListener("blur", () => flush());
 addEventListener("pagehide", () => flush());
 
+// Reading links open in the system browser.
+document.addEventListener("click", (e) => {
+  const link = e.target.closest("a[href]");
+  if (!link) return;
+  e.preventDefault();
+  api.openLink(link.href);
+});
+// A choice made here wins over the system's light or dark.
+const applyTheme = () => (document.documentElement.dataset.appearance = data.theme ?? "system");
+
 document.body.classList.toggle("mac", mac);
 api.load().then(async (loaded) => {
   data = loaded;
+  applyTheme();
   await go({ view: "today" });
   window.ready = true;
+  api.ready();
 });

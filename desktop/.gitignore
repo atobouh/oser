@@ -3,4 +3,3 @@ dist/
 src/titles.json
 src/study/lessons.json
 __pycache__/
-release/

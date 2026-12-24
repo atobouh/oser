@@ -2,18 +2,21 @@
 
 An offline app for learning the Foundation track of OSER: read a lesson, write C or C++, guess what it prints, run it on your own machine, step through it when you're wrong, and review what you learned.
 
+It is a [Tauri](https://tauri.app) app: the screens are plain JavaScript drawn by your system's own web engine, and a small Rust program compiles, runs and saves your code.
+
+## Download
+
+- **Mac** (Apple silicon and Intel, one file): open the latest run of the **Build desktop app** workflow under the repository's Actions tab and download `OSER-mac`. It isn't signed by Apple, so on first launch use **System Settings → Privacy & Security → Open Anyway**. Then run `xcode-select --install` for the compiler and debugger. It needs macOS 13 or later with an up-to-date Safari.
+- **Debian or Ubuntu:** `npm run dist` writes a `.deb` to `src-tauri/target/release/bundle/deb/`.
+
+## Build it yourself
+
 ```sh
 npm install
 npm start
 ```
 
-You need Node, and a C and C++ compiler (`cc`, `c++`). Step-through also needs `python3` and `lldb`. On a Mac, `xcode-select --install` provides these. It has been run on Linux only. The first `npm install` needs internet. After that the app works offline.
-
-## Download
-
-Built apps are on the repository's Releases page. They are not signed by Apple, so on a Mac the first launch needs **System Settings → Privacy & Security → Open Anyway**. Compiling needs the Command Line Tools (`xcode-select --install`).
-
-To build the downloads yourself: `npm run dist` writes them to `release/`.
+You need Node, [Rust](https://rustup.rs), and a C and C++ compiler. On a Mac, `xcode-select --install` provides the compiler, `python3` and `lldb`. On Ubuntu, also install `libwebkit2gtk-4.1-dev librsvg2-dev build-essential`, plus `python3` and `lldb` for step-through. The first build needs internet. After that the app works offline.
 
 ## What's in it
 
@@ -37,13 +40,13 @@ Your code and progress are plain files in the app's data folder. Your programs r
 
 Each exercise is a single source file. Exercises that need several files, a Makefile or Git are read here and built in a terminal.
 
-`npm test` checks the lessons, the runner, saving and the review schedule.
+`npm test` checks the lessons and the review schedule, then the Rust runner and saving.
 
 Lessons are from the OSER curriculum by Gabriel Sampson and contributors, CC BY 4.0.
 
 ## Earlier visual prototypes
 
-`npm run looks` opens the looks tried before this app. They use sample progress. Keys 1 to 5 switch between City, Stickers, Island, Dusk and X-ray.
+`npm run looks` builds the looks tried before this app; open `dist/index.html` in a browser. They use sample progress. Keys 1 to 5 switch between City, Stickers, Island, Dusk and X-ray.
 
 The rest of this page is about the tracer, which both use.
 
