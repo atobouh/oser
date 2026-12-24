@@ -92,3 +92,5 @@ main { height: 100%; position: relative; }
 .switch a.on { background: #fff; color: #11131f; }
 .switch i { width: 1px; height: 16px; margin: 0 6px; background: rgb(255 255 255 / .25); }
 body.still .switch { display: none; }
+body.still *, body.still *::before { animation: none !important; transition: none !important; }
+body.still .confetti { display: none; }

@@ -1,67 +1,181 @@
-body[data-view="stickers"] #view { position: absolute; inset: 0; font-family: "Fredoka Variable", sans-serif; color: #1c1a2b; background: #2f6bff; overflow: hidden; }
-body[data-view="stickers"][data-screen="home"] #view { background: radial-gradient(rgb(255 255 255 / .16) 2px, transparent 2.5px) 0 0 / 26px 26px, #2f6bff; }
-.book { position: absolute; inset: 30px 46px 52px; display: grid; grid-template-columns: 1fr 1fr; box-shadow: 0 30px 50px -10px rgb(8 20 80 / .5); border-radius: 26px; }
-.page { background: #fdfcf8; padding: 30px 38px; display: flex; flex-direction: column; }
-.page:first-child { border-radius: 26px 4px 4px 26px; } .page:nth-child(2) { border-radius: 4px 26px 26px 4px; }
-.spine { position: absolute; left: 50%; top: 0; bottom: 0; width: 60px; margin-left: -30px; background: linear-gradient(90deg, transparent, rgb(60 40 20 / .16), transparent); pointer-events: none; }
-.page h1 { font-size: 46px; font-weight: 700; line-height: .98; letter-spacing: -.015em; }
-.page header p { margin-top: 10px; font: 24px "Patrick Hand", cursive; color: #6a6680; }
+body[data-view="stickers"] #view { position: absolute; inset: 0; overflow: hidden; font-family: "Fredoka Variable", sans-serif; color: #1c1a2b; background: radial-gradient(rgb(255 255 255 / .16) 2px, transparent 2.5px) 0 0 / 26px 26px, #2f6bff; }
+
+/* Die-cut stickers */
+.die { display: block; overflow: visible; }
+.die .ink, .die .rim, .die .foil { stroke: #1c1a2b; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.die .rim, .die .rim * { fill: #fff; stroke: #fff; stroke-width: 20; opacity: 1; }
+.die .rim .x { display: none; }
+.die .rim { filter: drop-shadow(0 4px 4px rgb(30 20 60 / .3)); }
+.die.gold .rim, .die.gold .rim * { stroke-width: 24; }
+.die.gold .foil, .die.gold .foil * { fill: url(#foil); stroke: url(#foil); stroke-width: 15; opacity: 1; }
+.die.gold .foil .x { display: none; }
+.die text { font: 600 15px "Fredoka Variable"; text-anchor: middle; fill: #1c1a2b; stroke: none; }
+.die.empty .ink { display: none; }
+.die.empty .rim .eye { display: none; }
+.die text.hint { fill: #a39d8c; }
+.die.empty .rim, .die.next .rim { filter: none; }
+.die.empty .rim, .die.empty .rim * { fill: #eeeadf; stroke: #c6c0b0; stroke-width: 3; stroke-dasharray: 7 7; }
+.die.empty .rim { opacity: .9; }
+.die.next .rim, .die.next .rim * { fill: #fff3b8; stroke: #e0a800; stroke-width: 4; stroke-dasharray: 9 8; }
+.die.next .ink { opacity: .38; }
+
+/* The book */
+.book { position: absolute; inset: 28px 40px 56px; display: grid; grid-template-columns: 1fr 1fr; border-radius: 28px; box-shadow: 0 34px 50px -12px rgb(8 20 80 / .55), 0 0 0 10px #1c2f8f; perspective: 2200px; }
+.book .page { background: #fdfbf4; padding: 28px 36px; display: flex; flex-direction: column; min-height: 0; }
+.book .left { border-radius: 24px 4px 4px 24px; }
+.book .right { border-radius: 4px 24px 24px 4px; transform-origin: left center; }
+.book.turn .right { animation: turn .5s cubic-bezier(.3, .7, .3, 1); }
+@keyframes turn { from { transform: rotateY(-78deg); filter: brightness(.82); } to { transform: none; filter: none; } }
+.spine { position: absolute; left: 50%; top: 0; bottom: 0; width: 70px; margin-left: -35px; background: linear-gradient(90deg, transparent, rgb(60 40 20 / .17), transparent); pointer-events: none; }
+
+.page header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.page h1 { font-size: 44px; font-weight: 700; line-height: .98; letter-spacing: -.015em; }
+.page header p { margin-top: 12px; font: 25px "Patrick Hand", cursive; color: #6a6680; }
+.note { position: relative; width: 262px; flex: none; margin: 4px -8px 0 0; padding: 18px 20px 16px; background: #ffe45e; transform: rotate(2.2deg); box-shadow: 0 12px 18px -10px rgb(20 10 40 / .5); }
+.note::before { content: ""; position: absolute; top: -12px; left: 50%; width: 90px; height: 26px; margin-left: -45px; background: rgb(255 255 255 / .65); transform: rotate(-4deg); box-shadow: 0 0 0 1px rgb(0 0 0 / .04); }
+.note b { font: 19px "Patrick Hand"; color: #8a6200; }
+.note p { font: 21px/1.1 "Patrick Hand"; margin: 2px 0 10px; }
+.note button, .card button { width: 100%; padding: 9px; border-radius: 99px; background: #1c1a2b; color: #fff; font-weight: 600; font-size: 16px; }
+
 .slots { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: space-around; justify-items: center; }
 .slots.six { align-content: space-between; }
-.slot { position: relative; display: flex; flex-direction: column; align-items: center; }
-.die { width: 176px; height: 176px; transform: rotate(var(--t)); overflow: visible; }
-.six .die { width: 152px; height: 152px; }
-.die g { stroke: #1c1a2b; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
-.die .rim { stroke: #fff; stroke-width: 20; fill: #fff; filter: drop-shadow(0 3px 5px rgb(30 20 60 / .35)); }
-.die .rim * { fill: #fff; stroke: #fff; }
-.slot.empty .die .ink { display: none; }
-.slot.empty .die .rim { filter: none; }
-.slot.empty .die .rim * { fill: #efebe0; stroke: #cbc5b4; stroke-width: 3; stroke-dasharray: 7 7; }
-.slot.empty .die .rim circle[r="7"], .slot.empty .die .rim circle[r="6"] { display: none; }
-.slot.now .die { filter: saturate(.95); }
-.slot figcaption { font-size: 18px; font-weight: 600; }
-.slot.empty figcaption { color: #9d98a8; }
-.slot em { position: absolute; top: -6px; right: -34px; transform: rotate(9deg); font: normal 19px "Patrick Hand"; background: #ffd93d; padding: 2px 12px; border-radius: 4px; box-shadow: 0 2px 4px rgb(0 0 0 / .2); }
-.dots { display: flex; gap: 4px; margin-top: 5px; }
-.dots i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #bdb7c6; }
-.dots i.on { background: #ff6b57; border-color: #1c1a2b; }
-.note { position: absolute; right: -16px; bottom: -22px; width: 270px; padding: 26px 22px 20px; background: #ffe45e; transform: rotate(2.5deg); box-shadow: 0 16px 24px -10px rgb(20 10 40 / .55); }
-.note::before { content: ""; position: absolute; top: -13px; left: 50%; width: 96px; height: 28px; margin-left: -48px; background: rgb(255 255 255 / .6); transform: rotate(-4deg); }
-.note b { font: 20px "Patrick Hand"; color: #8a6200; }
-.note p { font: 22px/1.15 "Patrick Hand"; margin: 4px 0 14px; }
-.note button, .sticker-go { width: 100%; padding: 10px; border-radius: 99px; background: #1c1a2b; color: #fff; font-weight: 600; font-size: 17px; }
+.slot { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0; }
+.slot .die { width: 168px; height: 168px; transform: rotate(var(--t)); transition: transform .18s cubic-bezier(.3, 1.6, .5, 1); }
+.slots.six .die { width: 156px; height: 156px; }
+.slot:hover .die, .slot:focus-visible .die { transform: translateY(-7px) rotate(calc(var(--t) * -.6)) scale(1.06); }
+.slot b { font-size: 18px; font-weight: 600; margin-top: 2px; }
+.slot.empty b { color: #9d98a8; }
+.slot .meter { width: 92px; height: 8px; margin-top: 4px; border-radius: 9px; background: #e7e3d8; overflow: hidden; }
+.slot .meter i { display: block; height: 100%; background: #ff6b57; border-radius: 9px; }
+.slot.gold .meter i { background: linear-gradient(90deg, #ffd23f, #ff8ac4, #9b7bff); }
+.slot em, .cell em { position: absolute; font: normal 18px "Patrick Hand"; background: #ffe45e; padding: 1px 11px; border-radius: 4px; box-shadow: 0 2px 4px rgb(0 0 0 / .2); white-space: nowrap; }
+.slot em { top: -4px; right: -46px; transform: rotate(9deg); }
 
-.sw-code { position: absolute; left: 26px; top: 24px; width: 486px; bottom: 210px; background: #fdfcf8; border-radius: 22px; padding: 18px 0; box-shadow: 0 10px 0 rgb(10 20 80 / .28); overflow: hidden; }
-.sw-code h2 { padding: 0 22px 12px; font-size: 26px; font-weight: 700; }
-.sw-code .code { font-size: 11.4px; line-height: 2; }
+/* A project's page */
+.project { align-items: center; text-align: center; }
+.back { align-self: flex-start; font-weight: 600; font-size: 16px; color: #6a6680; padding: 4px 8px; margin-left: -8px; }
+.hero { margin: 8px 0 4px; }
+.hero .die { width: 250px; height: 250px; transform: rotate(var(--t)); }
+.project h2 { font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: -.015em; }
+.count { font: 26px "Patrick Hand"; color: #6a6680; margin-top: 4px; }
+.card { position: relative; width: 390px; margin-top: 16px; padding: 16px 22px 18px; background: #fff; border: 3px solid #1c1a2b; border-radius: 20px; box-shadow: 0 7px 0 #1c1a2b; }
+.card b { font: 19px "Patrick Hand"; color: #c2451f; }
+.card p { font: 22px/1.15 "Patrick Hand"; margin: 2px 0 8px; }
+.runs { margin-top: auto; display: flex; gap: 10px; }
+.quiet { border: 2.5px solid #1c1a2b; border-radius: 99px; padding: 7px 16px; font-weight: 600; font-size: 15px; background: #fff; }
+.quiet:hover { background: #ffe45e; }
+.cells { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; place-items: center; }
+.cells.two { grid-template-columns: 1fr 1fr; }
+.cell { position: relative; }
+.cell .die { width: 176px; height: 176px; transform: rotate(var(--t)); transition: transform .18s cubic-bezier(.3, 1.6, .5, 1); }
+.cells.two .die { width: 206px; height: 206px; }
+.cells.four .die { width: 158px; height: 158px; }
+.cell.got:hover .die { transform: rotate(0) scale(1.09); }
+.cell em { top: -2px; right: -6px; transform: rotate(10deg); }
+.cell small { position: absolute; bottom: 2px; right: 6px; font: 15px "Patrick Hand"; background: #c9a4ff; padding: 0 8px; border-radius: 9px; }
+.cell.next .die { animation: wiggle 1.6s ease-in-out infinite; }
+@keyframes wiggle { 0%, 70%, 100% { transform: rotate(var(--t)); } 76% { transform: rotate(-7deg) scale(1.05); } 84% { transform: rotate(6deg) scale(1.05); } 92% { transform: rotate(-3deg); } }
+
+.slap, .cell.slap, .hero.slap { animation: slap .55s cubic-bezier(.4, 0, .6, 1) both; }
+.slap { position: relative; z-index: 3; }
+@keyframes slap { 0% { transform: translateY(-70px) scale(2.1) rotate(-22deg); opacity: 0; } 30% { opacity: 1; } 68% { transform: scale(.88) rotate(2deg); } 84% { transform: scale(1.07); } 100% { transform: none; } }
+.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 30; }
+.confetti i { position: absolute; top: -20px; width: 11px; height: 15px; animation: fall 1.9s cubic-bezier(.25, .4, .6, 1) both; }
+@keyframes fall { to { transform: translate(var(--drift), 900px) rotate(var(--spin)); opacity: .2; } }
+
+/* Watch it run */
+.sw-code { position: absolute; left: 22px; top: 18px; bottom: 58px; width: 490px; background: #fdfbf4; border-radius: 22px; padding: 16px 0 0; box-shadow: 0 10px 0 rgb(10 20 80 / .28); overflow: hidden; }
+.sw-code h2 { padding: 0 22px; font-size: 26px; font-weight: 700; }
+.sw-code nav { display: flex; gap: 6px; padding: 8px 18px 10px; }
+.sw-code nav button { padding: 4px 14px; border-radius: 99px; border: 2.5px solid #1c1a2b; font-weight: 600; font-size: 14px; }
+.sw-code nav button.on { background: #1c1a2b; color: #fff; }
+.sw-code .code { font-size: 11.4px; line-height: 1.85; }
 .sw-code .code li { gap: 9px; padding: 0 10px; }
 .sw-code .code i.k { color: #7a3cff; } .sw-code .code i.s { color: #0b8a4b; } .sw-code .code i.n { color: #c25e00; }
 .sw-code .code li.at { background: #ffe45e; }
-.sw-wall { position: absolute; left: 524px; right: 16px; top: 16px; height: 560px; }
-.sw-wall svg { overflow: visible; }
-.tagv path { fill: #fff; stroke: #1c1a2b; stroke-width: 3; }
-.tagv.hot path { fill: #ffe45e; }
+.sw-wall { position: absolute; left: 524px; top: 10px; width: 900px; height: 790px; }
+.sw-wall > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.tagv rect { fill: #fff; stroke: #1c1a2b; stroke-width: 3; }
+.tagv circle { fill: #fff; stroke: #1c1a2b; stroke-width: 3; }
+.tagv.hot rect { fill: #ffe45e; }
 .tagv text { font: 600 17px "Fredoka Variable"; text-anchor: middle; fill: #1c1a2b; }
-text.frame { font: 19px "Patrick Hand"; fill: #dbe6ff; }
+text.frame { font: 20px "Patrick Hand"; fill: #dbe6ff; }
 .string { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; }
 .string.hot { stroke: #ffe45e; stroke-width: 5; }
-.string.dead { stroke: #ffb3a8; stroke-dasharray: 4 9; }
-.knot { fill: #fff; }
+.string.dead { stroke: #ffb3a8; stroke-dasharray: .012 .024; }
+.string.drawn { stroke-dasharray: 1; animation: draw .45s ease-out both; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 text.gone { font: 22px "Patrick Hand"; fill: #ffd0c8; text-anchor: middle; }
 .balloon ellipse, .balloon path:not(.shine) { stroke: #1c1a2b; stroke-width: 4; stroke-linejoin: round; }
 .balloon .shine { fill: none; stroke: rgb(255 255 255 / .75); stroke-width: 8; stroke-linecap: round; }
-.balloon .name { font: 700 23px "Fredoka Variable"; text-anchor: middle; fill: #1c1a2b; }
+.balloon .name { font: 700 24px "Fredoka Variable"; text-anchor: middle; fill: #1c1a2b; }
 .balloon .field { font: 500 13px "JetBrains Mono Variable"; text-anchor: middle; fill: #1c1a2b; }
+.balloon.bob { animation: bob 3.2s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+.balloon.inflate { animation: inflate .55s cubic-bezier(.3, 1.7, .5, 1) both; }
+@keyframes inflate { from { transform: scale(.05); } to { transform: scale(1); } }
 .link { fill: none; stroke: #1c1a2b; stroke-width: 5; stroke-linecap: round; }
 .link.dead { stroke: #ffb3a8; stroke-dasharray: 5 10; }
 .pop path { fill: #ffe45e; stroke: #1c1a2b; stroke-width: 4; stroke-linejoin: round; }
-.pop text { font: 700 24px "Fredoka Variable"; text-anchor: middle; fill: #1c1a2b; }
-.sw-talk { position: absolute; left: 24px; bottom: 58px; display: flex; align-items: center; gap: 14px; width: 486px; }
-.sw-talk .pip { width: 120px; flex: none; }
-.bubble { position: relative; background: #fff; border: 3px solid #1c1a2b; border-radius: 22px; padding: 14px 18px; font: 23px/1.2 "Patrick Hand"; }
-.bubble::before { content: ""; position: absolute; left: -11px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: #fff; border-left: 3px solid #1c1a2b; border-bottom: 3px solid #1c1a2b; transform: rotate(45deg); }
-.receipt { position: absolute; right: 36px; bottom: 100px; width: 190px; min-height: 118px; background: #fff; padding: 12px 18px 16px; box-shadow: 0 8px 0 rgb(10 20 80 / .25); }
+.pop text { font: 700 28px "Fredoka Variable"; text-anchor: middle; fill: #1c1a2b; }
+.pop.burst { animation: burst .4s cubic-bezier(.2, 1.8, .4, 1) both; }
+@keyframes burst { from { transform: scale(.3) rotate(-30deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.cap circle { stroke: #1c1a2b; stroke-width: 4; }
+.cap circle + circle { fill: #fff; }
+.cap.hot circle + circle { fill: #ffe45e; }
+.cap .v { font: 700 40px "Fredoka Variable"; text-anchor: middle; fill: #1c1a2b; }
+text.label { font: 22px "Patrick Hand"; fill: #fff; text-anchor: middle; }
+.bump { animation: bump .45s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes bump { from { transform: scale(1.35); } to { transform: none; } }
+.wiggle { animation: tag .5s ease-out; }
+@keyframes tag { 30% { translate: 0 -8px; } 60% { translate: 0 2px; } }
+.line { fill: none; stroke: #fff; stroke-width: 4; }
+.peg rect { fill: #fff; stroke: #1c1a2b; stroke-width: 4; }
+.peg .clip { fill: #ffc44d; stroke: #1c1a2b; stroke-width: 3; }
+.peg .v { font: 700 26px "JetBrains Mono Variable"; text-anchor: middle; fill: #1c1a2b; }
+.peg text.label { font-size: 17px; fill: #6a6680; }
+.peg.cur rect { fill: #ffe45e; }
+.peg.done rect { fill: #e2f8e6; }
+.peg.skipped rect { fill: #ffd9d2; }
+.peg.skipped rect.stamp { fill: #e23d28; stroke: #fff; stroke-width: 3; }
+.peg text.stamp { font: 700 19px "Fredoka Variable"; text-anchor: middle; fill: #fff; }
+.tick { fill: #2fbf5f; stroke: #1c1a2b; stroke-width: 3; }
+.tickmark { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.tile rect { fill: #fff; stroke: #1c1a2b; stroke-width: 4; }
+.tile text { font: 700 24px "JetBrains Mono Variable"; text-anchor: middle; fill: #1c1a2b; }
+.tile.cur rect { fill: #ffe45e; }
+.tile.read rect { fill: #a9c0ff; }
+.tile.read text { fill: #4a5a99; }
+
+.actor { position: absolute; left: 0; top: 0; width: 116px; height: 100px; z-index: 2; transition: transform .45s cubic-bezier(.35, 1.25, .45, 1); }
+.actor .body svg { display: block; width: 116px; height: 97px; }
+.bubble { position: absolute; width: max-content; max-width: 270px; background: #fff; border: 3px solid #1c1a2b; border-radius: 18px; padding: 8px 15px; font: 21px/1.15 "Patrick Hand"; }
+.bubble.right { left: 122px; top: 22px; }
+.bubble.left { right: 112px; top: 22px; }
+.bubble.under { left: -6px; top: 104px; }
+.bubble.under.end { left: auto; right: 0; }
+.receipt { position: absolute; right: 24px; top: 645px; width: 196px; min-height: 124px; background: #fff; padding: 12px 18px 16px; box-shadow: 0 8px 0 rgb(10 20 80 / .25); }
 .receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 9px; background: linear-gradient(45deg, #fff 6px, transparent 0) 0 0 / 14px 9px, linear-gradient(-45deg, #fff 6px, transparent 0) 0 0 / 14px 9px; transform: scaleY(-1); }
 .receipt small { font: 17px "Patrick Hand"; color: #8b879c; }
-.receipt pre { font: 700 19px/1.35 "JetBrains Mono Variable"; }
-body[data-view="stickers"] .player { position: absolute; left: 540px; right: 26px; bottom: 22px; background: #fff; border-radius: 99px; border: 3px solid #1c1a2b; }
+.receipt pre { font: 700 19px/1.35 "JetBrains Mono Variable"; white-space: pre-wrap; }
+.receipt pre.feed { animation: feed .35s ease-out; }
+@keyframes feed { from { transform: translateY(-10px); opacity: .2; } }
+
+.prize { position: absolute; z-index: 10; left: 50%; top: 120px; width: 380px; margin-left: -190px; padding: 22px 28px 26px; text-align: center; background: #fdfbf4; border: 4px solid #1c1a2b; border-radius: 28px; box-shadow: 0 12px 0 rgb(10 20 80 / .35); }
+.prize .die { width: 190px; height: 190px; margin: 0 auto; }
+.prize h3 { font-size: 36px; font-weight: 700; margin-top: 6px; }
+.prize p { font: 21px/1.2 "Patrick Hand"; margin: 4px 0 14px; }
+.prize > button:not(.x) { width: 100%; padding: 11px; border-radius: 99px; background: #1c1a2b; color: #fff; font-weight: 600; font-size: 17px; }
+.prize .x { position: absolute; right: 14px; top: 10px; font-size: 26px; line-height: 1; }
+.prize dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: baseline; margin: 0 auto 16px; width: max-content; text-align: left; }
+.prize dt { font: 19px "Patrick Hand"; color: #6a6680; }
+.prize dd { font: 700 24px "JetBrains Mono Variable"; }
+.prize dd u { display: inline-block; width: .6em; height: .5em; margin: 0 1px; border-bottom: 4px solid #ff6b57; text-decoration: none; }
+body[data-view="stickers"] .player { position: absolute; left: 540px; right: 26px; bottom: 18px; background: #fff; border-radius: 99px; border: 3px solid #1c1a2b; }
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-view="stickers"] *, .confetti { animation: none !important; transition: none !important; }
+  .confetti { display: none; }
+}

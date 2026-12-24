@@ -1,6 +1,8 @@
 # OSER desktop prototype
 
-Four looks for an offline desktop edition of OSER, each with a progress screen and a "watch it run" screen. It is a design prototype: there is no editor in the app yet, and progress is sample data.
+Four looks for an offline desktop edition of OSER, each with a progress screen and a "watch it run" screen. The sticker book is the one being developed and opens first. It is a design prototype: there is no editor in the app yet, and progress is sample data.
+
+In the sticker book, each project opens to a page with one sticker per exercise. "Pretend I passed it" stands in for real test results. Pip moves to whatever the last line of a recorded run changed, and a run that ends with the right output offers its sticker. Only the `echo` recording has its output checked.
 
 ```sh
 npm install
@@ -11,9 +13,10 @@ The first start needs internet to fetch Electron. After that the app runs offlin
 
 | Key | Does |
 | --- | --- |
-| 1, 2, 3, 4 | Island, Stickers, Dusk, X-ray |
+| 1, 2, 3, 4 | Stickers, Island, Dusk, X-ray |
 | → and ← | Step through a run, or change sample progress |
 | Space | Play or pause a run |
+| Esc | Back to the cover of the sticker book |
 
 ## How "watch it run" works
 
@@ -29,7 +32,7 @@ It needs a C compiler and `lldb` with Python support. It has been run on Linux o
 | --- | --- |
 | X-ray | any recording |
 | Island | programs that loop over `argv` with `i` |
-| Stickers | programs that build linked structures with `malloc` |
+| Stickers | any recording; it has drawings for arguments, typed input, counters and linked `malloc` blocks |
 | Dusk | programs that read with `getchar` |
 
 Limits:
