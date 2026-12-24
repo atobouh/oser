@@ -3,8 +3,10 @@ import { islandHome, islandWatch } from "./island.js";
 import { stickerHome, stickerWatch } from "./stickers.js";
 import { duskHome, duskWatch } from "./dusk.js";
 import { xrayHome, xrayWatch } from "./xray.js";
+import { metroHome } from "./metro.js";
 
 export const STYLES = {
+  city: { label: "City", home: metroHome },
   stickers: { label: "Stickers", home: stickerHome, watch: stickerWatch },
   island: { label: "Island", home: islandHome, watch: islandWatch },
   dusk: { label: "Dusk", home: duskHome, watch: duskWatch },
@@ -12,8 +14,9 @@ export const STYLES = {
 };
 
 const params = new URLSearchParams(location.search);
-const style = STYLES[params.get("view")] ? params.get("view") : "stickers";
-const screen = params.get("screen") === "watch" ? "watch" : "home";
+const style = STYLES[params.get("view")] ? params.get("view") : "city";
+// The city has no "watch it run" screen yet.
+const screen = params.get("screen") === "watch" && STYLES[style].watch ? "watch" : "home";
 const total = PROJECTS.reduce((n, p) => n + p.n, 0);
 const done = Math.max(0, Math.min(total, Number(params.get("done") ?? 33)));
 
@@ -33,7 +36,7 @@ const nav = document.createElement("nav");
 nav.className = "switch";
 nav.innerHTML =
   Object.entries(STYLES).map(([id, s], i) => `<a href="${url({ view: id })}" class="${id === style ? "on" : ""}"><b>${i + 1}</b>${s.label}</a>`).join("") +
-  `<i></i><a href="${url({ screen: "home" })}" class="${screen === "home" ? "on" : ""}">Progress</a><a href="${url({ screen: "watch" })}" class="${screen === "watch" ? "on" : ""}">Watch it run</a>`;
+  (STYLES[style].watch ? `<i></i><a href="${url({ screen: "home" })}" class="${screen === "home" ? "on" : ""}">Progress</a><a href="${url({ screen: "watch" })}" class="${screen === "watch" ? "on" : ""}">Watch it run</a>` : "");
 document.body.append(nav);
 nav.addEventListener("pointerdown", (e) => {
   const link = e.target.closest("a");

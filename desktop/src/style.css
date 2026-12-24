@@ -6,7 +6,9 @@
 @import "@fontsource/patrick-hand";
 @import "@fontsource-variable/newsreader";
 @import "@fontsource-variable/newsreader/wght-italic.css";
+@import "@fontsource-variable/inter";
 @import "./island.css";
+@import "./metro.css";
 @import "./stickers.css";
 @import "./dusk.css";
 @import "./xray.css";

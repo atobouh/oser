@@ -1,8 +1,10 @@
 # OSER desktop prototype
 
-Four looks for an offline desktop edition of OSER, each with a progress screen and a "watch it run" screen. The sticker book is the one being developed and opens first. It is a design prototype: there is no editor in the app yet, and progress is sample data.
+A design prototype for an offline desktop edition of OSER. There is no editor in the app yet, and progress is sample data.
 
-In the sticker book, each project opens to a page with one sticker per exercise. "Pretend I passed it" stands in for real test results. Pip moves to whatever the last line of a recorded run changed, and a run that ends with the right output offers its sticker. Only the `echo` recording has its output checked.
+It opens on the city, the direction being developed. It takes its map from Mini Motorways and its panel from Linear. Each project is a district, each exercise a building, and a finished district opens the road to the next. "Mark as passed" stands in for real test results. The city has no "watch it run" screen yet.
+
+Four earlier looks are kept for comparison, each with a progress screen and a "watch it run" screen.
 
 ```sh
 npm install
@@ -13,10 +15,20 @@ The first start needs internet to fetch Electron. After that the app runs offlin
 
 | Key | Does |
 | --- | --- |
-| 1, 2, 3, 4 | Stickers, Island, Dusk, X-ray |
-| → and ← | Step through a run, or change sample progress |
-| Space | Play or pause a run |
-| Esc | Back to the cover of the sticker book |
+| 1 to 5 | City, Stickers, Island, Dusk, X-ray |
+
+In the city:
+
+| Key | Does |
+| --- | --- |
+| ⌘K, Ctrl+K or / | Search all exercises |
+| ← and → | Previous or next district |
+| ↑ ↓ or K J | Previous or next exercise |
+| G | Go to the current exercise |
+| Enter | Mark it as passed |
+| Esc | Zoom back out |
+
+In the other looks, → and ← step through a run or change sample progress, Space plays a run, and Esc closes a sticker page.
 
 ## How "watch it run" works
 
