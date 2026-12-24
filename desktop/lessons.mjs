@@ -62,7 +62,9 @@ export function parseLesson(source) {
     return { name: inline(name), text: html(explanation), reading: reading.map(inline), questions, misconception };
   });
 
-  return { title, platform, language: /C\+\+/.test(platform) ? "cpp" : "c", intro: html(intro), concepts, scope: scope ? inline(scope) : "" };
+  // The one thing to try before reading on gets its own box.
+  const opening = html(intro).replace(/<p><strong>Try first<\/strong> — ([\s\S]*?)<\/p>/, '<aside class="try"><b>Try first</b><p>$1</p></aside>');
+  return { title, platform, language: /C\+\+/.test(platform) ? "cpp" : "c", intro: opening, concepts, scope: scope ? inline(scope) : "" };
 }
 
 export function lessons() {

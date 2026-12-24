@@ -11,6 +11,7 @@ You need Node, and a C and C++ compiler (`cc`, `c++`). Step-through also needs `
 
 ## What's in it
 
+- **Light and dark**, or follow the system, from the switch at the bottom of the sidebar.
 - **74 lessons** from the curriculum, built into the app.
 - **Editor** that saves as you type. "Show file" opens the folder, so you can use your own editor or a terminal too.
 - **Run** compiles and runs your program. Write a guess first and it shows where you were wrong.

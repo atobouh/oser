@@ -1,7 +1,11 @@
-const { app, BrowserWindow, ipcMain, screen, session, shell } = require("electron");
+const { app, BrowserWindow, ipcMain, nativeTheme, screen, session, shell } = require("electron");
 const path = require("node:path");
 const runner = require("./runner.cjs");
 const makeStore = require("./store.cjs");
+
+// The window's colour before the page is drawn, so opening never flashes.
+const paper = () => (nativeTheme.shouldUseDarkColors ? "#1f1c19" : "#f1ede5");
+const theme = (name) => (nativeTheme.themeSource = ["light", "dark"].includes(name) ? name : "system");
 
 // `--looks` opens the earlier visual prototypes instead of the learning app.
 const looks = process.argv.includes("--looks");
@@ -9,6 +13,8 @@ const looks = process.argv.includes("--looks");
 function openStudy() {
   // OSER_DATA lets tests use a throwaway folder.
   const store = makeStore(process.env.OSER_DATA || app.getPath("userData"));
+  theme(store.load().theme);
+  ipcMain.handle("setTheme", (_, name) => theme(name));
   ipcMain.handle("load", () => store.load());
   ipcMain.handle("saveProgress", (_, data) => store.saveProgress(data));
   ipcMain.handle("readCode", (_, id, language) => store.readCode(id, language));
@@ -17,7 +23,7 @@ function openStudy() {
   ipcMain.handle("run", (_, source, language, cases) => runner.run(source, language, cases));
   ipcMain.handle("trace", (_, source, language, input) => runner.trace(source, language, input));
 
-  const win = new BrowserWindow({ width: 1360, height: 860, minWidth: 960, minHeight: 620, autoHideMenuBar: true, titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "default", webPreferences: { preload: path.join(__dirname, "preload.cjs") } });
+  const win = new BrowserWindow({ show: false, backgroundColor: paper(), width: 1360, height: 860, minWidth: 960, minHeight: 620, autoHideMenuBar: true, titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "default", webPreferences: { preload: path.join(__dirname, "preload.cjs") } });
   // Reading links go to the system browser; the app window never leaves its page.
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/.test(url)) shell.openExternal(url);
@@ -26,6 +32,7 @@ function openStudy() {
   win.webContents.on("will-navigate", (event, url) => {
     if (!url.startsWith("file:")) event.preventDefault();
   });
+  win.once("ready-to-show", () => win.show());
   win.loadFile(path.join(__dirname, "dist", "study.html"));
 }
 

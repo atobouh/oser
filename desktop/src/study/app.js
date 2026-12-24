@@ -5,6 +5,7 @@ import { suite, verdict } from "../../../src/ide/workshop/cases.js";
 import { parseArgs } from "../../../src/ide/editor/arguments.ts";
 import { createEditor } from "./editor.js";
 import { today, addDays, addCards, due, grade } from "./review.js";
+import { mac, KEY, icon, scrubber, setScrub, dragScrub } from "./ui.js";
 
 const api = window.oser;
 const ALL = LESSONS.flatMap((p) => p.exercises.map((e, k) => ({ ...e, project: p, k, short: EXERCISES[p.id][k].name })));
@@ -44,14 +45,15 @@ function rail() {
   const here = route.view === "exercise" ? byId[route.id] : nextExercise();
   const count = dueNow().length;
   $("#rail").innerHTML = `<div class="brand">OSER<small>Foundation</small></div>
-    <nav><button data-go="today" class="${route.view === "today" ? "on" : ""}">Today</button>
-      <button data-go="review" class="${route.view === "review" ? "on" : ""}">Review${count ? `<span>${count}</span>` : ""}</button>
-      <button data-search>Search<kbd>⌘K</kbd></button></nav>
+    <nav><button data-go="today" class="${route.view === "today" ? "on" : ""}">${icon("today")}Today</button>
+      <button data-go="review" class="${route.view === "review" ? "on" : ""}">${icon("review")}Review${count ? `<span>${count}</span>` : ""}</button>
+      <button data-search>${icon("search")}Search<kbd>${KEY.find}</kbd></button></nav>
     <div class="tree">${LESSONS.map((p) => {
       const done = p.exercises.filter((e) => data.passed[e.id]).length;
       return `<details ${p.id === here.project.id ? "open" : ""}><summary><span>${p.name}</span><small>${done}/${p.exercises.length}</small></summary>
-        ${p.exercises.map((e, k) => `<button data-open="${e.id}" class="${route.id === e.id ? "on" : ""} ${data.passed[e.id] ? "passed" : ""}" title="${esc(e.title)}"><i></i>${EXERCISES[p.id][k].name}</button>`).join("")}</details>`;
-    }).join("")}</div>`;
+        ${p.exercises.map((e, k) => `<button data-open="${e.id}" class="${route.id === e.id ? "on" : ""} ${data.passed[e.id] ? "passed" : ""}" aria-label="${esc(e.title)}"><i>${data.passed[e.id] ? icon("check") : ""}</i>${EXERCISES[p.id][k].name}</button>`).join("")}</details>`;
+    }).join("")}</div>
+    <div class="themes" role="radiogroup" aria-label="Appearance">${[["light", "Light"], ["dark", "Dark"], ["system", "Auto"]].map(([id, name]) => `<button role="radio" aria-checked="${(data.theme ?? "system") === id}" data-theme="${id}">${icon(id)}${name}</button>`).join("")}</div>`;
 }
 
 async function go(next) {
@@ -83,7 +85,7 @@ function todayView() {
     <section class="row"><div><h3>Review</h3><p>${count ? `${count} question${count === 1 ? "" : "s"} waiting. About ${Math.max(1, Math.round(Math.min(count, SESSION) * 0.5))} min.` : Object.keys(data.cards).length ? "Nothing due today." : "Questions from what you study will come back here."}</p></div>
       ${count ? `<button class="quiet" data-go="review">Start review</button>` : ""}</section>
     <section class="row"><div><h3>This week</h3><p>${passed} of ${ALL.length} exercises complete</p></div>
-      <ol class="week">${week.map((d) => `<li class="${data.days.includes(d) ? "on" : ""}" title="${d}">${"SMTWTFS"[new Date(d + "T12:00").getDay()]}</li>`).join("")}</ol></section>
+      <ol class="week">${week.map((d) => `<li class="${data.days.includes(d) ? "on" : ""}" aria-label="${d}">${"SMTWTFS"[new Date(d + "T12:00").getDay()]}</li>`).join("")}</ol></section>
     <p class="credit">Lessons from the OSER curriculum by Gabriel Sampson and contributors, CC BY 4.0.</p>
   </div>`;
 }
@@ -109,9 +111,9 @@ function reviewView() {
       <div class="progress"><i style="width:${(answered / (answered + queue.length)) * 100}%"></i></div>
       <p class="eyebrow">${card.concept.name} · <button class="link" data-open="${card.exercise.id}">${card.exercise.project.name}, ${card.exercise.short}</button></p>
       <h2 class="question">${card.q}</h2>
-      <textarea id="mine" rows="3" placeholder="Answer in your own words first (optional)"></textarea>
+      <textarea id="mine" rows="3" spellcheck="false" placeholder="Answer in your own words first (optional)"></textarea>
       <div id="answer" hidden><p class="answer">${card.a}</p>${card.concept.misconception ? `<p class="trap">Common trap: “${card.concept.misconception}”</p>` : ""}</div>
-      <div class="actions"><button class="primary" data-show>Show answer <kbd>⌘↵</kbd></button>
+      <div class="actions"><button class="primary" data-show>Show answer <kbd>${KEY.run}</kbd></button>
         <button class="quiet" data-grade="0" hidden>Missed it <kbd>1</kbd></button><button class="primary" data-grade="1" hidden>Got it <kbd>2</kbd></button></div></div>`;
     $("#mine").focus();
   }
@@ -192,7 +194,7 @@ async function exerciseView() {
     <div class="divider" role="separator" aria-label="Resize" tabindex="0"></div>
     <div class="work">
       <header><b>${file}</b><span id="saved"></span><button class="link" data-reveal>Show file</button><i></i>
-        <button class="quiet" data-run>Run <kbd>⌘↵</kbd></button><button class="primary" data-check>Check <kbd>⇧⌘↵</kbd></button></header>
+        <button class="quiet" data-run>${icon("run")}Run<kbd>${KEY.run}</kbd></button><button class="primary" data-check>${icon("check")}Check<kbd>${KEY.check}</kbd></button></header>
       <div id="editor"></div>
       <div class="console">
         <nav><button data-tab="try" class="on">Try it</button><button data-tab="tests">Tests</button><button data-tab="steps">Step through</button></nav>
@@ -307,10 +309,10 @@ async function exerciseView() {
           ${r && !r.pass ? `<p class="bad">${problem(r.actual) || (r.actual.code !== c.code ? `Exit status ${r.actual.code}, expected ${c.code}.` : r.actual.stderr !== c.stderr ? `It wrote to error output: ${esc(r.actual.stderr)}` : "The output differs.")} <button class="link" data-investigate="${i}">Step through this one</button></p>` : ""}
           ${own ? `<button class="link" data-remove="${i - (list.length - data.cases[ex.id].length)}">Remove</button>` : ""}</details></li>`;
       }).join("")}</ul>
-      <details class="add"><summary>Add a test</summary><form>
-        <label>Name<input name="name" required placeholder="Empty input"></label><label>Arguments<input name="args" spellcheck="false"></label>
+      <details class="add"><summary>Add a test</summary><form novalidate>
+        <label>Name<input name="name" placeholder="Empty input"></label><label>Arguments<input name="args" spellcheck="false"></label>
         <label>Input<textarea name="stdin" rows="2" spellcheck="false"></textarea></label><label>Expected output<textarea name="stdout" rows="2" spellcheck="false"></textarea></label>
-        <button class="quiet">Add</button></form></details>
+        <button class="quiet">Add</button><p class="bad error" role="alert"></p></form></details>
       ${data.passed[ex.id] ? "" : `<p class="muted"><button class="link" data-complete>Mark complete without tests</button></p>`}`;
   }
 
@@ -362,8 +364,8 @@ async function exerciseView() {
     }
     trace = out.trace;
     at = 0;
-    panel.innerHTML = `<div class="player"><button data-step="-1" aria-label="Back">‹</button><button data-step="1" aria-label="Forward">›</button>
-      <input type="range" min="0" max="${trace.steps.length - 1}" value="0" aria-label="Step"><span></span></div><div id="frame"></div>`;
+    panel.innerHTML = `${scrubber(trace.steps.length)}<div id="frame"></div>`;
+    dragScrub($(".scrub", panel), trace.steps.length, step);
     step(0);
   }
 
@@ -372,8 +374,7 @@ async function exerciseView() {
     const s = trace.steps[at];
     const change = changes(trace, at);
     editor.mark(s.line);
-    $("#steps input").value = at;
-    $("#steps .player span").textContent = `${at + 1} of ${trace.steps.length}`;
+    setScrub($("#steps"), at, trace.steps.length);
     const vars = Object.entries(locals(s));
     const index = locals(s).i?.n;
     // Command-line words are listed one by one, with the one the loop is on picked out.
@@ -422,19 +423,15 @@ async function exerciseView() {
     const typing = e.target.closest("input, textarea, .cm-editor");
     if (!typing && trace && !$("#steps").hidden && (e.key === "ArrowRight" || e.key === "ArrowLeft")) step(at + (e.key === "ArrowRight" ? 1 : -1));
   };
-  main.oninput = (e) => {
-    if (e.target.type === "range" && trace) step(Number(e.target.value));
-  };
   main.onsubmit = (e) => {
     e.preventDefault();
     const form = Object.fromEntries(new FormData(e.target));
+    const say = (text) => ($(".error", e.target).textContent = text);
+    if (!form.name.trim()) return say("Give the test a name.");
     try {
       parseArgs(form.args);
     } catch (error) {
-      e.target.elements.args.setCustomValidity(error.message);
-      e.target.reportValidity();
-      e.target.elements.args.setCustomValidity("");
-      return;
+      return say(error.message);
     }
     // A text box drops the final newline that printed lines end with.
     const line = (s) => (s && !s.endsWith("\n") ? s + "\n" : s);
@@ -503,6 +500,11 @@ addEventListener("click", (e) => {
   if (e.target.closest("#palette")) {
     $("#palette").hidden = true;
     if (open) go({ view: "exercise", id: open.dataset.open });
+  } else if (e.target.closest("[data-theme]")) {
+    data.theme = e.target.closest("[data-theme]").dataset.theme;
+    save();
+    api.setTheme(data.theme);
+    $(".themes").querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", b.dataset.theme === data.theme));
   } else if (open) go({ view: "exercise", id: open.dataset.open });
   else if (to) go({ view: to.dataset.go });
   else if (e.target.closest("[data-search]")) openSearch();
@@ -518,7 +520,7 @@ addEventListener("keydown", (e) => {
 addEventListener("blur", () => flush());
 addEventListener("pagehide", () => flush());
 
-document.body.classList.toggle("mac", navigator.platform.startsWith("Mac"));
+document.body.classList.toggle("mac", mac);
 api.load().then(async (loaded) => {
   data = loaded;
   await go({ view: "today" });
