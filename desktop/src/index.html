@@ -5,7 +5,7 @@
 <title>OSER desktop prototype</title>
 <link rel="stylesheet" href="bundle.css">
 <body>
-<main id="map-view">
+<main id="map-view" hidden>
   <canvas id="map"></canvas>
   <div id="labels"></div>
   <header class="hud">
@@ -21,24 +21,6 @@
     <button id="card-go" class="go"></button>
   </aside>
 </main>
-<main id="replay-view">
-  <section class="code">
-    <button id="back">← Back to the map</button>
-    <h2>Watch your program run</h2>
-    <p>Each box is one argument. The arch is your loop. Whatever goes through it gets printed.</p>
-<pre><code><span><em>1</em><k>for</k> (<k>int</k> i = <n>1</n>; i &lt; argc; i++) {</span><span class="hot"><em>2</em>    <k>if</k> (argv[i][<n>0</n>] == <s>'\0'</s>) <k>continue</k>;</span><span><em>3</em>    <k>if</k> (i &gt; <n>1</n>) <f>putchar</f>(<s>' '</s>);</span><span><em>4</em>    <f>fputs</f>(argv[i], stdout);</span><span><em>5</em>}</span><span><em>6</em><f>putchar</f>(<s>'\n'</s>);</span></code></pre>
-    <div class="why"><b>Line 2 threw a box away.</b> An empty argument is still an argument. <code>echo</code> keeps it, so you should see two spaces.</div>
-  </section>
-  <section id="stage">
-    <canvas id="belt"></canvas>
-    <div id="belt-tags"></div>
-    <div class="output">
-      <div><small>Your output</small><p>a<u> </u>b</p></div>
-      <div><small>Real echo</small><p>a<u> </u><u> </u>b</p></div>
-    </div>
-  </section>
-</main>
-<main id="rack-view"></main>
-<main id="sky-view"></main>
+<main id="view" hidden></main>
 <script src="bundle.js"></script>
 </html>

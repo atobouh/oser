@@ -1,0 +1,13 @@
+body[data-view="island"][data-screen="watch"] #view { display: grid; grid-template-columns: 520px 1fr; position: absolute; inset: 0; background: #fffdf8; font-family: "Instrument Sans Variable", sans-serif; color: #17233f; }
+.iw-side { padding: 34px 32px; }
+.iw-side h2 { font: 700 32px/1.1 "Bricolage Grotesque Variable", sans-serif; }
+.iw-side > p { margin: 8px 0 18px; color: #5d6885; }
+.iw-side .code { background: #19233f; color: #e8ecfa; border-radius: 16px; padding: 12px 0; font-size: 13.5px; }
+.iw-side .code li.at { background: rgb(255 107 87 / .28); box-shadow: inset 4px 0 0 #ff6b57; }
+.iw-say { margin-top: 18px; padding: 16px 20px; border-radius: 16px; background: #eef1f8; display: flex; flex-direction: column; gap: 4px; }
+.iw-say b { font: 700 17px "Bricolage Grotesque Variable", sans-serif; }
+.iw-say.bad { background: #ffe9e2; }
+#view #stage { position: relative; overflow: hidden; }
+#iw-out em { font: 500 16px "Instrument Sans Variable"; color: #8a93ab; font-style: normal; }
+.arg.cur { outline: 3px solid #ffc94a; }
+body[data-view="island"][data-screen="watch"] .player { position: absolute; left: 28px; right: 28px; bottom: 24px; background: #fffdf8; border-radius: 99px; box-shadow: 0 10px 30px -12px rgb(23 35 63 / .4); }

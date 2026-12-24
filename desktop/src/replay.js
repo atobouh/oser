@@ -1,16 +1,14 @@
-// "Watch your program": argv rides a belt through the learner's own loop.
+// The 3D set for the island's replay: argv rides a belt through the learner's own loop.
 import * as THREE from "three";
 import { THEMES, C, Paint, box, cyl, lights, isoCamera, renderer, at } from "./kit.js";
 
-export const ARGS = ["./say", "a", "", "b"];
-
-export function createReplay(canvas, width, height) {
+export function createReplay(canvas, width, height, args) {
   const theme = THEMES.day;
   const scene = new THREE.Scene();
   const stage = "#bfe6e4";
   scene.background = new THREE.Color(stage);
   lights(scene, theme, 20, 1.5);
-  const camera = isoCamera(18, width / height, at(0.2, 1.3, 0.6));
+  const camera = isoCamera(18, width / height, at(1.1, 1.3, 0.6));
   const gl = renderer(canvas, width, height);
 
   const p = new Paint(theme);
@@ -47,10 +45,10 @@ export function createReplay(canvas, width, height) {
   box(world, bin, 3, 0.2, 2.6, -1.8, 0, 3.6);
   for (const [w, d, x, z] of [[3, 0.2, -1.8, 4.9], [3, 0.2, -1.8, 2.3], [0.2, 2.6, -3.3, 3.6], [0.2, 2.6, -0.3, 3.6]]) box(world, bin, w, 1, d, x, 0, z);
 
-  const colors = [C.cream, C.cobalt, C.rose, C.leaf];
-  const crates = ARGS.map((text, i) => {
+  const colors = [C.cream, C.cobalt, C.rose, C.leaf, C.sun, C.coral];
+  const crates = args.map((text, i) => {
     const g = new THREE.Group();
-    const m = paint(colors[i]);
+    const m = paint(colors[i % colors.length]);
     if (text) box(g, m, 2.1, 1.7, 1.9, 0, 0, 0, 0.22);
     else {
       box(g, m, 2.1, 0.2, 1.9);
@@ -62,20 +60,28 @@ export function createReplay(canvas, width, height) {
   // The program name never rides the belt: the loop starts at i = 1.
   box(world, paint("#ffffff"), 2.8, 0.5, 2.6, 6.4, 0, -4.2, 0.2);
 
-  // Where each crate rests at the moment the empty one is rejected.
-  const poses = [
-    { x: 6.4, y: 0.5, z: -4.2, tilt: 0 },
-    { x: 6.2, y: 1.2, z: 0, tilt: 0 },
-    { x: -1.8, y: 1.0, z: 2.9, tilt: 0.55 },
-    { x: -6.2, y: 1.2, z: 0, tilt: 0 },
-  ];
+  // state: which argument the loop is on, and which ones it has thrown away.
+  const target = (n, state) => {
+    if (n === 0) return { x: 6.4, y: 0.5, z: -4.2, tilt: 0 };
+    if (state.binned[n]) return state.rejecting && n === state.i ? { x: -1.8, y: 1.6, z: 2.9, tilt: 0.55 } : { x: -1.8, y: 0.3, z: 3.6, tilt: 0.12 };
+    // The one in the loop sits just short of the arch; printed ones queue beyond it.
+    const k = n - state.i;
+    const x = k < 0 ? 4.6 + (-k - 1) * 2.5 : -0.4 - k * 4.1;
+    return { x: Math.max(-9, Math.min(8.4, x)), y: 1.2, z: 0, tilt: 0 };
+  };
 
-  function render(time = 0) {
-    crates.forEach((g, i) => {
-      const q = poses[i];
-      const bob = i === 2 ? Math.sin(time * 3) * 0.12 : 0;
-      g.position.set(q.x, q.y + bob, q.z);
-      g.rotation.set(q.tilt, 0, q.tilt * 0.5);
+  let placed = false;
+  function render(state, time = 0, ease = 1) {
+    const t = placed ? ease : 1;
+    placed = true;
+    crates.forEach((g, n) => {
+      const q = target(n, state);
+      const bob = state.rejecting && n === state.i ? Math.sin(time * 3) * 0.12 : 0;
+      g.position.x += (q.x - g.position.x) * t;
+      g.position.y += (q.y + bob - g.position.y) * t;
+      g.position.z += (q.z - g.position.z) * t;
+      g.rotation.x += (q.tilt - g.rotation.x) * t;
+      g.rotation.z = g.rotation.x * 0.5;
     });
     gl.render(scene, camera);
   }

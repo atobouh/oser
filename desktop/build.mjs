@@ -18,5 +18,5 @@ writeFileSync("src/titles.json", JSON.stringify(titles, null, 1) + "\n");
 
 mkdirSync("dist", { recursive: true });
 await build({ entryPoints: ["src/app.js"], bundle: true, minify: true, format: "iife", outfile: "dist/bundle.js" });
-await build({ entryPoints: ["src/style.css"], bundle: true, minify: true, loader: { ".woff2": "dataurl" }, outfile: "dist/bundle.css" });
+await build({ entryPoints: ["src/style.css"], bundle: true, minify: true, loader: { ".woff2": "dataurl", ".woff": "empty", ".json": "json" }, outfile: "dist/bundle.css" });
 cpSync("src/index.html", "dist/index.html");

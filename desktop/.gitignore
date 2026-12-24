@@ -1,3 +1,4 @@
 node_modules/
 dist/
 src/titles.json
+__pycache__/

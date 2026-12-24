@@ -1,0 +1,67 @@
+body[data-view="stickers"] #view { position: absolute; inset: 0; font-family: "Fredoka Variable", sans-serif; color: #1c1a2b; background: #2f6bff; overflow: hidden; }
+body[data-view="stickers"][data-screen="home"] #view { background: radial-gradient(rgb(255 255 255 / .16) 2px, transparent 2.5px) 0 0 / 26px 26px, #2f6bff; }
+.book { position: absolute; inset: 30px 46px 52px; display: grid; grid-template-columns: 1fr 1fr; box-shadow: 0 30px 50px -10px rgb(8 20 80 / .5); border-radius: 26px; }
+.page { background: #fdfcf8; padding: 30px 38px; display: flex; flex-direction: column; }
+.page:first-child { border-radius: 26px 4px 4px 26px; } .page:nth-child(2) { border-radius: 4px 26px 26px 4px; }
+.spine { position: absolute; left: 50%; top: 0; bottom: 0; width: 60px; margin-left: -30px; background: linear-gradient(90deg, transparent, rgb(60 40 20 / .16), transparent); pointer-events: none; }
+.page h1 { font-size: 46px; font-weight: 700; line-height: .98; letter-spacing: -.015em; }
+.page header p { margin-top: 10px; font: 24px "Patrick Hand", cursive; color: #6a6680; }
+.slots { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: space-around; justify-items: center; }
+.slots.six { align-content: space-between; }
+.slot { position: relative; display: flex; flex-direction: column; align-items: center; }
+.die { width: 176px; height: 176px; transform: rotate(var(--t)); overflow: visible; }
+.six .die { width: 152px; height: 152px; }
+.die g { stroke: #1c1a2b; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.die .rim { stroke: #fff; stroke-width: 20; fill: #fff; filter: drop-shadow(0 3px 5px rgb(30 20 60 / .35)); }
+.die .rim * { fill: #fff; stroke: #fff; }
+.slot.empty .die .ink { display: none; }
+.slot.empty .die .rim { filter: none; }
+.slot.empty .die .rim * { fill: #efebe0; stroke: #cbc5b4; stroke-width: 3; stroke-dasharray: 7 7; }
+.slot.empty .die .rim circle[r="7"], .slot.empty .die .rim circle[r="6"] { display: none; }
+.slot.now .die { filter: saturate(.95); }
+.slot figcaption { font-size: 18px; font-weight: 600; }
+.slot.empty figcaption { color: #9d98a8; }
+.slot em { position: absolute; top: -6px; right: -34px; transform: rotate(9deg); font: normal 19px "Patrick Hand"; background: #ffd93d; padding: 2px 12px; border-radius: 4px; box-shadow: 0 2px 4px rgb(0 0 0 / .2); }
+.dots { display: flex; gap: 4px; margin-top: 5px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #bdb7c6; }
+.dots i.on { background: #ff6b57; border-color: #1c1a2b; }
+.note { position: absolute; right: -16px; bottom: -22px; width: 270px; padding: 26px 22px 20px; background: #ffe45e; transform: rotate(2.5deg); box-shadow: 0 16px 24px -10px rgb(20 10 40 / .55); }
+.note::before { content: ""; position: absolute; top: -13px; left: 50%; width: 96px; height: 28px; margin-left: -48px; background: rgb(255 255 255 / .6); transform: rotate(-4deg); }
+.note b { font: 20px "Patrick Hand"; color: #8a6200; }
+.note p { font: 22px/1.15 "Patrick Hand"; margin: 4px 0 14px; }
+.note button, .sticker-go { width: 100%; padding: 10px; border-radius: 99px; background: #1c1a2b; color: #fff; font-weight: 600; font-size: 17px; }
+
+.sw-code { position: absolute; left: 26px; top: 24px; width: 486px; bottom: 210px; background: #fdfcf8; border-radius: 22px; padding: 18px 0; box-shadow: 0 10px 0 rgb(10 20 80 / .28); overflow: hidden; }
+.sw-code h2 { padding: 0 22px 12px; font-size: 26px; font-weight: 700; }
+.sw-code .code { font-size: 11.4px; line-height: 2; }
+.sw-code .code li { gap: 9px; padding: 0 10px; }
+.sw-code .code i.k { color: #7a3cff; } .sw-code .code i.s { color: #0b8a4b; } .sw-code .code i.n { color: #c25e00; }
+.sw-code .code li.at { background: #ffe45e; }
+.sw-wall { position: absolute; left: 524px; right: 16px; top: 16px; height: 560px; }
+.sw-wall svg { overflow: visible; }
+.tagv path { fill: #fff; stroke: #1c1a2b; stroke-width: 3; }
+.tagv.hot path { fill: #ffe45e; }
+.tagv text { font: 600 17px "Fredoka Variable"; text-anchor: middle; fill: #1c1a2b; }
+text.frame { font: 19px "Patrick Hand"; fill: #dbe6ff; }
+.string { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; }
+.string.hot { stroke: #ffe45e; stroke-width: 5; }
+.string.dead { stroke: #ffb3a8; stroke-dasharray: 4 9; }
+.knot { fill: #fff; }
+text.gone { font: 22px "Patrick Hand"; fill: #ffd0c8; text-anchor: middle; }
+.balloon ellipse, .balloon path:not(.shine) { stroke: #1c1a2b; stroke-width: 4; stroke-linejoin: round; }
+.balloon .shine { fill: none; stroke: rgb(255 255 255 / .75); stroke-width: 8; stroke-linecap: round; }
+.balloon .name { font: 700 23px "Fredoka Variable"; text-anchor: middle; fill: #1c1a2b; }
+.balloon .field { font: 500 13px "JetBrains Mono Variable"; text-anchor: middle; fill: #1c1a2b; }
+.link { fill: none; stroke: #1c1a2b; stroke-width: 5; stroke-linecap: round; }
+.link.dead { stroke: #ffb3a8; stroke-dasharray: 5 10; }
+.pop path { fill: #ffe45e; stroke: #1c1a2b; stroke-width: 4; stroke-linejoin: round; }
+.pop text { font: 700 24px "Fredoka Variable"; text-anchor: middle; fill: #1c1a2b; }
+.sw-talk { position: absolute; left: 24px; bottom: 58px; display: flex; align-items: center; gap: 14px; width: 486px; }
+.sw-talk .pip { width: 120px; flex: none; }
+.bubble { position: relative; background: #fff; border: 3px solid #1c1a2b; border-radius: 22px; padding: 14px 18px; font: 23px/1.2 "Patrick Hand"; }
+.bubble::before { content: ""; position: absolute; left: -11px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: #fff; border-left: 3px solid #1c1a2b; border-bottom: 3px solid #1c1a2b; transform: rotate(45deg); }
+.receipt { position: absolute; right: 36px; bottom: 100px; width: 190px; min-height: 118px; background: #fff; padding: 12px 18px 16px; box-shadow: 0 8px 0 rgb(10 20 80 / .25); }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 9px; background: linear-gradient(45deg, #fff 6px, transparent 0) 0 0 / 14px 9px, linear-gradient(-45deg, #fff 6px, transparent 0) 0 0 / 14px 9px; transform: scaleY(-1); }
+.receipt small { font: 17px "Patrick Hand"; color: #8b879c; }
+.receipt pre { font: 700 19px/1.35 "JetBrains Mono Variable"; }
+body[data-view="stickers"] .player { position: absolute; left: 540px; right: 26px; bottom: 22px; background: #fff; border-radius: 99px; border: 3px solid #1c1a2b; }
