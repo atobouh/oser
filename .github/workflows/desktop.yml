@@ -60,6 +60,10 @@ jobs:
           $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe
           Start-Process $setup.FullName -ArgumentList '/S' -Wait
           npm install --no-save playwright-core@1.63.0
+          # CI runs as administrator, where WebView2 only takes this from the machine policy.
+          $policy = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item -Path $policy -Force | Out-Null
+          New-ItemProperty -Path $policy -Name 'oser.exe' -Value '--remote-debugging-port=9222' -PropertyType String | Out-Null
           node test/windows-smoke.mjs "$env:LOCALAPPDATA/OSER/oser.exe" smoke
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
