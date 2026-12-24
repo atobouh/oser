@@ -1,9 +1,9 @@
 //! Compiles the learner's program and runs it. This is their own code on their own
 //! machine, so it runs with their permissions, the same as from a terminal.
+use crate::platform;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::io::{Read, Write};
-use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -56,30 +56,6 @@ pub fn file_for(language: &str) -> &'static str {
     }
 }
 
-fn signal_name(signal: i32) -> String {
-    let known = [
-        (libc::SIGHUP, "SIGHUP"),
-        (libc::SIGINT, "SIGINT"),
-        (libc::SIGQUIT, "SIGQUIT"),
-        (libc::SIGILL, "SIGILL"),
-        (libc::SIGTRAP, "SIGTRAP"),
-        (libc::SIGABRT, "SIGABRT"),
-        (libc::SIGBUS, "SIGBUS"),
-        (libc::SIGFPE, "SIGFPE"),
-        (libc::SIGKILL, "SIGKILL"),
-        (libc::SIGUSR1, "SIGUSR1"),
-        (libc::SIGSEGV, "SIGSEGV"),
-        (libc::SIGUSR2, "SIGUSR2"),
-        (libc::SIGPIPE, "SIGPIPE"),
-        (libc::SIGALRM, "SIGALRM"),
-        (libc::SIGTERM, "SIGTERM"),
-    ];
-    known
-        .iter()
-        .find(|(number, _)| *number == signal)
-        .map_or_else(|| format!("signal {signal}"), |(_, name)| name.to_string())
-}
-
 struct Stream {
     bytes: Arc<Mutex<Vec<u8>>>,
     done: Arc<AtomicBool>,
@@ -107,15 +83,15 @@ fn collect(mut pipe: impl Read + Send + 'static, over: Arc<AtomicBool>) -> Strea
 
 fn exec(program: &Path, args: &[String], cwd: &Path, input: &str, timeout: Duration) -> Outcome {
     let failed = |message: String| Outcome { stdout: String::new(), stderr: message, code: None, signal: None, stopped: "missing", file: None };
-    // Its own process group, so a timeout also stops anything it started.
-    let mut child = match Command::new(program).args(args).current_dir(cwd).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).process_group(0).spawn() {
+    let mut command = Command::new(program);
+    command.args(args).current_dir(cwd).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    // Grouped, so a timeout also stops anything it started.
+    platform::prepare(&mut command);
+    let mut child = match command.spawn() {
         Ok(child) => child,
         Err(error) => return failed(error.to_string()),
     };
-    let group = child.id() as i32;
-    let kill = || unsafe {
-        libc::kill(-group, libc::SIGKILL);
-    };
+    let group = platform::group(&child);
     let mut stdin = child.stdin.take().expect("piped");
     let input = input.to_owned();
     thread::spawn(move || {
@@ -141,7 +117,7 @@ fn exec(program: &Path, args: &[String], cwd: &Path, input: &str, timeout: Durat
             stopped = "timeout";
         }
         if !stopped.is_empty() {
-            kill();
+            group.kill();
             status = status.or_else(|| child.wait().ok());
             // Give the readers a moment; something that left the group may keep a pipe open.
             thread::sleep(Duration::from_millis(50));
@@ -152,12 +128,13 @@ fn exec(program: &Path, args: &[String], cwd: &Path, input: &str, timeout: Durat
     if stopped.is_empty() && over.load(Ordering::SeqCst) {
         stopped = "output";
     }
-    let text = |stream: &Stream| String::from_utf8_lossy(&stream.bytes.lock().unwrap()).into_owned();
+    let text = |stream: &Stream| platform::text(&stream.bytes.lock().unwrap());
+    let (code, signal) = status.map(platform::ending).unwrap_or_default();
     Outcome {
         stdout: text(&out),
         stderr: text(&err),
-        code: status.and_then(|s| s.code()),
-        signal: status.and_then(|s| s.signal()).map(signal_name),
+        code,
+        signal,
         stopped,
         file: None,
     }
@@ -166,11 +143,16 @@ fn exec(program: &Path, args: &[String], cwd: &Path, input: &str, timeout: Durat
 fn compile(source: &str, language: &str, dir: &Path) -> std::io::Result<Compiled> {
     let file = file_for(language);
     std::fs::write(dir.join(file), source)?;
-    let (compiler, standard) = if language == "cpp" { ("c++", "-std=c++20") } else { ("cc", "-std=c17") };
-    let args = [standard, "-Wall", "-Wextra", "-g", "-pthread", file, "-o", "program"].map(String::from);
-    let result = exec(Path::new(compiler), &args, dir, "", Duration::from_secs(30));
+    let standard = if language == "cpp" { "-std=c++20" } else { "-std=c17" };
+    let Some(compiler) = platform::compiler(language) else {
+        return Ok(Compiled { ok: false, messages: platform::missing_compiler() });
+    };
+    let mut args: Vec<String> = [standard, "-Wall", "-Wextra", "-g", "-pthread"].map(String::from).to_vec();
+    args.extend(platform::LINK_FLAGS.iter().map(|f| f.to_string()));
+    args.extend([file, "-o", platform::PROGRAM].map(String::from));
+    let result = exec(&compiler, &args, dir, "", Duration::from_secs(30));
     let messages = if result.stopped == "missing" {
-        format!("No {compiler} compiler found. On a Mac, run: xcode-select --install")
+        platform::missing_compiler()
     } else {
         format!("{}{}", result.stdout, result.stderr).trim().to_string()
     };
@@ -194,9 +176,9 @@ pub fn run(source: &str, language: &str, cases: &[Case]) -> std::io::Result<Run>
                     std::fs::write(dir.path().join(name_of(name)), content)?;
                 }
             }
-            let mut outcome = exec(&build.path().join("program"), &case.args, dir.path(), &case.stdin, Duration::from_secs(5));
+            let mut outcome = exec(&build.path().join(platform::PROGRAM), &case.args, dir.path(), &case.stdin, Duration::from_secs(5));
             if let Some(name) = &case.check_file {
-                outcome.file = Some(std::fs::read(dir.path().join(name_of(name))).ok().map(|b| String::from_utf8_lossy(&b[..b.len().min(LIMIT)]).into_owned()));
+                outcome.file = Some(std::fs::read(dir.path().join(name_of(name))).ok().map(|b| platform::text(&b[..b.len().min(LIMIT)])));
             }
             results.push(outcome);
         }
@@ -206,6 +188,9 @@ pub fn run(source: &str, language: &str, cases: &[Case]) -> std::io::Result<Run>
 
 /// Records a step-by-step trace with tracer/tracer.py (needs python3 and lldb).
 pub fn trace(tracer: &Path, source: &str, language: &str, args: &[String], stdin: &str) -> Result<serde_json::Value, String> {
+    if cfg!(windows) {
+        return Err("Step-through needs Linux or macOS. It isn't available on Windows yet.".into());
+    }
     if language != "c" {
         return Err("Step-through works on C programs only.".into());
     }
@@ -268,7 +253,8 @@ int main(int argc, char **argv) {
         assert!(!broken.compiled.ok && broken.compiled.messages.contains('x'));
         assert_eq!(once("int main(void) { for (;;) {} }", Case::default()).results[0].stopped, "timeout");
         let crash = once("int main(void) { volatile int *p = 0; return *p; }", Case::default()).results.remove(0);
-        assert_eq!((crash.signal.as_deref(), crash.code), (Some("SIGSEGV"), None));
+        let name = if cfg!(windows) { "access violation" } else { "SIGSEGV" };
+        assert_eq!((crash.signal.as_deref(), crash.code), (Some(name), None));
         let flood = once("#include <stdio.h>\nint main(void) { for (;;) puts(\"again\"); }", Case::default()).results.remove(0);
         assert_eq!(flood.stopped, "output");
         assert!(flood.stdout.len() <= LIMIT);
@@ -276,7 +262,11 @@ int main(int argc, char **argv) {
 
     #[test]
     fn a_child_left_running_is_stopped_too() {
-        let source = "#include <unistd.h>\nint main(void) { if (fork() == 0) sleep(60); return 0; }";
+        let source = if cfg!(windows) {
+            "#include <process.h>\n#include <windows.h>\nint main(int argc, char **argv) { if (argc > 1) Sleep(60000); else _spawnl(_P_NOWAIT, argv[0], \"again\", \"wait\", NULL); return 0; }"
+        } else {
+            "#include <unistd.h>\nint main(void) { if (fork() == 0) sleep(60); return 0; }"
+        };
         let started = Instant::now();
         assert_eq!(once(source, Case::default()).results[0].stopped, "timeout");
         assert!(started.elapsed() < Duration::from_secs(20));

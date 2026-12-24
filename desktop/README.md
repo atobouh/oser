@@ -7,6 +7,7 @@ It is a [Tauri](https://tauri.app) app: the screens are plain JavaScript drawn b
 ## Download
 
 - **Mac** (Apple silicon and Intel, one file): open the latest run of the **Build desktop app** workflow under the repository's Actions tab and download `OSER-mac`. It isn't signed by Apple, so on first launch use **System Settings → Privacy & Security → Open Anyway**. Then run `xcode-select --install` for the compiler and debugger. It needs macOS 13 or later with an up-to-date Safari.
+- **Windows 10 or 11:** download `OSER-windows` from the same workflow run and open the installer. SmartScreen will warn because it isn't signed: **More info → Run anyway**. Install the compiler with `winget install -e --id BrechtSanders.WinLibs.POSIX.UCRT`. Step-through isn't available on Windows, and later projects that use Unix calls such as `fork` need Linux, for example through WSL.
 - **Debian or Ubuntu:** `npm run dist` writes a `.deb` to `src-tauri/target/release/bundle/deb/`.
 
 ## Build it yourself

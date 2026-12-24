@@ -37,6 +37,7 @@ export function files(folder) {
 }
 
 export function parseLesson(source) {
+  source = source.replace(/\r\n/g, "\n");
   const refs = (source.match(/^\[@[^\]]+\]: \S+$/gm) ?? []).join("\n");
   // The toolchain pointer leads to a page the app doesn't carry.
   const body = source.replace(/^\[@[^\]]+\]: \S+$/gm, "").replace(/<!--[\s\S]*?-->/g, "").replace(/^\[Practice the local toolchain\].*$/gm, "");
