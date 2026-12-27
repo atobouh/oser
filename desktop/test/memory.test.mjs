@@ -41,3 +41,13 @@ test("a variable left unset is not announced", () => {
   const trace = { source: ["int inside = 0, c;", "return 0;"], steps: [step(1, []), step(2, [["inside", int(1000, 0)], ["c", int(1004, 32767)]])] };
   assert.equal(changes(trace, 1).story, "inside now holds 0.");
 });
+
+test("the first store into a new block is not a change from its leftovers", () => {
+  const node = (n) => [{ address: 9000, size: 4, value: int(9000, n) }];
+  const n = ["n", ptr(1000, 9000)];
+  const trace = {
+    source: ["int *n = malloc(sizeof *n);", "*n = 10;", "*n = 11;", "return 0;"],
+    steps: [step(1, []), step(2, [n], node(-1163005939)), step(3, [n], node(10)), step(4, [n], node(11))],
+  };
+  assert.deepEqual([2, 3].map((i) => changes(trace, i).story), ["Followed n and set block 1 to 10.", "Followed n and changed block 1 from 10 to 11."]);
+});

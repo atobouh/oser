@@ -62,13 +62,31 @@ function rewired(before, now, names) {
   return said;
 }
 
+// Memory from malloc holds leftovers until something is stored there, so the
+// first store into it isn't a change from anything.
+function untouched(trace, i, names, place) {
+  for (let j = i - 2; j >= 0; j--) {
+    const then = places(trace.steps[j], names).find((p) => p.at === place.at && scalar(p.value));
+    if (!then) return true;
+    if (show(then.value) !== show(place.value)) return false;
+  }
+  return true;
+}
+
 // A line like *p = 100 or n->value = i changes something by way of a pointer.
-function followed(before, now, names, source) {
+function followed(trace, i, names, source) {
+  const before = trace.steps[i - 1];
+  const now = trace.steps[i];
   const via = source.match(/^\(?\s*\*+\s*\(?\s*([A-Za-z_]\w*)/)?.[1] ?? source.match(/^([A-Za-z_]\w*)\s*->/)?.[1];
   if (!via) return "";
   const old = new Map(places(before, names).filter((p) => scalar(p.value)).map((p) => [p.at, p.value]));
   const changed = places(now, names).filter((p) => scalar(p.value) && p.name !== via && old.has(p.at) && show(old.get(p.at)) !== show(p.value));
-  return changed.map((p) => `Followed ${via} and changed ${p.name} from ${show(old.get(p.at))} to ${show(p.value)}.`).join(" ");
+  return changed.map((p) => {
+    const was = { ...p, value: old.get(p.at) };
+    return p.region === "heap" && untouched(trace, i, names, was)
+      ? `Followed ${via} and set ${p.name} to ${show(p.value)}.`
+      : `Followed ${via} and changed ${p.name} from ${show(was.value)} to ${show(p.value)}.`;
+  }).join(" ");
 }
 
 // What the line that just ran did, worked out by comparing two steps.
@@ -97,7 +115,7 @@ export function changes(trace, i) {
   const holds = (v) => (v.kind === "array" ? v.items.map(show).join(", ") : show(v));
   const took = /getchar/.test(source) && [...out.vars].find((n) => new RegExp(`\\b${n}\\s*=\\s*getchar`).test(source));
   const test = /^(\}\s*)?(else\s+)?(if|while|for)\b/.test(source);
-  const through = same ? followed(before, now, names, source) : "";
+  const through = same ? followed(trace, i, names, source) : "";
   const aimed = same ? rewired(before, now, names) : [];
   const n = locals(now)[took];
   if (took) out.story = (n.n ?? n.code) < 0 ? "No input left." : `Took the next character: ${charName(n.n ?? n.code)}.`;

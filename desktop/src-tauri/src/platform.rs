@@ -202,8 +202,10 @@ mod windows {
 #[cfg_attr(not(windows), allow(dead_code))]
 fn usual_folders(local_app_data: Option<OsString>) -> Vec<PathBuf> {
     let mut folders = Vec::new();
-    if let Some(local) = local_app_data {
-        let packages = PathBuf::from(local).join("Microsoft").join("WinGet").join("Packages");
+    // winget keeps a person's packages in one place and an administrator's in another.
+    let personal = local_app_data.map(|local| PathBuf::from(local).join("Microsoft").join("WinGet").join("Packages"));
+    let machine = std::env::var_os("ProgramFiles").map(|files| PathBuf::from(files).join("WinGet").join("Packages"));
+    for packages in personal.into_iter().chain(machine) {
         for package in std::fs::read_dir(packages).into_iter().flatten().flatten() {
             if package.file_name().to_string_lossy().starts_with("BrechtSanders.WinLibs") {
                 folders.push(package.path().join("mingw64").join("bin"));

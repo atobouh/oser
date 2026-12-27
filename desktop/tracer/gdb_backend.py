@@ -78,6 +78,8 @@ def record(source, exe, args, work, paths):
     for command in ("set pagination off", "set confirm off", "set print thread-events off", "set print inferior-events off",
                     f'file "{slashes(exe)}"', f"set cwd {slashes(work)}",
                     *(f"set environment OSER_{key.upper()} {slashes(path)}" for key, path in paths.items()),
+                    # Windows fills fresh memory with 0xBAADF00D when a debugger watches; a normal run doesn't.
+                    "set environment _NO_DEBUG_HEAP 1",
                     "break main", "set args " + quoted(args)):
         gdb.execute(command, to_string=True)
 
