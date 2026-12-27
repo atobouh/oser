@@ -105,7 +105,12 @@ mod windows {
 
     fn tool(name: &str) -> Option<PathBuf> {
         let path = std::env::var_os("PATH").unwrap_or_default();
-        super::find(name, std::env::split_paths(&path).chain(super::usual_folders(std::env::var_os("LOCALAPPDATA"))))
+        let found = super::find(name, std::env::split_paths(&path).chain(super::usual_folders(std::env::var_os("LOCALAPPDATA"))))?;
+        // winget puts links on PATH. Run the real file, so that gdb finds its Python beside it.
+        Some(match std::fs::canonicalize(&found).ok().and_then(|real| real.to_str().map(str::to_owned)) {
+            Some(real) if !real.starts_with(r"\\?\UNC") => PathBuf::from(real.strip_prefix(r"\\?\").unwrap_or(&real)),
+            _ => found,
+        })
     }
 
     pub fn compiler(language: &str) -> Option<PathBuf> {

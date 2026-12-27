@@ -73,6 +73,9 @@ jobs:
           $policy = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
           New-Item -Path $policy -Force | Out-Null
           New-ItemProperty -Path $policy -Name 'oser.exe' -Value '--remote-debugging-port=9222' -PropertyType String | Out-Null
+          # As on a learner's PC, where winget's links to gcc and gdb are on PATH.
+          $env:PATH += ";$env:LOCALAPPDATA\Microsoft\WinGet\Links"
+          Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Links" -Filter g??.exe | ForEach-Object { "$($_.Name) -> $($_.Target)" }
           node test/windows-smoke.mjs "$env:LOCALAPPDATA/OSER/oser.exe" smoke
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4

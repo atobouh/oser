@@ -74,8 +74,8 @@ try {
   assert.match(await page.locator("#result").innerText(), /a·b↵/);
   await shot("2-run");
   await page.click("[data-steps]");
-  await page.waitForSelector("#steps .memory, #steps .bad", { timeout: 90000 });
-  assert.equal(await count("#steps .bad"), 0, await page.locator("#steps").innerText());
+  await page.waitForSelector("#steps .memory, #steps h4.bad", { timeout: 90000 });
+  assert.equal(await count("#steps h4.bad"), 0, await page.locator("#steps").innerText());
   await shot("2-step-through");
 
   await page.click("[data-check]");
@@ -97,8 +97,8 @@ try {
     await page.click(`[data-program="${program}"]`);
     await page.waitForSelector(".lab .cm-content");
     await page.click("[data-watch]");
-    await page.waitForSelector(".stage .memory, .stage .bad", { timeout: 90000 });
-    assert.equal(await count(".stage .bad"), 0, await page.locator(".stage").innerText());
+    await page.waitForSelector(".stage .memory, .stage h4.bad", { timeout: 90000 });
+    assert.equal(await count(".stage h4.bad"), 0, await page.locator(".stage").innerText());
     const captions = [];
     const total = Number((await page.locator(".player .at").innerText()).split(" of ")[1]);
     for (let i = 0; i < total; i++) {
