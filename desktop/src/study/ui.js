@@ -5,6 +5,7 @@ export const KEY = { run: mac ? "⌘ ↵" : "Ctrl ↵", check: mac ? "⇧ ⌘ �
 const PATHS = {
   today: `<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>`,
   review: `<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/>`,
+  lab: `<path d="M9.500 3.500h5M10.500 3.500v5.500l-5 9a2 2 0 0 0 1.700 3h9.600a2 2 0 0 0 1.700-3l-5-9V3.500M8 15h8"/>`,
   search: `<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>`,
   run: `<path d="M8 5.5v13l10-6.5z"/>`,
   check: `<path d="M5 12.5l4.5 4.5L19 7.5"/>`,

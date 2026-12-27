@@ -42,6 +42,15 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+      # The compiler the README asks people to install. It has gcc, and gdb for step-through.
+      # The runner's own gcc is taken off PATH so the app has to find this one itself.
+      - name: Install WinLibs as a learner would
+        shell: pwsh
+        run: |
+          winget install -e --id BrechtSanders.WinLibs.POSIX.UCRT --accept-source-agreements --accept-package-agreements --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $kept = $env:PATH -split ';' | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'gcc.exe')) }
+          "PATH=$($kept -join ';')" >> $env:GITHUB_ENV
       - run: npm ci
         working-directory: desktop
       - run: npm test

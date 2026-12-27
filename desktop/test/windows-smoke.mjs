@@ -74,8 +74,9 @@ try {
   assert.match(await page.locator("#result").innerText(), /a·b↵/);
   await shot("2-run");
   await page.click("[data-steps]");
-  await page.waitForSelector("#steps .bad");
-  assert.match(await page.locator("#steps").innerText(), /isn't available on Windows/);
+  await page.waitForSelector("#steps .memory, #steps .bad", { timeout: 90000 });
+  assert.equal(await count("#steps .bad"), 0, await page.locator("#steps").innerText());
+  await shot("2-step-through");
 
   await page.click("[data-check]");
   await page.waitForSelector(".cases .fail", { timeout: 60000 });
@@ -89,8 +90,36 @@ try {
   await page.waitForSelector(".done", { timeout: 60000 });
   await page.click('[data-theme="dark"]');
   await shot("4-passed-dark");
+
+  // The Lab: each line's effect, told and drawn.
+  await page.click('[data-go="lab"]');
+  const watch = async (program) => {
+    await page.click(`[data-program="${program}"]`);
+    await page.waitForSelector(".lab .cm-content");
+    await page.click("[data-watch]");
+    await page.waitForSelector(".stage .memory, .stage .bad", { timeout: 90000 });
+    assert.equal(await count(".stage .bad"), 0, await page.locator(".stage").innerText());
+    const captions = [];
+    const total = Number((await page.locator(".player .at").innerText()).split(" of ")[1]);
+    for (let i = 0; i < total; i++) {
+      captions.push(await page.locator(".stage .story").innerText());
+      if (i < total - 1) await page.click('.stage [data-step="1"]');
+    }
+    console.log(program, JSON.stringify(captions));
+    return captions;
+  };
+  const pointers = await watch("lab-2");
+  assert.ok(pointers.includes("p now points at x."));
+  assert.ok(pointers.includes("Followed p and changed x from 42 to 100."));
+  assert.equal(await count(".arrows .arrow"), 1);
+  await shot("5-lab-pointers");
+  const list = await watch("lab-5");
+  assert.ok(list.includes("block 2.next now points at block 1."));
+  assert.ok(list.includes("Block 1 was handed back to the heap."));
+  for (let i = 0; i < 19; i++) await page.click('.stage [data-step="-1"]');
+  await shot("6-lab-list");
   assert.deepEqual(errors, []);
-  console.log("Windows app: run, tests, editing and themes all work.");
+  console.log("Windows app: run, step-through, the Lab, tests, editing and themes all work.");
 } finally {
   await browser?.close().catch(() => {});
   app.kill();

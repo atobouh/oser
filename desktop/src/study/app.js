@@ -1,12 +1,13 @@
 import LESSONS from "./lessons.json";
 import { EXERCISES } from "../sticker-art.js";
-import { changes, locals, show } from "../trace.js";
+import { play } from "./memory.js";
+import { PROGRAMS } from "./lab.js";
 import { suite, verdict } from "../../../src/ide/workshop/cases.js";
 import { parseArgs } from "../../../src/ide/editor/arguments.ts";
 import { createEditor } from "./editor.js";
 import { today, addDays, addCards, due, grade } from "./review.js";
 import { api } from "./bridge.js";
-import { mac, KEY, icon, scrubber, setScrub, dragScrub } from "./ui.js";
+import { mac, KEY, icon } from "./ui.js";
 
 const ALL = LESSONS.flatMap((p) => p.exercises.map((e, k) => ({ ...e, project: p, k, short: EXERCISES[p.id][k].name })));
 const byId = Object.fromEntries(ALL.map((e) => [e.id, e]));
@@ -21,6 +22,7 @@ const strip = (html) => new DOMParser().parseFromString(html, "text/html").body.
 let data;
 let route = { view: "today" };
 let editor = null;
+let player = null; // the recording on screen, if any
 let flush = () => Promise.resolve();
 let visit = 0; // lets slow results notice that the screen has moved on
 
@@ -47,6 +49,7 @@ function rail() {
   $("#rail").innerHTML = `<div class="brand" data-tauri-drag-region>OSER<small>Foundation</small></div>
     <nav><button data-go="today" class="${route.view === "today" ? "on" : ""}">${icon("today")}Today</button>
       <button data-go="review" class="${route.view === "review" ? "on" : ""}">${icon("review")}Review${count ? `<span>${count}</span>` : ""}</button>
+      <button data-go="lab" class="${route.view === "lab" ? "on" : ""}">${icon("lab")}Lab</button>
       <button data-search>${icon("search")}Search<kbd>${KEY.find}</kbd></button></nav>
     <div class="tree">${LESSONS.map((p) => {
       const done = p.exercises.filter((e) => data.passed[e.id]).length;
@@ -61,10 +64,12 @@ async function go(next) {
   flush = () => Promise.resolve();
   editor?.destroy();
   editor = null;
+  player?.close();
+  player = null;
   route = next;
   visit++;
   rail();
-  ({ today: todayView, review: reviewView, exercise: exerciseView })[route.view]();
+  ({ today: todayView, review: reviewView, exercise: exerciseView, lab: labView })[route.view]();
 }
 
 // ---------- today ----------
@@ -228,8 +233,9 @@ async function exerciseView() {
         drawTests();
       }
       // A recording of older code would point at the wrong lines.
-      if (trace) {
-        trace = null;
+      if (player) {
+        player.close();
+        player = null;
         editor.mark(0);
         $("#steps").innerHTML = `<p class="muted">You changed the code. Run it again to step through it.</p>`;
       }
@@ -239,13 +245,13 @@ async function exerciseView() {
   });
   if (stored === null) api.saveCode(ex.id, ex.language, starter);
 
-  let trace = null, at = 0, lastInput = null, busy = false, results = null;
+  let lastInput = null, busy = false, results = null;
   const cases = () => [...(ex.suite ? suite(`/unix/${ex.suite}/`) : []), ...(data.cases[ex.id] ?? [])];
 
   function tab(name) {
     main.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
     main.querySelectorAll(".tab").forEach((t) => (t.hidden = t.id !== name));
-    editor.mark(name === "steps" && trace ? trace.steps[at].line : 0);
+    editor.mark(name === "steps" && player ? player.line() : 0);
   }
 
   const prepare = (test) => ({ ...test, args: parseArgs(test.args) });
@@ -348,7 +354,8 @@ async function exerciseView() {
     tab("steps");
     const panel = $("#steps");
     panel.innerHTML = `<p class="muted">Recording your program, one line at a time…</p>`;
-    trace = null;
+    player?.close();
+    player = null;
     let out;
     try {
       await write();
@@ -362,32 +369,7 @@ async function exerciseView() {
       panel.innerHTML = `<h4 class="bad">${esc(out.error ?? "Nothing to step through.")}</h4>`;
       return;
     }
-    trace = out.trace;
-    at = 0;
-    panel.innerHTML = `${scrubber(trace.steps.length)}<div id="frame"></div>`;
-    dragScrub($(".scrub", panel), trace.steps.length, step);
-    step(0);
-  }
-
-  function step(n) {
-    at = Math.max(0, Math.min(trace.steps.length - 1, n));
-    const s = trace.steps[at];
-    const change = changes(trace, at);
-    editor.mark(s.line);
-    setScrub($("#steps"), at, trace.steps.length);
-    const vars = Object.entries(locals(s));
-    const index = locals(s).i?.n;
-    // Command-line words are listed one by one, with the one the loop is on picked out.
-    const cell = (name, value) =>
-      name === "argv" && value.items
-        ? `<ol class="words">${value.items.map((w, n) => `<li class="${n === index ? "at" : ""}"><small>${n}</small>${esc(JSON.stringify(w))}</li>`).join("")}</ol>`
-        : esc(show(value));
-    const ended = at === trace.steps.length - 1 && trace.end.status !== "exited";
-    $("#frame").innerHTML = `<p class="story">${at ? esc(change.story) : "About to run the highlighted line."}</p>
-      ${ended ? `<h4 class="bad">The program ${esc(trace.end.status)} here.</h4>` : ""}
-      <div class="state"><table><caption>Variables</caption>${vars.map(([name, value]) => `<tr class="${change.vars.has(name) ? "changed" : ""}"><th>${esc(name)}</th><td>${cell(name, value)}</td></tr>`).join("") || `<tr><td class="muted">none yet</td></tr>`}</table>
-        <figure><figcaption>Printed so far</figcaption><pre>${visible(s.output)}</pre></figure></div>
-      ${s.heap.length ? `<p class="muted">${s.heap.length} block${s.heap.length === 1 ? "" : "s"} on the heap, ${s.heap.reduce((n, b) => n + b.size, 0)} bytes</p>` : ""}`;
+    player = play(panel, out.trace, (s) => !panel.hidden && editor.mark(s.line));
   }
 
   view.click = (t) => {
@@ -402,7 +384,7 @@ async function exerciseView() {
     else if ("reveal" in d) write().then(() => api.showCode(ex.id, ex.language));
     else if ("steps" in d) record(lastInput);
     else if (d.investigate !== undefined) record(cases()[Number(d.investigate)]);
-    else if (d.step) step(at + Number(d.step));
+    else if (d.step) player?.move(Number(d.step));
     else if ("complete" in d) {
       drawTests(complete("Marked complete."));
     } else if (d.remove !== undefined) {
@@ -421,7 +403,7 @@ async function exerciseView() {
   view.key = (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !e.defaultPrevented) return e.shiftKey ? check() : run();
     const typing = e.target.closest("input, textarea, .cm-editor");
-    if (!typing && trace && !$("#steps").hidden && (e.key === "ArrowRight" || e.key === "ArrowLeft")) step(at + (e.key === "ArrowRight" ? 1 : -1));
+    if (!typing && player && !$("#steps").hidden && (e.key === "ArrowRight" || e.key === "ArrowLeft")) player.move(e.key === "ArrowRight" ? 1 : -1);
   };
   main.onsubmit = (e) => {
     e.preventDefault();
@@ -441,7 +423,12 @@ async function exerciseView() {
     drawTests();
   };
 
-  // Drag to share the width between the lesson and the code.
+  resizable();
+  drawTests();
+}
+
+// Drag to share the width between the two halves of a bench.
+function resizable() {
   const divider = $(".divider");
   const width = (px) => {
     const bench = $(".bench").getBoundingClientRect();
@@ -456,7 +443,114 @@ async function exerciseView() {
     const d = e.key === "ArrowLeft" ? -40 : e.key === "ArrowRight" ? 40 : 0;
     if (d) width($(".read").getBoundingClientRect().right + d);
   };
-  drawTests();
+}
+
+// ---------- lab ----------
+async function labView() {
+  const program = PROGRAMS.find((p) => p.id === data.lab) ?? PROGRAMS[1];
+  const mine = visit;
+  const stored = await api.readCode(program.id, "c");
+  if (mine !== visit) return;
+  const main = $("#main");
+  main.innerHTML = `<div class="bench lab">
+    <div class="read code">
+      <header><div class="chips" role="radiogroup" aria-label="Program">${PROGRAMS.map((p) => `<button role="radio" aria-checked="${p === program}" data-program="${p.id}">${p.name}</button>`).join("")}</div></header>
+      <div id="editor"></div>
+      <div class="inputs"><label>Arguments<input id="args" spellcheck="false" placeholder="none"></label>
+        <label>Input<textarea id="stdin" rows="1" spellcheck="false" placeholder="what it reads"></textarea></label></div>
+    </div>
+    <div class="divider" role="separator" aria-label="Resize" tabindex="0"></div>
+    <div class="work">
+      <header><b>Memory</b><span id="saved"></span><button class="link" data-reveal>Show file</button><i></i>
+        <button class="primary" data-watch>${icon("run")}Watch it run<kbd>${KEY.run}</kbd></button></header>
+      <div class="stage tab"></div></div></div>`;
+  const stage = $(".stage");
+  const invite = `<div class="invite"><h2>See what each line does to memory.</h2><p>Press <b>Watch it run</b>, then step through with the arrow keys. Change the program and watch again.</p></div>`;
+  stage.innerHTML = invite;
+
+  let timer, pending = null, busy = false;
+  const write = () => {
+    clearTimeout(timer);
+    if (pending === null) return Promise.resolve();
+    const text = pending;
+    pending = null;
+    return api.saveCode(program.id, "c", text).then(() => mine === visit && ($("#saved").textContent = "Saved"), () => mine === visit && ($("#saved").textContent = "Couldn't save"));
+  };
+  flush = write;
+
+  async function watch() {
+    if (busy) return;
+    busy = true;
+    const button = $("[data-watch]");
+    button.disabled = true;
+    player?.close();
+    player = null;
+    editor.mark(0);
+    stage.innerHTML = `<p class="muted">Recording your program, one line at a time…</p>`;
+    try {
+      await write();
+      const code = editor.text();
+      const input = { args: parseArgs($("#args").value), stdin: $("#stdin").value };
+      // Compile first, so mistakes show the compiler's own words.
+      const built = await api.run(code, "c", [input]);
+      if (mine !== visit) return;
+      if (!built.compiled.ok) {
+        stage.innerHTML = `<h4 class="bad">It didn't compile.</h4><pre class="messages">${esc(built.compiled.messages)}</pre>`;
+        return;
+      }
+      const out = await api.trace(code, "c", input);
+      if (mine !== visit || code !== editor.text()) return;
+      if (!out.trace?.steps.length) stage.innerHTML = `<h4 class="bad">${esc(out.error ?? "Nothing to step through.")}</h4>`;
+      else {
+        player = play(stage, out.trace, (s) => editor.mark(s.line));
+        studied();
+      }
+    } catch (error) {
+      if (mine === visit) stage.innerHTML = `<h4 class="bad">${esc(error.message ?? error)}</h4>`;
+    } finally {
+      busy = false;
+      if (mine === visit) button.disabled = false;
+    }
+  }
+
+  editor = createEditor($("#editor"), {
+    doc: stored ?? program.code,
+    onChange(text) {
+      pending = text;
+      $("#saved").textContent = "";
+      clearTimeout(timer);
+      timer = setTimeout(write, 400);
+      // A recording of older code would point at the wrong lines.
+      if (player) {
+        player.close();
+        player = null;
+        editor.mark(0);
+        stage.innerHTML = `<p class="muted">You changed the code. Watch it run again.</p>`;
+      }
+    },
+    onRun: () => watch(),
+    onCheck: () => watch(),
+  });
+  if (stored === null) api.saveCode(program.id, "c", program.code);
+
+  view.click = (t) => {
+    const button = t.closest("button");
+    if (!button) return;
+    const d = button.dataset;
+    if (d.program) {
+      data.lab = d.program;
+      save();
+      go({ view: "lab" });
+    } else if ("watch" in d) watch();
+    else if ("reveal" in d) write().then(() => api.showCode(program.id, "c"));
+    else if (d.step) player?.move(Number(d.step));
+  };
+  view.key = (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !e.defaultPrevented) return watch();
+    const typing = e.target.closest("input, textarea, .cm-editor");
+    if (!typing && player && (e.key === "ArrowRight" || e.key === "ArrowLeft")) player.move(e.key === "ArrowRight" ? 1 : -1);
+  };
+  resizable();
 }
 
 // ---------- search ----------

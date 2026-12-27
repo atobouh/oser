@@ -25,6 +25,21 @@ mod unix {
         "No C compiler found. On a Mac, run: xcode-select --install".into()
     }
 
+    pub fn missing_debugger() -> String {
+        "Step-through needs python3 and lldb or gdb. On a Mac, run: xcode-select --install".into()
+    }
+
+    /// The command that records a run: the tracer, started by python, which
+    /// starts lldb, or gdb where there is no lldb.
+    pub fn recorder(tracer: &str, args: Vec<String>) -> Option<(PathBuf, Vec<String>, Vec<(String, String)>)> {
+        let path = std::env::var_os("PATH").unwrap_or_default();
+        let has = |name: &str| super::find(name, std::env::split_paths(&path)).is_some();
+        let env = if !has("lldb") && has("gdb") { vec![("OSER_DEBUGGER".to_string(), "gdb".to_string())] } else { vec![] };
+        let mut command = vec![tracer.to_string()];
+        command.extend(args);
+        Some(("python3".into(), command, env))
+    }
+
     /// The program and whatever it starts share a process group.
     pub struct Group(i32);
 
@@ -88,10 +103,29 @@ mod windows {
     // So the program runs without the compiler's DLLs beside it.
     pub const LINK_FLAGS: &[&str] = &["-static"];
 
-    pub fn compiler(language: &str) -> Option<PathBuf> {
-        let name = if language == "cpp" { "g++.exe" } else { "gcc.exe" };
+    fn tool(name: &str) -> Option<PathBuf> {
         let path = std::env::var_os("PATH").unwrap_or_default();
         super::find(name, std::env::split_paths(&path).chain(super::usual_folders(std::env::var_os("LOCALAPPDATA"))))
+    }
+
+    pub fn compiler(language: &str) -> Option<PathBuf> {
+        tool(if language == "cpp" { "g++.exe" } else { "gcc.exe" })
+    }
+
+    pub fn missing_debugger() -> String {
+        "Step-through needs gdb with Python, which comes with WinLibs: winget install -e --id BrechtSanders.WinLibs.POSIX.UCRT".into()
+    }
+
+    /// The command that records a run: gdb, running the tracer in its own python.
+    pub fn recorder(tracer: &str, args: Vec<String>) -> Option<(PathBuf, Vec<String>, Vec<(String, String)>)> {
+        let (gdb, gcc) = (tool("gdb.exe")?, tool("gcc.exe")?);
+        // The app's folder can arrive as \\?\C:\..., which gcc and gdb can't read.
+        let tracer = tracer.strip_prefix(r"\\?\").unwrap_or(tracer);
+        let env = vec![
+            ("OSER_TRACE_ARGS".to_string(), serde_json::to_string(&args).ok()?),
+            ("OSER_CC".to_string(), gcc.to_string_lossy().into_owned()),
+        ];
+        Some((gdb, ["--batch", "-nx", "-x", tracer].map(String::from).to_vec(), env))
     }
 
     pub fn missing_compiler() -> String {

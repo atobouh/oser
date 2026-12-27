@@ -81,10 +81,10 @@ fn collect(mut pipe: impl Read + Send + 'static, over: Arc<AtomicBool>) -> Strea
     Stream { bytes, done }
 }
 
-fn exec(program: &Path, args: &[String], cwd: &Path, input: &str, timeout: Duration) -> Outcome {
+fn exec(program: &Path, args: &[String], cwd: &Path, input: &str, timeout: Duration, env: &[(String, String)]) -> Outcome {
     let failed = |message: String| Outcome { stdout: String::new(), stderr: message, code: None, signal: None, stopped: "missing", file: None };
     let mut command = Command::new(program);
-    command.args(args).current_dir(cwd).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    command.args(args).envs(env.iter().map(|(k, v)| (k, v))).current_dir(cwd).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
     // Grouped, so a timeout also stops anything it started.
     platform::prepare(&mut command);
     let mut child = match command.spawn() {
@@ -150,7 +150,7 @@ fn compile(source: &str, language: &str, dir: &Path) -> std::io::Result<Compiled
     let mut args: Vec<String> = [standard, "-Wall", "-Wextra", "-g", "-pthread"].map(String::from).to_vec();
     args.extend(platform::LINK_FLAGS.iter().map(|f| f.to_string()));
     args.extend([file, "-o", platform::PROGRAM].map(String::from));
-    let result = exec(&compiler, &args, dir, "", Duration::from_secs(30));
+    let result = exec(&compiler, &args, dir, "", Duration::from_secs(30), &[]);
     let messages = if result.stopped == "missing" {
         platform::missing_compiler()
     } else {
@@ -176,7 +176,7 @@ pub fn run(source: &str, language: &str, cases: &[Case]) -> std::io::Result<Run>
                     std::fs::write(dir.path().join(name_of(name)), content)?;
                 }
             }
-            let mut outcome = exec(&build.path().join(platform::PROGRAM), &case.args, dir.path(), &case.stdin, Duration::from_secs(5));
+            let mut outcome = exec(&build.path().join(platform::PROGRAM), &case.args, dir.path(), &case.stdin, Duration::from_secs(5), &[]);
             if let Some(name) = &case.check_file {
                 outcome.file = Some(std::fs::read(dir.path().join(name_of(name))).ok().map(|b| platform::text(&b[..b.len().min(LIMIT)])));
             }
@@ -186,11 +186,8 @@ pub fn run(source: &str, language: &str, cases: &[Case]) -> std::io::Result<Run>
     Ok(Run { compiled, results })
 }
 
-/// Records a step-by-step trace with tracer/tracer.py (needs python3 and lldb).
+/// Records a step-by-step trace with tracer/tracer.py.
 pub fn trace(tracer: &Path, source: &str, language: &str, args: &[String], stdin: &str) -> Result<serde_json::Value, String> {
-    if cfg!(windows) {
-        return Err("Step-through needs Linux or macOS. It isn't available on Windows yet.".into());
-    }
     if language != "c" {
         return Err("Step-through works on C programs only.".into());
     }
@@ -199,18 +196,19 @@ pub fn trace(tracer: &Path, source: &str, language: &str, args: &[String], stdin
     }
     let dir = tempfile::Builder::new().prefix("oser-trace-").tempdir().map_err(|e| e.to_string())?;
     std::fs::write(dir.path().join("main.c"), source).map_err(|e| e.to_string())?;
-    let mut command = vec![tracer.to_string_lossy().into_owned(), "main.c".into(), "-o".into(), "trace.json".into(), format!("--stdin={stdin}"), "--".into()];
-    command.extend_from_slice(args);
-    let result = exec(Path::new("python3"), &command, dir.path(), "", Duration::from_secs(60));
-    let recorded = std::fs::read(dir.path().join("trace.json")).ok().filter(|_| result.code == Some(0));
+    let mut wanted: Vec<String> = vec!["main.c".into(), "-o".into(), "trace.json".into(), format!("--stdin={stdin}"), "--".into()];
+    wanted.extend_from_slice(args);
+    let Some((program, command, env)) = platform::recorder(&tracer.to_string_lossy(), wanted) else {
+        return Err(platform::missing_debugger());
+    };
+    let result = exec(&program, &command, dir.path(), "", Duration::from_secs(90), &env);
+    if result.stopped == "timeout" {
+        return Err("Recording took too long. Try a shorter program or a smaller input.".into());
+    }
+    let recorded = std::fs::read(dir.path().join("trace.json")).ok();
     match recorded.and_then(|bytes| serde_json::from_slice(&bytes).ok()) {
         Some(trace) => Ok(trace),
-        None => Err(result
-            .stderr
-            .lines()
-            .find_map(|line| line.strip_prefix("tracer:"))
-            .map_or("Step-through needs python3 and lldb. On a Mac, run: xcode-select --install", str::trim_start)
-            .to_string()),
+        None => Err(result.stderr.lines().find_map(|line| line.strip_prefix("tracer:")).map_or_else(platform::missing_debugger, |why| why.trim_start().to_string())),
     }
 }
 
@@ -270,5 +268,17 @@ int main(int argc, char **argv) {
         let started = Instant::now();
         assert_eq!(once(source, Case::default()).results[0].stopped, "timeout");
         assert!(started.elapsed() < Duration::from_secs(20));
+    }
+
+    #[test]
+    fn a_run_can_be_recorded() {
+        let tracer = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("tracer").join("tracer.py");
+        let source = "#include <stdio.h>\nint main(void) {\n    int x = 42;\n    int *p = &x;\n    *p = 100;\n    printf(\"%d\", x);\n    return 0;\n}\n";
+        let trace = trace(&tracer, source, "c", &[], "").unwrap();
+        assert_eq!(trace["output"], "100", "{trace}");
+        let last = trace["steps"].as_array().unwrap().last().unwrap();
+        let variable = |name: &str| last["stack"][0]["variables"].as_array().unwrap().iter().find(|v| v["name"] == name).unwrap()["value"].clone();
+        assert_eq!(variable("x")["n"], 100);
+        assert_eq!(variable("p")["to"], variable("x")["at"]);
     }
 }

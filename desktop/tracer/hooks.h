@@ -2,9 +2,11 @@
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
+#ifndef _WIN32
 #include <unistd.h>
 pid_t oser_fork(void);
 #define fork() oser_fork()
+#endif
 int oser_thread(pthread_t *, const pthread_attr_t *, void *(*)(void *), void *);
 #define pthread_create(t, a, f, x) oser_thread(t, a, f, x)
 void *oser_malloc(size_t);

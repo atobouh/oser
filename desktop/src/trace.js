@@ -1,4 +1,5 @@
 // A recording made by tracer/tracer.py, read the same way by every style.
+import { blockNames, locate, pastEnd, places } from "./memory-model.js";
 import say from "../tracer/examples/say.json";
 import count from "../tracer/examples/count.json";
 import playlist from "../tracer/examples/playlist.json";
@@ -20,29 +21,54 @@ export const charName = (code) => (code === 10 ? "\\n" : code === 32 ? "space" :
 // Variables of the running function, by name.
 export const locals = (step) => Object.fromEntries(step.stack[0].variables.map((v) => [v.name, v.value]));
 
-// Pointers that were re-aimed and struct fields that were rewritten.
-function rewired(before, now) {
-  const value = (b) => Object.fromEntries((b.value?.fields ?? []).map((f) => [f.name, f.value]));
-  const name = (step, address) => {
-    if (!address) return "NULL";
-    const block = step.heap.find((b) => b.address === address);
-    const text = block?.value?.fields.find((f) => f.value.text != null)?.value.text;
-    return text ? `"${text}"` : block ? "a heap block" : "freed memory";
-  };
+// What an address holds, in words.
+function target(step, names, address) {
+  if (!address) return "NULL";
+  const place = locate(step, names, address);
+  const past = !place && pastEnd(step, names, address);
+  if (past) return `just past the end of ${past.name}`;
+  if (!place) return "memory that isn't there any more";
+  const block = place.whole && step.heap.find((b) => b.address === place.at);
+  const label = block?.value?.fields?.find((f) => f.value.kind === "pointer" && f.value.text != null)?.value.text;
+  return label ? `"${label}"` : place.name;
+}
+
+const scalar = (v) => v && (v.kind === "number" || v.kind === "char");
+
+// A node with a word in it is better known by that word than by its number.
+const labelled = (step, names, name) => name.replace(/^block \d+/, (block) => {
+  const found = step.heap.find((b) => names.get(b.address) === block);
+  const word = found?.value?.fields?.find((f) => f.value.kind === "pointer" && f.value.text != null)?.value.text;
+  return word ? `"${word}"` : block;
+});
+
+// Pointers that were aimed somewhere new, including struct fields.
+function rewired(before, now, names) {
   const said = [];
-  const old = locals(before);
-  for (const [n, v] of Object.entries(locals(now))) {
-    if (v.kind === "pointer" && v.text === undefined && old[n] && old[n].to !== v.to) said.push(v.to ? `${n} now points at ${name(now, v.to)}` : `${n} is now NULL`);
-  }
-  for (const block of now.heap) {
-    const prev = before.heap.find((b) => b.address === block.address);
-    if (!prev?.value) continue;
-    const was = value(prev);
-    for (const [field, v] of Object.entries(value(block))) {
-      if (v.kind === "pointer" && v.text === undefined && was[field]?.to !== v.to) said.push(`${name(now, block.address)}.${field} now points at ${name(now, v.to)}`);
+  const old = new Map(places(before, names).filter((p) => p.value?.kind === "pointer").map((p) => [`${p.name}@${p.at}`, p.value.to]));
+  const mine = new Set(now.stack[0].variables.map((v) => v.name));
+  for (const p of places(now, names)) {
+    if (p.value?.kind !== "pointer" || p.value.text !== undefined) continue;
+    // Other functions' variables can't have been aimed by this line, except through a pointer.
+    if (p.region === "stack" && !mine.has(p.name.split(/[.[]/)[0])) continue;
+    const key = `${p.name}@${p.at}`;
+    // What a brand new block happens to start with isn't news.
+    if (p.region === "heap" && !old.has(key) && !p.value.to) continue;
+    if (old.has(key) ? old.get(key) !== p.value.to : !p.value.to || locate(now, names, p.value.to)) {
+      const name = labelled(now, names, p.name);
+      said.push(p.value.to ? `${name} now points at ${target(now, names, p.value.to)}` : `${name} ${old.has(key) ? "is now" : "starts as"} NULL`);
     }
   }
   return said;
+}
+
+// A line like *p = 100 or n->value = i changes something by way of a pointer.
+function followed(before, now, names, source) {
+  const via = source.match(/^\(?\s*\*+\s*\(?\s*([A-Za-z_]\w*)/)?.[1] ?? source.match(/^([A-Za-z_]\w*)\s*->/)?.[1];
+  if (!via) return "";
+  const old = new Map(places(before, names).filter((p) => scalar(p.value)).map((p) => [p.at, p.value]));
+  const changed = places(now, names).filter((p) => scalar(p.value) && p.name !== via && old.has(p.at) && show(old.get(p.at)) !== show(p.value));
+  return changed.map((p) => `Followed ${via} and changed ${p.name} from ${show(old.get(p.at))} to ${show(p.value)}.`).join(" ");
 }
 
 // What the line that just ran did, worked out by comparing two steps.
@@ -51,8 +77,10 @@ export function changes(trace, i) {
   const before = trace.steps[i - 1];
   const out = { vars: new Set(), printed: "", made: [], freed: [], story: "" };
   if (!before) return { ...out, story: "The program is about to start." };
+  const names = blockNames(trace);
   const old = locals(before);
-  const same = now.stack[0].function === before.stack[0].function;
+  // A recursive call has the same name but is not the same call.
+  const same = now.stack.length === before.stack.length && now.stack[0].function === before.stack[0].function;
   for (const v of now.stack[0].variables) {
     if (!same || !old[v.name] || JSON.stringify(old[v.name]) !== JSON.stringify(v.value)) out.vars.add(v.name);
   }
@@ -63,17 +91,25 @@ export function changes(trace, i) {
   out.freed = before.heap.filter((b) => !has.has(b.address));
 
   const source = trace.source[before.line - 1].trim();
-  const set = [...out.vars].filter((n) => same && old[n] && locals(now)[n].kind === "number");
+  const set = [...out.vars].filter((n) => same && old[n] && scalar(locals(now)[n]) && show(old[n]) !== show(locals(now)[n]));
+  // A new variable is only news if this line gave it its value.
+  const born = same ? [...out.vars].filter((n) => !old[n] && (scalar(locals(now)[n]) || locals(now)[n].kind === "array") && new RegExp(`\\b${n}\\s*(\\[[^\\]]*\\]\\s*)?=(?!=)`).test(source)) : [];
+  const holds = (v) => (v.kind === "array" ? v.items.map(show).join(", ") : show(v));
   const took = /getchar/.test(source) && [...out.vars].find((n) => new RegExp(`\\b${n}\\s*=\\s*getchar`).test(source));
   const test = /^(\}\s*)?(else\s+)?(if|while|for)\b/.test(source);
-  if (took) out.story = locals(now)[took].n < 0 ? "No input left." : `Took the next character: ${charName(locals(now)[took].n)}.`;
+  const through = same ? followed(before, now, names, source) : "";
+  const aimed = same ? rewired(before, now, names) : [];
+  const n = locals(now)[took];
+  if (took) out.story = (n.n ?? n.code) < 0 ? "No input left." : `Took the next character: ${charName(n.n ?? n.code)}.`;
   else if (out.printed) out.story = `It printed ${JSON.stringify(out.printed)}.`;
-  else if (out.freed.length) out.story = "That block of memory was handed back.";
-  else if (out.made.length) out.story = "A new block of memory appeared on the heap.";
+  else if (out.freed.length) out.story = `${out.freed.map((b) => names.get(b.address)).join(" and ")} was handed back to the heap.`.replace(/^b/, "B");
+  else if (out.made.length) out.story = `A new block appeared on the heap${aimed.length ? `, and ${aimed.join(", ")}` : ""}.`;
+  else if (through) out.story = through;
   else if (/\bcontinue;/.test(source) && /^if/.test(source) && now.line < before.line) out.story = "Skipped the rest and went round the loop again.";
-  else if (same && rewired(before, now).length) out.story = rewired(before, now).join(", ") + ".";
-  else if (set.length) out.story = set.map((n) => `${n} went from ${show(old[n])} to ${show(locals(now)[n])}`).join(", ") + ".";
+  else if (aimed.length) out.story = aimed.join(", ") + ".";
+  else if (set.length) out.story = set.map((name) => `${name} went from ${show(old[name])} to ${show(locals(now)[name])}`).join(", ") + ".";
   else if (!same) out.story = now.stack.length > before.stack.length ? `Stepped into ${now.stack[0].function}.` : `Back in ${now.stack[0].function}.`;
+  else if (born.length) out.story = born.map((name) => `${name} now holds ${holds(locals(now)[name])}`).join(", ") + ".";
   else if (test && source.endsWith("{")) out.story = now.line === before.line + 1 ? "The test was true, so it went in." : "The test was false, so it jumped past.";
   else if (test) out.story = "The test was false, so nothing happened.";
   else out.story = `Ran: ${source}`;
