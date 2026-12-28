@@ -1,7 +1,7 @@
 """Records a run through lldb's Python module."""
 import os
 import lldb
-from common import MAX_ITEMS, MAX_STEPS, Lines, heap_log, heap_values, only_one, read, ready
+from common import MAX_ITEMS, MAX_STEPS, Lines, heap_log, heap_values, is_file, only_one, read, ready
 
 
 class Reader:
@@ -33,7 +33,12 @@ class Reader:
             out = {"kind": "pointer", "to": address}
             if pointee.GetBasicType() in (lldb.eBasicTypeChar, lldb.eBasicTypeSignedChar):
                 out["text"] = self.cstring(address)
-            if address and pointee.GetByteSize():
+            if address and pointee.IsFunctionType():
+                found = self.process.GetTarget().ResolveLoadAddress(address)
+                out["label"] = (found.GetSymbol().GetName() or "a function") + "()"
+            elif address and is_file(t.GetPointeeType().GetName()):
+                out["label"] = "an open file"
+            elif address and pointee.GetByteSize():
                 self.types[address] = pointee
             return out
         if t.IsArrayType():

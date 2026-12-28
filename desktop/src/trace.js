@@ -54,9 +54,9 @@ function rewired(before, now, names) {
     const key = `${p.name}@${p.at}`;
     // What a brand new block happens to start with isn't news.
     if (p.region === "heap" && !old.has(key) && !p.value.to) continue;
-    if (old.has(key) ? old.get(key) !== p.value.to : !p.value.to || locate(now, names, p.value.to)) {
+    if (old.has(key) ? old.get(key) !== p.value.to : !p.value.to || p.value.label || locate(now, names, p.value.to)) {
       const name = labelled(now, names, p.name);
-      said.push(p.value.to ? `${name} now points at ${target(now, names, p.value.to)}` : `${name} ${old.has(key) ? "is now" : "starts as"} NULL`);
+      said.push(p.value.to ? `${name} now points at ${p.value.label ?? target(now, names, p.value.to)}` : `${name} ${old.has(key) ? "is now" : "starts as"} NULL`);
     }
   }
   return said;
@@ -112,7 +112,12 @@ export function changes(trace, i) {
   const set = [...out.vars].filter((n) => same && old[n] && scalar(locals(now)[n]) && show(old[n]) !== show(locals(now)[n]));
   // A new variable is only news if this line gave it its value.
   const born = same ? [...out.vars].filter((n) => !old[n] && (scalar(locals(now)[n]) || locals(now)[n].kind === "array") && new RegExp(`\\b${n}\\s*(\\[[^\\]]*\\]\\s*)?=(?!=)`).test(source)) : [];
-  const holds = (v) => (v.kind === "array" ? v.items.map(show).join(", ") : show(v));
+  // Characters in a row read as text, up to the zero that ends it; long rows are cut short.
+  const holds = (v) => {
+    if (v.kind !== "array") return show(v);
+    if (v.items[0]?.kind === "char") return JSON.stringify(String.fromCharCode(...v.items.map((c) => c.code)).split("\0")[0]);
+    return v.items.slice(0, 8).map(show).join(", ") + (v.items.length > 8 ? ", …" : "");
+  };
   const took = /getchar/.test(source) && [...out.vars].find((n) => new RegExp(`\\b${n}\\s*=\\s*getchar`).test(source));
   const test = /^(\}\s*)?(else\s+)?(if|while|for)\b/.test(source);
   const through = same ? followed(trace, i, names, source) : "";
@@ -130,6 +135,7 @@ export function changes(trace, i) {
   else if (born.length) out.story = born.map((name) => `${name} now holds ${holds(locals(now)[name])}`).join(", ") + ".";
   else if (test && source.endsWith("{")) out.story = now.line === before.line + 1 ? "The test was true, so it went in." : "The test was false, so it jumped past.";
   else if (test) out.story = "The test was false, so nothing happened.";
+  else if (/^\w[\w\s*]*\([^;=]*\)\s*\{$/.test(source)) out.story = "Got ready to run.";
   else out.story = `Ran: ${source}`;
   return out;
 }

@@ -4,8 +4,8 @@ import { EditorView, Decoration, keymap, lineNumbers, highlightActiveLine, drawS
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { bracketMatching, indentOnInput, indentUnit, syntaxHighlighting, HighlightStyle } from "@codemirror/language";
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
-import { cpp } from "@codemirror/lang-cpp";
-import { tags as t } from "@lezer/highlight";
+import { cpp, cppLanguage } from "@codemirror/lang-cpp";
+import { tags as t, classHighlighter, highlightCode } from "@lezer/highlight";
 
 const setLine = StateEffect.define();
 const current = StateField.define({
@@ -29,6 +29,16 @@ const colours = HighlightStyle.define([
   { tag: [t.processingInstruction, t.macroName], color: "var(--muted)" },
 ]);
 
+// A read-only program, coloured like the editor.
+export function paint(code) {
+  const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  let out = "";
+  highlightCode(code, cppLanguage.parser.parse(code), classHighlighter,
+    (text, classes) => (out += classes ? `<span class="${classes}">${escape(text)}</span>` : escape(text)),
+    () => (out += "\n"));
+  return out;
+}
+
 export function createEditor(parent, { doc, onChange, onRun, onCheck }) {
   const view = new EditorView({
     parent,
@@ -50,6 +60,7 @@ export function createEditor(parent, { doc, onChange, onRun, onCheck }) {
   return {
     text: () => view.state.doc.toString(),
     destroy: () => view.destroy(),
+    replace: (text) => view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } }),
     mark(line) {
       const effects = [setLine.of(line)];
       if (line && line <= view.state.doc.lines) effects.push(EditorView.scrollIntoView(view.state.doc.line(line).from, { y: "nearest" }));

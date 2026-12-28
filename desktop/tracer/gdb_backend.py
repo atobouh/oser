@@ -1,7 +1,7 @@
 """Records a run through gdb's Python module. This is the recorder on Windows."""
 import os, shlex, subprocess
 import gdb
-from common import MAX_ITEMS, MAX_STEPS, WINDOWS, Lines, heap_log, heap_values, only_one, read, ready
+from common import MAX_ITEMS, MAX_STEPS, WINDOWS, Lines, heap_log, heap_values, is_file, only_one, read, ready
 
 CHARS = ("char", "signed char")
 
@@ -44,7 +44,11 @@ class Reader:
             out = {"kind": "pointer", "to": address}
             if pointee.unqualified().name in CHARS:
                 out["text"] = cstring(address)
-            if address and pointee.code not in (gdb.TYPE_CODE_VOID, gdb.TYPE_CODE_FUNC) and pointee.sizeof:
+            if address and pointee.code == gdb.TYPE_CODE_FUNC:
+                out["label"] = gdb.execute(f"info symbol {address:#x}", to_string=True).split()[0] + "()"
+            elif address and is_file(str(t.target())):
+                out["label"] = "an open file"
+            elif address and pointee.code != gdb.TYPE_CODE_VOID and pointee.sizeof:
                 self.types[address] = pointee
             return out
         if t.code == gdb.TYPE_CODE_ARRAY:

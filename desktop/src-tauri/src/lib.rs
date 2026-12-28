@@ -58,9 +58,9 @@ async fn run_code(source: String, language: String, cases: Vec<runner::Case>) ->
 }
 
 #[tauri::command]
-async fn trace(app: AppHandle, source: String, language: String, args: Vec<String>, stdin: String) -> Result<Value, String> {
+async fn trace(app: AppHandle, source: String, language: String, args: Vec<String>, stdin: String, files: runner::Files) -> Result<Value, String> {
     let tracer = app.path().resolve("tracer/tracer.py", BaseDirectory::Resource).map_err(text)?;
-    tauri::async_runtime::spawn_blocking(move || match runner::trace(&tracer, &source, &language, &args, &stdin) {
+    tauri::async_runtime::spawn_blocking(move || match runner::trace(&tracer, &source, &language, &args, &stdin, &files) {
         Ok(trace) => json!({ "trace": trace }),
         Err(error) => json!({ "error": error }),
     })

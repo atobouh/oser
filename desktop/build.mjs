@@ -2,6 +2,7 @@
 import { build } from "esbuild";
 import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { lessons } from "./lessons.mjs";
+import { course } from "./course.mjs";
 
 // Exercise titles, in the order each project's README links them.
 const FOLDERS = { unix: "01-unix-tools", text: "02-text", lru: "03-cache", shell: "04-shell", alloc: "05-allocators", vm: "06-memory", broker: "07-broker", records: "08-records", search: "09-search", tcp: "12-tcp" };
@@ -25,6 +26,7 @@ cpSync("src/index.html", "dist/index.html");
 // The learning app.
 mkdirSync("dist/app", { recursive: true });
 writeFileSync("src/study/lessons.json", JSON.stringify(lessons()) + "\n");
+writeFileSync("src/study/course.json", JSON.stringify(course()) + "\n");
 await build({ entryPoints: ["src/study/app.js"], bundle: true, minify: true, format: "iife", outfile: "dist/app/study.js" });
 await build({ entryPoints: ["src/study/style.css"], bundle: true, minify: true, loader: { ".woff2": "dataurl", ".woff": "empty" }, outfile: "dist/app/study.css" });
 cpSync("src/study.html", "dist/app/index.html");

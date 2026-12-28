@@ -22,7 +22,7 @@ except ImportError:
     lldb = None
 
 
-def trace(source, args, stdin):
+def trace(source, args, stdin, cwd=None):
     source = os.path.abspath(source)
     if gdb:
         from gdb_backend import record
@@ -35,7 +35,7 @@ def trace(source, args, stdin):
         paths = {name: os.path.join(work, name) for name in ("out", "in", "heap")}
         with open(paths["in"], "w", newline="") as f:
             f.write(stdin)
-        steps, end = record(source, exe, args, work, paths)
+        steps, end = record(source, exe, args, os.path.abspath(cwd or work), paths)
         output = read(paths["out"])
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -55,8 +55,9 @@ def run(argv):
     parser.add_argument("source")
     parser.add_argument("-o", "--out", default="-")
     parser.add_argument("--stdin", default="")
+    parser.add_argument("--cwd", help="folder the program runs in")
     options = parser.parse_args(argv[:cut])
-    result = trace(options.source, argv[cut + 1:], options.stdin)
+    result = trace(options.source, argv[cut + 1:], options.stdin, options.cwd)
     text = json.dumps(result, separators=(",", ":"))
     if options.out == "-":
         print(text)

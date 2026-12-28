@@ -89,3 +89,11 @@ def ready(declared, line, finished, source):
     if declared in finished:
         return True
     return declared < line and "=" not in (source[declared - 1] if 0 < declared <= len(source) else "")
+
+
+# The C library's own names for FILE. What it points at isn't the learner's memory.
+FILE_TYPES = ("FILE", "_IO_FILE", "_iobuf", "__sFILE")
+
+
+def is_file(name):
+    return name.replace("struct ", "").strip() in FILE_TYPES

@@ -13,13 +13,16 @@ use std::time::{Duration, Instant};
 
 const LIMIT: usize = 64 * 1024;
 
+/// Files a program finds beside it; `None` means one it is expected to create.
+pub type Files = BTreeMap<String, Option<String>>;
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 #[derive(Default)]
 pub struct Case {
     pub args: Vec<String>,
     pub stdin: String,
-    pub files: BTreeMap<String, Option<String>>,
+    pub files: Files,
     pub check_file: Option<String>,
 }
 
@@ -163,6 +166,15 @@ fn name_of(path: &str) -> &std::ffi::OsStr {
     Path::new(path).file_name().unwrap_or_else(|| "file".as_ref())
 }
 
+fn place(dir: &Path, files: &Files) -> std::io::Result<()> {
+    for (name, content) in files {
+        if let Some(content) = content {
+            std::fs::write(dir.join(name_of(name)), content)?;
+        }
+    }
+    Ok(())
+}
+
 /// Runs each case from a clean folder.
 pub fn run(source: &str, language: &str, cases: &[Case]) -> std::io::Result<Run> {
     let build = tempfile::Builder::new().prefix("oser-build-").tempdir()?;
@@ -171,11 +183,7 @@ pub fn run(source: &str, language: &str, cases: &[Case]) -> std::io::Result<Run>
     if compiled.ok {
         for case in cases {
             let dir = tempfile::Builder::new().prefix("oser-run-").tempdir()?;
-            for (name, content) in &case.files {
-                if let Some(content) = content {
-                    std::fs::write(dir.path().join(name_of(name)), content)?;
-                }
-            }
+            place(dir.path(), &case.files)?;
             let mut outcome = exec(&build.path().join(platform::PROGRAM), &case.args, dir.path(), &case.stdin, Duration::from_secs(5), &[]);
             if let Some(name) = &case.check_file {
                 outcome.file = Some(std::fs::read(dir.path().join(name_of(name))).ok().map(|b| platform::text(&b[..b.len().min(LIMIT)])));
@@ -187,7 +195,7 @@ pub fn run(source: &str, language: &str, cases: &[Case]) -> std::io::Result<Run>
 }
 
 /// Records a step-by-step trace with tracer/tracer.py.
-pub fn trace(tracer: &Path, source: &str, language: &str, args: &[String], stdin: &str) -> Result<serde_json::Value, String> {
+pub fn trace(tracer: &Path, source: &str, language: &str, args: &[String], stdin: &str, files: &Files) -> Result<serde_json::Value, String> {
     if language != "c" {
         return Err("Step-through works on C programs only.".into());
     }
@@ -196,7 +204,10 @@ pub fn trace(tracer: &Path, source: &str, language: &str, args: &[String], stdin
     }
     let dir = tempfile::Builder::new().prefix("oser-trace-").tempdir().map_err(|e| e.to_string())?;
     std::fs::write(dir.path().join("main.c"), source).map_err(|e| e.to_string())?;
-    let mut wanted: Vec<String> = vec!["main.c".into(), "-o".into(), "trace.json".into(), format!("--stdin={stdin}"), "--".into()];
+    // The program runs in a folder of its own, holding only the files it was given.
+    let cwd = dir.path().join("run");
+    std::fs::create_dir(&cwd).and_then(|()| place(&cwd, files)).map_err(|e| e.to_string())?;
+    let mut wanted: Vec<String> = vec!["main.c".into(), "-o".into(), "trace.json".into(), "--cwd=run".into(), format!("--stdin={stdin}"), "--".into()];
     wanted.extend_from_slice(args);
     let Some((program, command, env)) = platform::recorder(&tracer.to_string_lossy(), wanted) else {
         return Err(platform::missing_debugger());
@@ -274,11 +285,20 @@ int main(int argc, char **argv) {
     fn a_run_can_be_recorded() {
         let tracer = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("tracer").join("tracer.py");
         let source = "#include <stdio.h>\nint main(void) {\n    int x = 42;\n    int *p = &x;\n    *p = 100;\n    printf(\"%d\", x);\n    return 0;\n}\n";
-        let trace = trace(&tracer, source, "c", &[], "").unwrap();
+        let trace = trace(&tracer, source, "c", &[], "", &Files::new()).unwrap();
         assert_eq!(trace["output"], "100", "{trace}");
         let last = trace["steps"].as_array().unwrap().last().unwrap();
         let variable = |name: &str| last["stack"][0]["variables"].as_array().unwrap().iter().find(|v| v["name"] == name).unwrap()["value"].clone();
         assert_eq!(variable("x")["n"], 100);
         assert_eq!(variable("p")["to"], variable("x")["at"]);
+    }
+
+    #[test]
+    fn a_recorded_program_finds_its_files() {
+        let tracer = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("tracer").join("tracer.py");
+        let source = "#include <stdio.h>\nint main(void) {\n    FILE *f = fopen(\"word.txt\", \"r\");\n    int c = f ? fgetc(f) : '?';\n    printf(\"%c\", c);\n    return 0;\n}\n";
+        let files = Files::from([("word.txt".to_string(), Some("hello".to_string()))]);
+        let trace = trace(&tracer, source, "c", &[], "", &files).unwrap();
+        assert_eq!(trace["output"], "h", "{trace}");
     }
 }

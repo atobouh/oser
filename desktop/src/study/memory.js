@@ -32,6 +32,7 @@ function draw(step, names, before, everFreed) {
     if (v.kind === "pointer") {
       const place = locate(step, names, v.to);
       if (!v.to) inside = `<span class="null">NULL</span>`;
+      else if (v.label) inside = `<span class="literal">${esc(v.label)}</span>`;
       else if (place) inside = `<span class="from">${hex(v.to)}</span><i class="dot" data-to="${v.to}" role="img" aria-label="points at ${esc(place.name)}"></i>`;
       else if (pastEnd(step, names, v.to)) inside = `<span class="from">${hex(v.to)}</span><span class="null">past ${esc(pastEnd(step, names, v.to).name)}</span>`;
       else if (v.text != null && !everFreed.has(v.to)) inside = `<span class="literal">${esc(JSON.stringify(v.text))}</span>`;

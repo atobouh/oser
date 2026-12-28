@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright-core";
+import { course } from "../course.mjs";
 
 const [exe, shots] = process.argv.slice(2);
 mkdirSync(shots, { recursive: true });
@@ -66,7 +67,46 @@ try {
   await page.waitForFunction(() => window.ready === true);
   await page.click('[data-theme="light"]');
   await shot("1-today-light");
+
+  // Learn C: solve the first exercise, watch an example, and run a program that reads a file.
+  const lessons = course();
+  const solve = async (code) => {
+    await page.click(".cm-content");
+    await page.keyboard.press("Control+a");
+    await page.keyboard.insertText(code);
+    await page.click("[data-check]");
+    await page.waitForSelector(".done, .cases .fail, #tests .messages", { timeout: 60000 });
+    assert.equal(await count(".done"), 1, await page.locator("#tests").innerText());
+  };
   await page.click(".resume [data-open]");
+  await page.waitForSelector(".tasks .task");
+  await page.waitForSelector(".cm-content");
+  await solve(lessons[0].tasks[0].solution);
+  await shot("c1-lesson");
+  await page.click(".example [data-example] >> nth=0");
+  await page.waitForSelector(".stage .memory, .stage h4.bad", { timeout: 90000 });
+  assert.equal(await count(".stage h4.bad"), 0, await page.locator(".stage").innerText());
+  await shot("c2-example");
+  await page.click("[data-back]");
+  await page.waitForSelector(".tasks .task");
+  await page.click('#rail [data-open="c-15"]');
+  await page.waitForFunction(() => document.querySelector(".lesson h1")?.textContent === "Files" && document.querySelector(".cm-content"));
+  await page.click(".cm-content");
+  await page.keyboard.press("Control+a");
+  await page.keyboard.insertText(lessons[14].tasks[0].solution);
+  await page.click("[data-run]");
+  await page.waitForSelector("#result figure", { timeout: 60000 });
+  assert.match(await page.locator("#result").innerText(), /6↵/);
+  await page.click("[data-steps]");
+  await page.waitForSelector("#steps .memory, #steps h4.bad", { timeout: 90000 });
+  assert.equal(await count("#steps h4.bad"), 0, await page.locator("#steps").innerText());
+  for (let i = 0; i < 40; i++) await page.click('#steps [data-step="1"]');
+  assert.match(await page.locator("#steps").innerText(), /Printed so far\s+6/);
+  await shot("c3-file");
+
+  // The projects.
+  await page.click('[data-go="today"]');
+  await page.click('#main [data-open="unix-1"]');
   await page.waitForSelector(".cm-content");
   await page.fill("#args", 'a "" b');
   await page.click("[data-run]");
@@ -119,7 +159,7 @@ try {
   for (let i = 0; i < 19; i++) await page.click('.stage [data-step="-1"]');
   await shot("6-lab-list");
   assert.deepEqual(errors, []);
-  console.log("Windows app: run, step-through, the Lab, tests, editing and themes all work.");
+  console.log("Windows app: the C course, run, step-through, the Lab, tests, editing and themes all work.");
 } finally {
   await browser?.close().catch(() => {});
   app.kill();

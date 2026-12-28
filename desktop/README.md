@@ -1,6 +1,6 @@
 # OSER desktop
 
-An offline app for learning the Foundation track of OSER: read a lesson, write C or C++, guess what it prints, run it on your own machine, step through it when you're wrong, and review what you learned.
+An offline app for learning C and then the Foundation track of OSER: read a lesson, write C or C++, guess what it prints, run it on your own machine, step through it when you're wrong, and review what you learned.
 
 It is a [Tauri](https://tauri.app) app: the screens are plain JavaScript drawn by your system's own web engine, and a small Rust program compiles, runs and saves your code.
 
@@ -22,7 +22,8 @@ You need Node, [Rust](https://rustup.rs), and a C and C++ compiler. On a Mac, `x
 ## What's in it
 
 - **Light and dark**, or follow the system, from the switch at the bottom of the sidebar.
-- **74 lessons** from the curriculum, built into the app.
+- **Learn C** first: 17 short lessons written for this app, from your first program to pointers, the heap, linked lists, files and bits. Each has examples you can watch run, a prediction, three exercises checked by tests, hints, and review questions.
+- **74 lessons** from the curriculum, built into the app, for when you can write C. The course teaches standard C; `fork`, threads and sockets come with the projects.
 - **Editor** that saves as you type. "Show file" opens the folder, so you can use your own editor or a terminal too.
 - **Run** compiles and runs your program. Write a guess first and it shows where you were wrong.
 - **Check** runs test cases. The Unix exercises use the Workshop's built-in cases. The other 65 exercises have none, so you add your own or mark them complete.
@@ -32,7 +33,7 @@ You need Node, [Rust](https://rustup.rs), and a C and C++ compiler. On a Mac, `x
 
 | Key | Does |
 | --- | --- |
-| ⌘K or Ctrl+K | Find an exercise or concept |
+| ⌘K or Ctrl+K | Find a lesson or concept |
 | ⌘↵ or Ctrl+Enter | Run, or show a review answer |
 | ⇧⌘↵ or Shift+Ctrl+Enter | Check |
 | ← and → | Step through a recording |
@@ -42,9 +43,9 @@ Your code and progress are plain files in the app's data folder. Your programs r
 
 Each exercise is a single source file. Exercises that need several files, a Makefile or Git are read here and built in a terminal.
 
-`npm test` checks the lessons and the review schedule, then the Rust runner and saving.
+`npm test` checks the lessons (every course example and solution is compiled and run) and the review schedule, then the Rust runner and saving.
 
-Lessons are from the OSER curriculum by Gabriel Sampson and contributors, CC BY 4.0.
+Project lessons are from the OSER curriculum by Gabriel Sampson and contributors, CC BY 4.0. The C course in `course/` is separate from it and was written for this app.
 
 ## Earlier visual prototypes
 
